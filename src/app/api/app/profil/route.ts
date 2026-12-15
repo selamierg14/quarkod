@@ -10,6 +10,7 @@ import {
 } from "@/lib/biyerlere/rozet";
 import { appKullaniciGerekli } from "@/lib/kimlik/app-api";
 import { KUPON_AKTIF } from "@/lib/biyerlere/kupon";
+import { degerlendirmeDurumu } from "@/lib/biyerlere/degerlendirme";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ export async function GET(request: Request) {
       select: {
         id: true,
         createdAt: true,
-        business: { select: MEKAN_OZETI_SECIMI },
+        business: { select: { ...MEKAN_OZETI_SECIMI, latitude: true, longitude: true } },
       },
     }),
     prisma.appVisit.count({ where: { appUserId: oturum.kullanici.id } }),
@@ -50,6 +51,36 @@ export async function GET(request: Request) {
       : Promise.resolve(0),
     prisma.appUser.count({ where: { referredById: oturum.kullanici.id } }),
   ]);
+
+  // Hangi ziyaretler hâlâ değerlendirilebilir: son 24 saat içinde ve
+  // ziyaretten sonra o mekana geri bildirim yazılmamış olanlar. Kural
+  // /api/app/degerlendirme ile aynı (lib/biyerlere/degerlendirme.ts);
+  // listede "Değerlendir" düğmesi açılıp sonra 409 almasın diye.
+  const simdi = new Date();
+  const adaylar = ziyaretler.filter(
+    (z) =>
+      degerlendirmeDurumu(z.createdAt, simdi, false).izin,
+  );
+  const sonGeriBildirimler = adaylar.length
+    ? await prisma.feedback.findMany({
+        where: {
+          appUserId: oturum.kullanici.id,
+          businessId: { in: adaylar.map((z) => z.business.id) },
+          createdAt: { gte: adaylar[adaylar.length - 1].createdAt },
+        },
+        select: { businessId: true, createdAt: true },
+      })
+    : [];
+  const degerlendirilebilir = new Set(
+    adaylar
+      .filter(
+        (z) =>
+          !sonGeriBildirimler.some(
+            (f) => f.businessId === z.business.id && f.createdAt >= z.createdAt,
+          ),
+      )
+      .map((z) => z.id),
+  );
 
   const kazanilanlar = new Map(
     rozetler
@@ -79,7 +110,10 @@ export async function GET(request: Request) {
       tarih: z.createdAt,
       mekan: {
         ...mekanOzeti(z.business),
+        enlem: z.business.latitude,
+        boylam: z.business.longitude,
       },
+      degerlendirilebilir: degerlendirilebilir.has(z.id),
     })),
   });
 }

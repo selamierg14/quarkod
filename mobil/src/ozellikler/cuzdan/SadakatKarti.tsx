@@ -18,6 +18,8 @@ type Kart = {
   esik: number;
   kalanZiyaret: number;
   hediyeKazanildiMi: boolean;
+  /** İşletmenin seçtiği ödül; eski sunucuda yok. */
+  odul?: string;
 };
 
 /**
@@ -71,7 +73,7 @@ export function SadakatKarti({ kart, sira = 0 }: { kart: Kart; sira?: number }) 
           <Text style={[yazi.kucuk, hazir && { color: renkler.odulParlak }]}>
             {hazir
               ? "Kart doldu — kuponun cüzdanında 🎉"
-              : `${kart.kalanZiyaret} ziyaret sonra ücretsiz kahve`}
+              : `${kart.kalanZiyaret} ziyaret sonra: ${kart.odul ?? "ücretsiz kahve"}`}
           </Text>
         </View>
         <View style={stiller.sayac}>

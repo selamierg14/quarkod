@@ -1,9 +1,10 @@
 import { useCallback, useState } from "react";
 import { View, Text, StyleSheet, FlatList, RefreshControl, Alert } from "react-native";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { renkler, yazi, bosluk, yaricap } from "../src/tasarim";
 import { api } from "../src/api/istemci";
+import { BULUSMA_AKTIF } from "../src/ozellikler";
 import { useVeri } from "../src/api/useVeri";
 import type { EtkinlikListesi, KullaniciEtkinligi } from "../src/api/tipler";
 import { useOturum } from "../src/store/oturum";
@@ -20,7 +21,13 @@ import { onayIste } from "../src/bilesenler/onay";
  * onu giriş duvarının arkasına koymak, kaydolma sebebini gizlemek olurdu.
  * İlgi göstermek ve etkinlik açmak giriş istiyor.
  */
-export default function EtkinliklerEkrani() {
+/** Buluşmalar kapalıyken bu ekrana bağlantıyla gelinirse keşfete dön (bkz. ozellikler.ts). */
+export default function EtkinliklerEkraniKapisi() {
+  if (!BULUSMA_AKTIF) return <Redirect href="/kesfet" />;
+  return <EtkinliklerEkrani />;
+}
+
+function EtkinliklerEkrani() {
   const guvenliAlan = useSafeAreaInsets();
   const router = useRouter();
   const girisli = useOturum((s) => s.durum === "girisli");

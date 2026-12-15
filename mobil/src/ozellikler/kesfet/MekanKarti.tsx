@@ -87,7 +87,7 @@ export function MekanKarti({
           </View>
 
           <View style={stiller.altSatir}>
-            <Text style={yazi.kartBasligi} numberOfLines={1}>
+            <Text style={[yazi.kartBasligi, { color: renkler.fotoUstu.ana }]} numberOfLines={1}>
               {mekan.ad}
             </Text>
             <View style={stiller.bilgiSatiri}>
@@ -141,7 +141,7 @@ const stiller = StyleSheet.create({
     // türün rengiydi (`${turRengi}2E`) ve satır içi stil buradaki koyu
     // camı eziyordu: açık renkli bir fotoğrafın üstünde rozet neredeyse
     // görünmez oluyordu.
-    backgroundColor: renkler.camKoyu,
+    backgroundColor: renkler.fotoUstu.rozet,
     borderWidth: StyleSheet.hairlineWidth,
   },
   turSimgesi: { fontSize: 11 },
@@ -163,7 +163,7 @@ const stiller = StyleSheet.create({
     gap: 3,
   },
   bilgiSatiri: { flexDirection: "row", alignItems: "center", gap: bosluk.s },
-  puan: { fontSize: 12, color: renkler.odulParlak, fontWeight: "600" },
-  bilgi: { fontSize: 12, color: renkler.metin.govde },
-  mesafe: { fontSize: 12, color: renkler.metin.soluk },
+  puan: { fontSize: 12, color: renkler.fotoUstu.puan, fontWeight: "600" },
+  bilgi: { fontSize: 12, color: renkler.fotoUstu.govde },
+  mesafe: { fontSize: 12, color: renkler.fotoUstu.soluk },
 });

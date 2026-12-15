@@ -10,6 +10,11 @@
 
 export type AppKullanici = {
   id: string;
+  /**
+   * Cüzdan sekmesi gösterilsin mi: sadakati açık bir mekana gitmiş ya da
+   * sadakat kuponu kazanmış. Eski sunucu göndermeyebilir.
+   */
+  cuzdanVar?: boolean;
   username: string;
   name: string;
   puan: number;
@@ -51,7 +56,17 @@ export type ProfilYaniti = {
   sonZiyaretler: {
     id: string;
     tarih: string;
-    mekan: { id: string; slug: string; ad: string; logoUrl: string | null };
+    mekan: {
+      id: string;
+      slug: string;
+      ad: string;
+      logoUrl: string | null;
+      /** Eski sunucu sürümü göndermeyebilir. */
+      enlem?: number | null;
+      boylam?: number | null;
+    };
+    /** Son 24 saatte ve henüz değerlendirilmemiş. Eski sunucuda yok. */
+    degerlendirilebilir?: boolean;
   }[];
 };
 
@@ -194,6 +209,8 @@ export type CuzdanYaniti = {
     esik: number;
     kalanZiyaret: number;
     hediyeKazanildiMi: boolean;
+    /** İşletmenin seçtiği ödül ("Ücretsiz kahve"). Eski sunucuda yok. */
+    odul?: string;
   }[];
 };
 
@@ -217,6 +234,12 @@ export type MekanUrunu = {
 };
 
 export type MekanDetay = MekanOzet & {
+  /** Galeri fotoğrafları (panelden yüklenen, sıralı). Eski sunucuda yok. */
+  fotograflar?: string[];
+  /** Sadakat kartı — yalnızca işletme açtıysa; kapalıysa null. */
+  sadakat?: { esik: number; odul: string } | null;
+  /** Haftanın her günü — "Pazartesi · 09:00 – 23:00". Saat girilmemişse hepsi "Kapalı". */
+  haftalikSaatler: { gun: string; ad: string; metin: string }[];
   siparisLinkleri: {
     yemeksepeti: string | null;
     getir: string | null;
@@ -234,6 +257,8 @@ export type MekanDetay = MekanOzet & {
   dogrulanmisYorumlar: {
     id: string;
     isim: string;
+    /** Yazanın opak kimliği — "Bu kişiyi engelle" bunu saklıyor. */
+    yazar: string;
     yorum: string;
     puan: number | null;
     tarih: string;
@@ -261,6 +286,8 @@ export type ZiyaretYaniti = {
     damgaSayisi: number;
     esik: number;
     kalanZiyaret: number;
+    /** İşletmenin seçtiği ödül. Eski sunucuda yok. */
+    odul?: string;
     kazanilanKupon: { id: string; kod: string; indirim: string } | null;
   };
   tamamlananRotalar: { id: string; ad: string; slug: string }[];

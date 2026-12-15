@@ -141,7 +141,7 @@ export function MekanSayfasi({
             void Linking.openURL(adres);
           }}
         >
-          <Text style={yazi.buton}>Yol tarifi</Text>
+          <Text style={yazi.butonIkincil}>Yol tarifi</Text>
         </Basilabilir>
 
         <Basilabilir

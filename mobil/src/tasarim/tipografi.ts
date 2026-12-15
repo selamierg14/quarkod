@@ -54,7 +54,15 @@ export const yazi = StyleSheet.create({
     color: renkler.metin.soluk,
   },
   /** Buton metni. */
+  /** Vurgu renkli (birincil) düğmenin metni — iki temada da beyaz. */
   buton: {
+    fontFamily: fontlar.yariKalin,
+    fontSize: 15,
+    lineHeight: 20,
+    color: renkler.metin.dugme,
+  },
+  /** Yüzey renkli (ikincil) düğmenin metni — temanın ana metin rengi. */
+  butonIkincil: {
     fontFamily: fontlar.yariKalin,
     fontSize: 15,
     lineHeight: 20,

@@ -20,6 +20,9 @@ import { AcikRozeti } from "../../src/bilesenler/AcikRozeti";
 import { ParalaksBaslik, KAPAK_YUKSEKLIGI } from "../../src/ozellikler/mekan/ParalaksBaslik";
 import { MenuBolumu } from "../../src/ozellikler/mekan/MenuBolumu";
 import { YorumBolumu } from "../../src/ozellikler/mekan/YorumBolumu";
+import { CalismaSaatleri } from "../../src/ozellikler/mekan/CalismaSaatleri";
+import { Galeri } from "../../src/ozellikler/mekan/Galeri";
+import { BULUSMA_AKTIF } from "../../src/ozellikler";
 import {
   fiyatIsareti,
   ozellikAdlari,
@@ -27,6 +30,7 @@ import {
   puanMetni,
   turAdi,
 } from "../../src/ozellikler/mekan/etiketler";
+import { t } from "../../src/dil";
 
 /**
  * Mekan detay ekranı.
@@ -112,7 +116,7 @@ export default function MekanEkrani() {
           onPress={geri}
           titresim="orta"
         >
-          <Text style={yazi.buton}>Geri dön</Text>
+          <Text style={cevrimdisi ? yazi.butonIkincil : yazi.buton}>Geri dön</Text>
         </Basilabilir>
       </View>
     );
@@ -280,19 +284,23 @@ export default function MekanEkrani() {
                 }
               />
             ) : null}
-            {/* Buluşma açma akışı HER ZAMAN bir mekan sayfasından
-                başlıyor: "nerede buluşalım" kararı zaten burada veriliyor,
-                formun içinde 52 mekanlık bir seçiciyle tekrar sorulmuyor. */}
-            <AksiyonDugmesi
-              etiket="Buluşma aç"
-              yol="M17 20h5v-1.5a3.5 3.5 0 00-5-3.2M7 20H2v-1.5a3.5 3.5 0 015-3.2M12 12.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z M12 20v-4"
-              onPress={() =>
-                router.push({
-                  pathname: "/etkinlik-ac",
-                  params: { mekanId: mekan.id, mekanAd: mekan.ad },
-                })
-              }
-            />
+            {BULUSMA_AKTIF ? (
+              <>
+                {/* Buluşma açma akışı HER ZAMAN bir mekan sayfasından
+                    başlıyor: "nerede buluşalım" kararı zaten burada veriliyor,
+                    formun içinde 52 mekanlık bir seçiciyle tekrar sorulmuyor. */}
+                <AksiyonDugmesi
+                  etiket="Buluşma aç"
+                  yol="M17 20h5v-1.5a3.5 3.5 0 00-5-3.2M7 20H2v-1.5a3.5 3.5 0 015-3.2M12 12.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z M12 20v-4"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/etkinlik-ac",
+                      params: { mekanId: mekan.id, mekanAd: mekan.ad },
+                    })
+                  }
+                />
+              </>
+            ) : null}
           </View>
 
           {etkinlik ? (
@@ -307,9 +315,27 @@ export default function MekanEkrani() {
             </Animated.View>
           ) : null}
 
+          {mekan.sadakat ? (
+            // Yalnızca işletme sadakati AÇTIYSA bir vaat var; kapalıyken
+            // bu kart hiç çizilmiyor (bkz. sunucuda sadakat-ayar.ts).
+            <View style={stiller.sadakatKarti}>
+              <Text style={stiller.sadakatSimgesi}>🎁</Text>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text style={yazi.kartBasligi}>{t("mekan.sadakatBaslik")}</Text>
+                <Text style={yazi.govde}>
+                  {t("mekan.sadakatMetin", { esik: mekan.sadakat.esik, odul: mekan.sadakat.odul })}
+                </Text>
+              </View>
+            </View>
+          ) : null}
+
+          <Galeri fotograflar={mekan.fotograflar ?? []} mekanAdi={mekan.ad} />
+
+          <CalismaSaatleri saatler={mekan.haftalikSaatler} />
+
           {ozellikler.length > 0 ? (
             <View style={{ gap: bosluk.s }}>
-              <Text style={yazi.bolumBasligi}>Bu mekanda</Text>
+              <Text style={yazi.bolumBasligi}>{t("mekan.buMekanda")}</Text>
               <View style={stiller.ozellikIzgarasi}>
                 {ozellikler.map((o) => (
                   <Cip key={o} metin={ozellikAdlari[o]} simge={ozellikSimgeleri[o]} />
@@ -322,7 +348,7 @@ export default function MekanEkrani() {
 
           {siparis.length > 0 ? (
             <View style={{ gap: bosluk.s }}>
-              <Text style={yazi.bolumBasligi}>Eve sipariş</Text>
+              <Text style={yazi.bolumBasligi}>{t("mekan.eveSiparis")}</Text>
               <View style={stiller.ozellikIzgarasi}>
                 {siparis.map(([ad, url]) => (
                   <Cip
@@ -343,11 +369,8 @@ export default function MekanEkrani() {
           {/* Uygulamanın çekirdek eylemi sayfanın sonunda hatırlatılıyor:
               ziyaret ancak masada karekod okutunca doğrulanıyor. */}
           <View style={stiller.ipucu}>
-            <Text style={stiller.ipucuBasligi}>Buradaysan puan kazan</Text>
-            <Text style={yazi.govde}>
-              Masadaki karekodu okut; ziyaretin doğrulansın, {mekan.ad} sadakat kartına bir
-              damga eklensin.
-            </Text>
+            <Text style={stiller.ipucuBasligi}>{t("mekan.puanKazan")}</Text>
+            <Text style={yazi.govde}>{t("mekan.puanKazanAciklama")}</Text>
           </View>
         </View>
       </Animated.ScrollView>
@@ -390,6 +413,17 @@ function AksiyonDugmesi({
 }
 
 const stiller = StyleSheet.create({
+  sadakatKarti: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: bosluk.m,
+    padding: bosluk.l,
+    borderRadius: yaricap.l,
+    backgroundColor: renkler.odulSoluk,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: renkler.odul,
+  },
+  sadakatSimgesi: { fontSize: 24 },
   kap: { flex: 1, backgroundColor: renkler.zemin },
   merkez: {
     flex: 1,

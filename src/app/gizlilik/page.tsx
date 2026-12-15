@@ -9,7 +9,7 @@ import { Header } from "../_landing/Header";
 export const metadata: Metadata = {
   title: "Gizlilik Politikası",
   description:
-    "Quarkod'un kişisel verileri nasıl işlediği, ne kadar süreyle sakladığı ve KVKK kapsamındaki haklarınız.",
+    "Quarkod ve Biyerlere uygulamasının kişisel verileri nasıl işlediği, ne kadar süreyle sakladığı ve KVKK kapsamındaki haklarınız.",
   alternates: { canonical: "/gizlilik" },
 };
 
@@ -23,7 +23,21 @@ const BOLUMLER = [
       "**Müşteri geri bildirimi:** Verilen yıldız puanları, kategori puanları, serbest yorum ve isteğe bağlı fotoğraf. Ad soyad sorulmuyor — geri bildirim varsayılan olarak anonim.",
       "**İsteğe bağlı iletişim bilgisi:** Müşteri geri bildirim bırakırken kendi isteğiyle telefon veya e-posta girerse, yalnızca açık rızasıyla saklanır.",
       "**Teknik kayıtlar:** Tekrar eden gönderimleri ayıklamak için IP adresinin karması ve tarayıcı başına rastgele bir kimlik. Ham IP yalnızca ticari ileti izninin ispatı için, 6563 sayılı kanun gereği tutulur.",
-      "**Bildirim aboneliği:** Panel kullanıcısı telefonuna anlık bildirim açarsa, tarayıcısının ürettiği bildirim adresi ve şifreleme anahtarları saklanır. Yalnızca o cihaza bildirim göndermeye yarar; konum ya da başka bir cihaz bilgisi toplanmaz. Kullanıcı bildirimleri kapattığında ya da çıkış yaptığında abonelik kapatılır.",
+      "**Bildirim aboneliği:** Panel kullanıcısı telefonuna anlık bildirim açarsa, tarayıcısının ürettiği bildirim adresi ve şifreleme anahtarları saklanır. Yalnızca o cihaza bildirim göndermeye yarar; bu abonelikle konum ya da başka bir cihaz bilgisi toplanmaz. Kullanıcı bildirimleri kapattığında ya da çıkış yaptığında abonelik kapatılır.",
+    ],
+  },
+  {
+    baslik: "Biyerlere uygulaması",
+    maddeler: [
+      "**Hesap:** Ad, kullanıcı adı ve şifrenin geri döndürülemez özeti. Apple ya da Google ile giriş yapılırsa yalnızca o hizmetin verdiği hesap kimliği ve (paylaşılırsa) ad alınır; Apple/Google şifrenize erişmeyiz.",
+      "**Kurtarma numarası:** İsteğe bağlı eklenen telefon numarası; yalnızca şifre kurtarma ve hesap doğrulama kodu göndermek için kullanılır.",
+      "**Konum:** Yalnızca uygulama açıkken ve izin verdiyseniz. Yakındaki mekanları göstermek, masadaki karekodu okuttuğunuzda o mekanda olduğunuzu doğrulamak ve açtığınız bölgesel bildirimleri hedeflemek için kullanılır. Arka planda konum takibi yapılmaz; sunucuda yalnızca son bilinen konum tutulur.",
+      "**Kamera:** Yalnızca masadaki karekodu okutmak için. Görüntü kaydedilmez ve sunucuya gönderilmez.",
+      "**Ziyaretler, rozetler, favoriler ve rezervasyonlar:** Hangi mekanı ne zaman ziyaret ettiğiniz, kazandığınız rozetler, kaydettiğiniz mekanlar ve yaptığınız masa rezervasyonları. Rezervasyon bilgisi ilgili işletmeyle paylaşılır.",
+      "**Yorumlar:** Karekod okutarak bıraktığınız yorum, mekan sayfasında adınızla birlikte **herkese açık** gösterilir.",
+      "**Bildirimler:** Bildirimlere izin verirseniz cihazınızın bildirim jetonu ve hangi bildirim türlerini istediğiniz.",
+      "**Şikayetler:** Bir yorumu şikayet ettiğinizde şikayet sebebi ve tekrarları ayıklamak için kullanıcı kimliğiniz ya da IP adresinizin karması. Şikayet ettiğiniz kişiye kimliğiniz gösterilmez. Engellediğiniz kişilerin listesi yalnızca kendi cihazınızda tutulur.",
+      "Uygulamada reklam, reklam kimliği ya da uygulamalar arası izleme kullanılmaz.",
     ],
   },
   {
@@ -41,12 +55,14 @@ const BOLUMLER = [
       `Müşterinin bıraktığı iletişim bilgisi ve fotoğraf en fazla **${CONTACT_RETENTION_DAYS} gün** saklanır.`,
       "Puan ve yorumlar, kimliğe bağlanmadan istatistik amacıyla saklanmaya devam eder.",
       "Ticari ileti izin kayıtları, mevzuatın ispat yükümlülüğü sürdüğü sürece tutulur.",
+      "Biyerlere hesabınızı uygulamadaki **Hesap güvenliği → Hesabı sil** adımıyla istediğiniz an kalıcı olarak silebilirsiniz. Ziyaretler, rozetler, favoriler, rezervasyonlar, bildirim jetonları ve konum hesapla birlikte silinir; bıraktığınız puan ve yorumlar ise adınızdan ayrılarak işletmenin kalite kaydında kimliksiz kalır.",
     ],
   },
   {
     baslik: "Kiminle paylaşıyoruz",
     maddeler: [
       "Geri bildirimler yalnızca ilgili işletmenin yetkili kullanıcılarına gösterilir. Bir işletme başka bir işletmenin verisini hiçbir koşulda göremez.",
+      "Biyerlere'de bıraktığınız yorum adınızla birlikte herkese açıktır; rezervasyonunuz ilgili işletmeye iletilir.",
       "Veriler pazarlama amacıyla üçüncü kişilere satılmaz veya devredilmez.",
       "Altyapı hizmet sağlayıcıları (sunucu, veritabanı, e-posta/SMS gönderimi) yalnızca hizmetin işleyişi için gereken ölçüde işleme yapar.",
     ],
@@ -99,9 +115,9 @@ export default function GizlilikPage() {
           Gizlilik Politikası
         </h1>
         <p className="mt-3 text-body text-ink-soft">
-          Bu metin, {SITE_ADI} hizmetini kullanan işletmelerin ve o işletmelere
-          geri bildirim bırakan müşterilerin kişisel verilerinin nasıl
-          işlendiğini açıklar.
+          Bu metin, {SITE_ADI} hizmetini kullanan işletmelerin, o işletmelere
+          geri bildirim bırakan müşterilerin ve Biyerlere uygulamasını
+          kullananların kişisel verilerinin nasıl işlendiğini açıklar.
         </p>
 
         <div className="mt-10 flex flex-col gap-8">

@@ -20,8 +20,11 @@ export function Cip({
   secili = false,
   onPress,
   stil,
+  erisimEtiketi,
 }: {
   metin: string;
+  /** Ekran okuyucu için metinden farklı ad ("₺₺" yerine "Orta fiyatlı"). */
+  erisimEtiketi?: string;
   simge?: string;
   secili?: boolean;
   /** Verilmezse çip basılamaz bir rozet olur. */
@@ -57,6 +60,7 @@ export function Cip({
       onPress={onPress}
       olcek={0.93}
       accessibilityRole="button"
+      accessibilityLabel={erisimEtiketi}
       accessibilityState={{ selected: secili }}
       style={[stiller.kap, secili ? stiller.secili : stiller.bos, stil]}
     >

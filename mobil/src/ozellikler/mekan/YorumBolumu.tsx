@@ -1,7 +1,23 @@
-import { View, Text, ScrollView, StyleSheet } from "react-native";
+import { useEffect } from "react";
+import { View, Text, ScrollView, StyleSheet, Alert } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import type { MekanDetay } from "../../api/tipler";
+import { api } from "../../api/istemci";
 import { renkler, yazi, bosluk, yaricap, fontlar } from "../../tasarim";
+import { Basilabilir } from "../../bilesenler/Basilabilir";
+import { onayIste } from "../../bilesenler/onay";
+import { useEngellenenler } from "../../store/engellenenler";
+import { t, yerelAyar } from "../../dil";
+
+type Yorum = MekanDetay["dogrulanmisYorumlar"][number];
+
+/** Sunucudaki SIKAYET_SEBEPLERI ile aynı anahtarlar (bkz. lib/biyerlere/sikayet.ts). */
+const SEBEPLER = [
+  { anahtar: "uygunsuz", metin: t("yorum.sebep.uygunsuz") },
+  { anahtar: "spam", metin: t("yorum.sebep.spam") },
+  { anahtar: "yaniltici", metin: t("yorum.sebep.yaniltici") },
+  { anahtar: "kisisel", metin: t("yorum.sebep.kisisel") },
+] as const;
 
 const KART_GENISLIGI = 268;
 
@@ -24,15 +40,28 @@ export function YorumBolumu({
   yorumlar: MekanDetay["dogrulanmisYorumlar"];
   toplamDegerlendirme: number;
 }) {
-  if (yorumlar.length === 0) {
+  const engellenenYazarlar = useEngellenenler((s) => s.yazarlar);
+  const gizlenenYorumlar = useEngellenenler((s) => s.yorumlar);
+  const engellenenleriYukle = useEngellenenler((s) => s.yukle);
+  useEffect(() => {
+    void engellenenleriYukle();
+  }, [engellenenleriYukle]);
+
+  // Engellenen kişilerin ve şikayet edilen yorumların bu cihazda hiç
+  // görünmemesi — sunucunun kararını beklemeden.
+  const gorunenler = yorumlar.filter(
+    (y) => !engellenenYazarlar.includes(y.yazar) && !gizlenenYorumlar.includes(y.id),
+  );
+
+  if (gorunenler.length === 0) {
     return (
       <View style={{ gap: bosluk.s }}>
-        <Text style={yazi.bolumBasligi}>Yorumlar</Text>
+        <Text style={yazi.bolumBasligi}>{t("yorum.baslik")}</Text>
         <View style={stiller.bosKart}>
           <Text style={yazi.govde}>
             {toplamDegerlendirme > 0
-              ? "Bu mekan puanlandı ama henüz yazılı yorum yok. İlk yazan sen ol — masadaki karekodu okut."
-              : "Henüz yorum yok. Masadaki karekodu okutup ilk yorumu sen bırakabilirsin."}
+              ? t("yorum.bosPuanli")
+              : t("yorum.bos")}
           </Text>
         </View>
       </View>
@@ -42,7 +71,7 @@ export function YorumBolumu({
   return (
     <View style={{ gap: bosluk.m }}>
       <View style={{ gap: 2 }}>
-        <Text style={yazi.bolumBasligi}>Doğrulanmış yorumlar</Text>
+        <Text style={yazi.bolumBasligi}>{t("yorum.dogrulanmis")}</Text>
         <Text style={yazi.kucuk}>
           ✅ Yalnızca masada oturup karekod okutan kişilerin yorumları
         </Text>
@@ -55,7 +84,7 @@ export function YorumBolumu({
         snapToInterval={KART_GENISLIGI + bosluk.m}
         decelerationRate="fast"
       >
-        {yorumlar.map((yorum) => (
+        {gorunenler.map((yorum) => (
           <View key={yorum.id} style={stiller.kart}>
             <LinearGradient
               colors={[renkler.vurguSoluk, "transparent"]}
@@ -78,6 +107,14 @@ export function YorumBolumu({
               {yorum.puan !== null ? (
                 <Text style={stiller.puan}>{"★".repeat(Math.round(yorum.puan))}</Text>
               ) : null}
+              <Basilabilir
+                onPress={() => yorumMenusu(yorum)}
+                style={stiller.menuDugmesi}
+                accessibilityRole="button"
+                accessibilityLabel={`${yorum.isim} yorumu için seçenekler: şikayet et ya da engelle`}
+              >
+                <Text style={stiller.menuSimgesi}>⋯</Text>
+              </Basilabilir>
             </View>
             <Text style={stiller.yorum} numberOfLines={4}>
               {yorum.yorum}
@@ -89,10 +126,53 @@ export function YorumBolumu({
   );
 }
 
+/**
+ * Yorumun "⋯" menüsü: şikayet et / bu kişiyi engelle (App Store 1.2).
+ *
+ * Yalnızca iOS ve Android için: react-native-web'de `Alert` düğmeleri
+ * çalışmıyor, ama mağaza kuralı yalnızca mağaza sürümünü ilgilendiriyor.
+ */
+function yorumMenusu(yorum: Yorum) {
+  Alert.alert(`${yorum.isim} yorumu`, undefined, [
+    { text: t("yorum.sikayetEt"), onPress: () => sebepSor(yorum) },
+    { text: t("yorum.engelle"), style: "destructive", onPress: () => void engelle(yorum) },
+    { text: t("genel.vazgec"), style: "cancel" },
+  ]);
+}
+
+function sebepSor(yorum: Yorum) {
+  Alert.alert(t("yorum.neden"), t("yorum.nedenAciklama"), [
+    ...SEBEPLER.map((s) => ({ text: s.metin, onPress: () => void sikayetEt(yorum, s.anahtar) })),
+    { text: t("genel.vazgec"), style: "cancel" as const },
+  ]);
+}
+
+async function sikayetEt(yorum: Yorum, sebep: string) {
+  const sonuc = await api.post("/api/app/sikayet", { yorumId: yorum.id, sebep });
+  if (!sonuc.ok) {
+    Alert.alert(t("yorum.gonderilemedi"), sonuc.hata);
+    return;
+  }
+  useEngellenenler.getState().yorumuGizle(yorum.id);
+  Alert.alert(
+    t("yorum.sikayetAlindi"),
+    t("yorum.sikayetAlindiAciklama"),
+  );
+}
+
+async function engelle(yorum: Yorum) {
+  const onay = await onayIste(
+    t("yorum.engelSoru", { isim: yorum.isim }),
+    t("yorum.engelAciklama"),
+    t("yorum.engelDugme"),
+  );
+  if (onay) useEngellenenler.getState().yazariEngelle(yorum.yazar);
+}
+
 function tarihMetni(iso: string): string {
-  const t = new Date(iso);
-  if (Number.isNaN(t.getTime())) return "";
-  return t.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+  const tarih = new Date(iso);
+  if (Number.isNaN(tarih.getTime())) return "";
+  return tarih.toLocaleDateString(yerelAyar, { day: "numeric", month: "long", year: "numeric" });
 }
 
 const stiller = StyleSheet.create({
@@ -123,6 +203,14 @@ const stiller = StyleSheet.create({
   isim: { fontFamily: fontlar.yariKalin, fontSize: 13, color: renkler.metin.ana },
   tarih: { ...yazi.kucuk, fontSize: 11 },
   puan: { fontSize: 12, color: renkler.odulParlak, letterSpacing: -1 },
+  menuDugmesi: {
+    width: 28,
+    height: 28,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: yaricap.tam,
+  },
+  menuSimgesi: { fontSize: 18, lineHeight: 20, color: renkler.metin.soluk },
   yorum: { ...yazi.govde, fontSize: 13, lineHeight: 19 },
   bosKart: {
     padding: bosluk.l,

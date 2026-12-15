@@ -1,4 +1,4 @@
-import { renkler, turRenkleri, turSimgeleri } from "../../tasarim";
+import { renkler, temaKoyuMu, turRenkleri, turSimgeleri } from "../../tasarim";
 import type { MekanOzet } from "../../api/tipler";
 
 /**
@@ -36,6 +36,25 @@ function pinRengi(mekan: HaritaMekani): string {
   return turRenkleri[mekan.tur] ?? renkler.vurgu;
 }
 
+/**
+ * Harita karo sunucusu.
+ *
+ * YAYINDA ANAHTARLI BİR SAĞLAYICI ŞART: OpenStreetMap'in kendi karo
+ * sunucusu uygulamalardan gelen yoğun kullanımı kullanım politikasıyla
+ * yasaklıyor ve kimliksiz (Referer'sız) istekleri engelliyor — WebView'den
+ * gelen istekler tam da böyle. Yayın derlemesi bu değişken olmadan
+ * durduruluyor (bkz. app.config.ts).
+ *
+ * `EXPO_PUBLIC_HARITA_KATMANI`: `{z}/{x}/{y}` içeren karo adresi, anahtar
+ * dahil (ör. MapTiler, Stadia Maps). Koyu bir stil seçilmeli: özel
+ * sağlayıcıda karolar ters çevrilmiyor. `EXPO_PUBLIC_HARITA_ATIF`:
+ * sağlayıcının istediği telif satırı.
+ */
+const OZEL_KATMAN = process.env.EXPO_PUBLIC_HARITA_KATMANI?.trim() || null;
+const KATMAN = OZEL_KATMAN ?? "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+const ATIF =
+  process.env.EXPO_PUBLIC_HARITA_ATIF?.trim() || "&copy; OpenStreetMap katkıcıları";
+
 /** JSON'u HTML script bloğuna güvenle gömmek için. */
 function guvenliJson(deger: unknown): string {
   return JSON.stringify(deger)
@@ -68,10 +87,9 @@ export function haritaHtmlUret(
 <link rel="stylesheet" href="https://unpkg.com/leaflet@${LEAFLET_SURUM}/dist/leaflet.css" />
 <style>
   html, body, #harita { margin:0; padding:0; height:100%; width:100%; background:${renkler.zemin}; }
-  /* OpenStreetMap karoları açık renkli; uygulamanın koyu temasına
-     uyması için ters çevirip renk tonunu geri döndürüyoruz. Ayrı bir
-     koyu karo servisi (Mapbox/Stadia) API anahtarı isterdi. */
-  .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.92) saturate(0.75); }
+  /* Geliştirmedeki OpenStreetMap karoları açık renkli; koyu temaya
+     uyması için ters çevriliyor. Yayındaki sağlayıcı zaten koyu stil. */
+  ${OZEL_KATMAN || !temaKoyuMu ? "" : ".leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.92) saturate(0.75); }"}
   .leaflet-container { background:${renkler.zemin}; outline:none; }
   .leaflet-control-attribution { background:rgba(18,18,20,0.7); color:#8b8b93; font-size:9px; }
   .leaflet-control-attribution a { color:#a9a9b3; }
@@ -117,9 +135,9 @@ export function haritaHtmlUret(
     attributionControl: true,
   });
 
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  L.tileLayer(${guvenliJson(KATMAN)}, {
     maxZoom: 19,
-    attribution: "&copy; OpenStreetMap",
+    attribution: ${guvenliJson(ATIF)},
   }).addTo(harita);
 
   if (benimKonum) {

@@ -12,7 +12,7 @@ import {
   Inter_600SemiBold,
   Inter_700Bold,
 } from "@expo-google-fonts/inter";
-import { renkler } from "../src/tasarim";
+import { renkler, temaKoyuMu } from "../src/tasarim";
 import { useOturum } from "../src/store/oturum";
 import { useBildirimYonlendirme } from "../src/push/yonlendirme";
 
@@ -54,7 +54,7 @@ export default function KokLayout() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: renkler.zemin }}>
       <SafeAreaProvider>
         <View style={{ flex: 1, backgroundColor: renkler.zemin }}>
-          <StatusBar style="light" />
+          <StatusBar style={temaKoyuMu ? "light" : "dark"} />
           <Stack
             screenOptions={{
               headerShown: false,

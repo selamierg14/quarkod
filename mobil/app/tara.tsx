@@ -155,6 +155,9 @@ export default function TaraEkrani() {
         sonuc={durum.sonuc}
         onKapat={kapat}
         onCuzdan={() => router.replace("/cuzdan")}
+        onDegerlendir={() =>
+          router.replace({ pathname: "/degerlendir", params: { ziyaretId: durum.sonuc.ziyaret.id } })
+        }
       />
     );
   }
@@ -262,7 +265,7 @@ function Bilgi({
           </Basilabilir>
         ) : null}
         <Basilabilir style={stiller.ikincilButon} onPress={onKapat}>
-          <Text style={yazi.buton}>Kapat</Text>
+          <Text style={yazi.butonIkincil}>Kapat</Text>
         </Basilabilir>
       </View>
     </View>

@@ -12,6 +12,7 @@ import type { ProfilYaniti } from "../../src/api/tipler";
 import { useOturum } from "../../src/store/oturum";
 import { ProfilIskeleti } from "../../src/bilesenler/Iskelet";
 import { Basilabilir } from "../../src/bilesenler/Basilabilir";
+import { GIZLILIK_ADRESI, KOSULLAR_ADRESI, yasalMetniAc } from "../../src/bilesenler/YasalNot";
 import { SeviyeHalkasi, IlerlemeCubugu } from "../../src/bilesenler/SeviyeHalkasi";
 import { RozetVitrini } from "../../src/ozellikler/profil/RozetVitrini";
 import { IstatistikSeridi } from "../../src/ozellikler/profil/IstatistikSeridi";
@@ -20,6 +21,7 @@ import { BildirimAnahtari } from "../../src/ozellikler/profil/BildirimAnahtari";
 import { FavoriSeridi } from "../../src/ozellikler/profil/FavoriSeridi";
 import { ZiyaretGecmisi } from "../../src/ozellikler/profil/ZiyaretGecmisi";
 import { useFavoriler } from "../../src/store/favoriler";
+import { t } from "../../src/dil";
 
 const SEVIYE_ADLARI: Record<number, string> = {
   1: "Meraklı",
@@ -182,6 +184,26 @@ export default function ProfilEkrani() {
           <RozetVitrini rozetler={veri.rozetler} />
         </>
       )}
+
+      {/* Yasal metinler giriş yapmadan da ulaşılabilir olmalı (App Store
+          5.1.1 ve KVKK aydınlatma yükümlülüğü). */}
+      <View style={stiller.yasalSatir}>
+        <Text
+          style={stiller.yasalBaglanti}
+          onPress={() => yasalMetniAc(GIZLILIK_ADRESI)}
+          accessibilityRole="link"
+        >
+          {t("profil.gizlilik")}
+        </Text>
+        <Text style={yazi.kucuk}>·</Text>
+        <Text
+          style={stiller.yasalBaglanti}
+          onPress={() => yasalMetniAc(KOSULLAR_ADRESI)}
+          accessibilityRole="link"
+        >
+          {t("profil.kosullar")}
+        </Text>
+      </View>
     </ScrollView>
   );
 }
@@ -272,6 +294,14 @@ function PlusRozeti() {
 }
 
 const stiller = StyleSheet.create({
+  yasalSatir: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: bosluk.s,
+    paddingVertical: bosluk.l,
+  },
+  yasalBaglanti: { ...yazi.kucuk, color: renkler.metin.govde, textDecorationLine: "underline" },
   merkez: {
     flex: 1,
     alignItems: "center",

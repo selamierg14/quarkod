@@ -8,10 +8,11 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { renkler, yazi, bosluk, yaricap, isima } from "../src/tasarim";
 import { api } from "../src/api/istemci";
+import { BULUSMA_AKTIF } from "../src/ozellikler";
 import { useOturum } from "../src/store/oturum";
 import { Basilabilir } from "../src/bilesenler/Basilabilir";
 import { Cip } from "../src/bilesenler/Cip";
@@ -32,7 +33,13 @@ import { tarihMetni } from "../src/ozellikler/etkinlik/EtkinlikKarti";
  * ("bu akşam", "yarın akşam", "cumartesi"). Hazır seçenekler hem iki
  * platformda aynı görünüyor hem de formu tek dokunuşa indiriyor.
  */
-export default function EtkinlikAcEkrani() {
+/** Buluşmalar kapalıyken bu ekrana bağlantıyla gelinirse keşfete dön (bkz. ozellikler.ts). */
+export default function EtkinlikAcEkraniKapisi() {
+  if (!BULUSMA_AKTIF) return <Redirect href="/kesfet" />;
+  return <EtkinlikAcEkrani />;
+}
+
+function EtkinlikAcEkrani() {
   const guvenliAlan = useSafeAreaInsets();
   const router = useRouter();
   const girisli = useOturum((s) => s.durum === "girisli");

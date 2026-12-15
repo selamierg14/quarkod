@@ -14,6 +14,8 @@ import { CamYuzey } from "../../src/bilesenler/CamYuzey";
 import { TaraDugmesi } from "../../src/bilesenler/TaraDugmesi";
 import { renkler, bosluk, yaricap, fontlar, SEKME_YUKSEKLIGI } from "../../src/tasarim";
 import { KUPON_AKTIF } from "../../src/ozellikler";
+import { useOturum } from "../../src/store/oturum";
+import { t } from "../../src/dil";
 
 /**
  * Alt navigasyon — ekranın altında yüzen buzlu cam ada.
@@ -26,6 +28,7 @@ import { KUPON_AKTIF } from "../../src/ozellikler";
  */
 export default function SekmeLayout() {
   const guvenliAlan = useSafeAreaInsets();
+  const cuzdanVar = useOturum((s) => s.kullanici?.cuzdanVar ?? false);
 
   return (
     // Tara düğmesi sekme çubuğunun KARDEŞİ: `Tabs` içine konulduğunda
@@ -68,19 +71,19 @@ export default function SekmeLayout() {
       <Tabs.Screen
         name="kesfet"
         options={{
-          tabBarIcon: ({ focused }) => <Sekme ad="Keşfet" aktif={focused} simge="pusula" />,
+          tabBarIcon: ({ focused }) => <Sekme ad={t("sekme.kesfet")} aktif={focused} simge="pusula" />,
         }}
       />
       <Tabs.Screen
         name="harita"
         options={{
-          tabBarIcon: ({ focused }) => <Sekme ad="Harita" aktif={focused} simge="harita" />,
+          tabBarIcon: ({ focused }) => <Sekme ad={t("sekme.harita")} aktif={focused} simge="harita" />,
         }}
       />
       <Tabs.Screen
         name="rotalar"
         options={{
-          tabBarIcon: ({ focused }) => <Sekme ad="Rotalar" aktif={focused} simge="rota" />,
+          tabBarIcon: ({ focused }) => <Sekme ad={t("sekme.rotalar")} aktif={focused} simge="rota" />,
         }}
       />
       <Tabs.Screen
@@ -91,14 +94,16 @@ export default function SekmeLayout() {
           // olarak boş bir ekrana götürmek olurdu (bkz. src/ozellikler.ts).
           // `href: null` ekranı yönlendirmede tutuyor ama çubuktan
           // düşürüyor; dosyayı silmeye gerek kalmıyor.
-          href: KUPON_AKTIF ? undefined : null,
-          tabBarIcon: ({ focused }) => <Sekme ad="Cüzdan" aktif={focused} simge="cuzdan" />,
+          // Global kupon kapalıyken de kullanıcının elinde sadakat kartı
+          // ya da kuponu varsa sekme açılıyor (sunucudaki `cuzdanVar`).
+          href: KUPON_AKTIF || cuzdanVar ? undefined : null,
+          tabBarIcon: ({ focused }) => <Sekme ad={t("sekme.cuzdan")} aktif={focused} simge="cuzdan" />,
         }}
       />
       <Tabs.Screen
         name="profil"
         options={{
-          tabBarIcon: ({ focused }) => <Sekme ad="Profil" aktif={focused} simge="kisi" />,
+          tabBarIcon: ({ focused }) => <Sekme ad={t("sekme.profil")} aktif={focused} simge="kisi" />,
         }}
       />
       </Tabs>

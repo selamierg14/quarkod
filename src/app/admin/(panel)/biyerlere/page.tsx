@@ -1,4 +1,4 @@
-import { MapPin, Users, Zap } from "lucide-react";
+import { Gift, Images, MapPin, Ticket, Users, Zap } from "lucide-react";
 import { requireKesfetErisim, visibleBusinesses } from "@/lib/kimlik/auth";
 import { prisma } from "@/lib/cekirdek/db";
 import { EmptyState, PageHeader, Pagination, SectionCard } from "@/components/ui";
@@ -9,6 +9,8 @@ import { BiyerlereForm } from "./BiyerlereForm";
 import { FlasIndirim } from "./FlasIndirim";
 import { KullaniciEtkinlikleri } from "./KullaniciEtkinlikleri";
 import { listeAltSiniri } from "@/lib/biyerlere/etkinlik";
+import { EN_FAZLA_FOTOGRAF, galeriAdresi } from "@/lib/biyerlere/galeri";
+import { Galeri, KuponDogrula, SadakatAyari } from "./SadakatVeGaleri";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +50,14 @@ export default async function BiyerlerePage({
       biyerlerePlusOrtagi: true,
       pushKredisi: true,
       sponsorHaftasi: true,
+      sadakatAktif: true,
+      sadakatEsik: true,
+      sadakatOdul: true,
+      sadakatBaslangic: true,
+      fotograflar: {
+        orderBy: [{ sira: "asc" }, { createdAt: "asc" }],
+        select: { id: true },
+      },
     },
   });
 
@@ -105,6 +115,45 @@ export default async function BiyerlerePage({
         description="Haritadaki pin, filtre çipleri ve Plus ortaklığı."
       >
         <BiyerlereForm business={business} />
+      </SectionCard>
+
+      <SectionCard
+        ikon={<Images className="h-4 w-4" aria-hidden="true" />}
+        renk="sky"
+        title="Fotoğraf galerisi"
+        description={`Uygulamadaki mekan sayfasında kaydırmalı galeri — en fazla ${EN_FAZLA_FOTOGRAF} fotoğraf.`}
+      >
+        <Galeri
+          businessId={business.id}
+          enFazla={EN_FAZLA_FOTOGRAF}
+          fotograflar={business.fotograflar.map((f) => ({ id: f.id, adres: galeriAdresi(f.id) }))}
+        />
+      </SectionCard>
+
+      <SectionCard
+        ikon={<Gift className="h-4 w-4" aria-hidden="true" />}
+        renk="amber"
+        title="Sadakat kartı"
+        description="İsterseniz açın: belirlediğiniz sayıda ziyarette bir ödül."
+      >
+        <SadakatAyari
+          business={{
+            id: business.id,
+            sadakatAktif: business.sadakatAktif,
+            sadakatEsik: business.sadakatEsik,
+            sadakatOdul: business.sadakatOdul,
+            sadakatBaslangic: business.sadakatBaslangic?.toISOString() ?? null,
+          }}
+        />
+      </SectionCard>
+
+      <SectionCard
+        ikon={<Ticket className="h-4 w-4" aria-hidden="true" />}
+        renk="emerald"
+        title="Kupon doğrula"
+        description="Kasada müşterinin uygulamada gösterdiği kuponu kullanın."
+      >
+        <KuponDogrula businessId={business.id} />
       </SectionCard>
 
       <SectionCard

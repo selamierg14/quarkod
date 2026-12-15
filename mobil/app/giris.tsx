@@ -8,6 +8,8 @@ import { useOturum } from "../src/store/oturum";
 import { Basilabilir } from "../src/bilesenler/Basilabilir";
 import { AnaDugme, FormAlani, HataMetni } from "../src/bilesenler/Form";
 import { SosyalGirisDugmeleri } from "../src/bilesenler/SosyalGirisDugmeleri";
+import { YasalNot } from "../src/bilesenler/YasalNot";
+import { t } from "../src/dil";
 
 /**
  * Giriş ekranı.
@@ -111,6 +113,8 @@ export default function GirisEkrani() {
               else router.replace("/kesfet");
             }}
           />
+
+          <YasalNot eylem={t("yasal.giris")} />
         </Animated.View>
 
         <View style={stiller.altSatir}>

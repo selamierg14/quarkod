@@ -15,6 +15,7 @@ import { Basilabilir } from "../../bilesenler/Basilabilir";
 import { Konfeti } from "../../bilesenler/Konfeti";
 import { renkler, yazi, bosluk, yaricap, isima, golge, fontlar } from "../../tasarim";
 import type { ZiyaretYaniti } from "../../api/tipler";
+import { t } from "../../dil";
 
 /**
  * Ziyaret doğrulandıktan sonraki ödül ekranı.
@@ -33,10 +34,13 @@ export function OdulSayfasi({
   sonuc,
   onKapat,
   onCuzdan,
+  onDegerlendir,
 }: {
   sonuc: ZiyaretYaniti;
   onKapat: () => void;
   onCuzdan: () => void;
+  /** "Nasıldı?" — doğrulanmış ziyaretin puan/yorum ekranı. */
+  onDegerlendir: () => void;
 }) {
   const rozet = sonuc.yeniRozetler[0] ?? null;
   // `sadakat` sunucudan HİÇ GELMEYEBİLİR: kupon/sadakat özelliği kapalıyken
@@ -111,7 +115,7 @@ export function OdulSayfasi({
               gecikme={220}
               simge="☕"
               baslik={`Sadakat kartı ${sadakat.damgaSayisi}/${sadakat.esik}`}
-              aciklama={`${sadakat.kalanZiyaret} ziyaret sonra ücretsiz kahve.`}
+              aciklama={`${sadakat.kalanZiyaret} ziyaret sonra: ${sadakat.odul ?? "ücretsiz kahve"}.`}
             />
           ) : null}
 
@@ -127,19 +131,23 @@ export function OdulSayfasi({
         </View>
 
         <View style={{ gap: bosluk.s, width: "100%" }}>
+          {/* Değerlendirme ziyaretin hemen ardından en kolay: kullanıcı hâlâ
+              masada ve deneyim taze. Doğrulanmış yorumların kaynağı burası. */}
+          <Basilabilir
+            style={[stiller.birincilButon, isima(renkler.vurgu)]}
+            onPress={onDegerlendir}
+            titresim="orta"
+            accessibilityRole="button"
+          >
+            <Text style={yazi.buton}>{t("degerlendir.dugme")}</Text>
+          </Basilabilir>
           {kupon ? (
-            <Basilabilir
-              style={[stiller.birincilButon, isima(renkler.vurgu)]}
-              onPress={onCuzdan}
-              titresim="orta"
-            >
-              <Text style={yazi.buton}>Kuponu gör</Text>
+            <Basilabilir style={stiller.ikincilButon} onPress={onCuzdan} titresim="hafif">
+              <Text style={yazi.butonIkincil}>Kuponu gör</Text>
             </Basilabilir>
           ) : null}
           <Basilabilir style={stiller.ikincilButon} onPress={onKapat} titresim="hafif">
-            <Text style={[yazi.buton, !kupon && { color: renkler.metin.ana }]}>
-              {kupon ? "Kapat" : "Harika, devam"}
-            </Text>
+            <Text style={yazi.butonIkincil}>{t("genel.sonra")}</Text>
           </Basilabilir>
         </View>
       </ScrollView>

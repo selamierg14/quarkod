@@ -7,7 +7,9 @@ import { renkler, yazi, bosluk } from "../src/tasarim";
 import { useOturum } from "../src/store/oturum";
 import { Basilabilir } from "../src/bilesenler/Basilabilir";
 import { AnaDugme, FormAlani, HataMetni } from "../src/bilesenler/Form";
+import { YasalNot } from "../src/bilesenler/YasalNot";
 import { SosyalGirisDugmeleri } from "../src/bilesenler/SosyalGirisDugmeleri";
+import { t } from "../src/dil";
 
 /**
  * Kayıt ekranı.
@@ -141,6 +143,8 @@ export default function KayitEkrani() {
           />
 
           <HataMetni mesaj={hata} />
+
+          <YasalNot eylem={t("yasal.kayit")} />
 
           <AnaDugme
             metin="Ücretsiz kaydol"

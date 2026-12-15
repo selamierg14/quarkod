@@ -20,8 +20,25 @@ import { gecerliOzellikMi } from "./mekan";
  * "priz filtresi prizsiz mekanı geçiriyor" demek.
  */
 
+/**
+ * Liste sıralaması.
+ *
+ * - `onerilen`: eski davranış — konum varsa en yakından, yoksa ada göre.
+ * - `yakin`: mesafeye göre (konum yoksa `onerilen`e düşer).
+ * - `puan`: ortalama puana göre; az değerlendirmeli mekan tek bir 5
+ *   yıldızla en üste fırlamasın diye değerlendirme sayısıyla dengelenir.
+ * - `yeni`: sisteme en son eklenen mekan önce.
+ */
+export const SIRALAMALAR = ["onerilen", "yakin", "puan", "yeni"] as const;
+export type Siralama = (typeof SIRALAMALAR)[number];
+
+function gecerliSiralamaMi(deger: string): deger is Siralama {
+  return (SIRALAMALAR as readonly string[]).includes(deger);
+}
+
 /** İstemciden gelen ham sorgu; hepsi isteğe bağlı. */
 export type KesfetSorgusu = {
+  siralama: Siralama;
   konum: Koordinat | null;
   /** Metre cinsinden yarıçap; konum yoksa dikkate alınmaz. */
   yaricapMetre: number;
@@ -77,7 +94,10 @@ export function sorguCoz(params: URLSearchParams): KesfetSorgusu {
   const segment = params.get("segment") ?? "";
   const tur = params.get("tur") ?? "";
 
+  const siralama = params.get("sirala") ?? "";
+
   return {
+    siralama: gecerliSiralamaMi(siralama) ? siralama : "onerilen",
     konum: konumVar ? { enlem, boylam } : null,
     yaricapMetre: Math.min(Math.max(100, yaricap), EN_BUYUK_YARICAP_METRE),
     ozellikler: (params.get("ozellik") ?? "")
@@ -183,4 +203,56 @@ export function sinirKutusu(merkez: Koordinat, yaricapMetre: number) {
     boylamMin: merkez.boylam - boylamDerecesi,
     boylamMax: merkez.boylam + boylamDerecesi,
   };
+}
+
+/** Puan sıralamasında bir mekanın tam ağırlık kazanması için gereken değerlendirme. */
+const PUAN_GUVEN_SAYISI = 5;
+/** Değerlendirmesi az olan mekanın puanı bu ortalamaya doğru çekilir. */
+const PUAN_ONCELI = 3.5;
+
+/**
+ * Sıralama için dengelenmiş puan (Bayes ortalaması).
+ *
+ * Tek değerlendirmeli 5.0'lık mekan, 80 değerlendirmeli 4.6'lık mekanın
+ * önüne geçmesin: az veriyle gelen puan genel ortalamaya doğru çekiliyor.
+ */
+export function dengeliPuan(puan: number | null, sayi: number): number {
+  if (puan === null || sayi <= 0) return 0;
+  return (puan * sayi + PUAN_ONCELI * PUAN_GUVEN_SAYISI) / (sayi + PUAN_GUVEN_SAYISI);
+}
+
+/**
+ * Kurulmuş listeyi kullanıcının seçtiği sıraya koyar.
+ *
+ * `mekanlariSuz` zaten "önerilen" sırayı veriyor; burada yalnızca diğer
+ * seçenekler uygulanıyor. Puan veritabanı satırında olmadığı (ayrı bir
+ * toplama sorgusundan geldiği) için bu adım süzmeden ayrı.
+ */
+export function listeyiSirala<
+  T extends {
+    ad: string;
+    mesafeMetre: number | null;
+    puan: number | null;
+    degerlendirmeSayisi: number;
+    eklenme: Date;
+  },
+>(liste: T[], siralama: Siralama): T[] {
+  const kopya = [...liste];
+  if (siralama === "puan") {
+    kopya.sort(
+      (a, b) =>
+        dengeliPuan(b.puan, b.degerlendirmeSayisi) - dengeliPuan(a.puan, a.degerlendirmeSayisi) ||
+        a.ad.localeCompare(b.ad, "tr"),
+    );
+  } else if (siralama === "yeni") {
+    kopya.sort((a, b) => b.eklenme.getTime() - a.eklenme.getTime());
+  } else if (siralama === "yakin") {
+    kopya.sort((a, b) => {
+      if (a.mesafeMetre === null && b.mesafeMetre === null) return a.ad.localeCompare(b.ad, "tr");
+      if (a.mesafeMetre === null) return 1;
+      if (b.mesafeMetre === null) return -1;
+      return a.mesafeMetre - b.mesafeMetre;
+    });
+  }
+  return kopya;
 }
