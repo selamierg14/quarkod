@@ -1,4 +1,6 @@
 import bcrypt from "bcryptjs";
+import { trSirala } from "@/lib/cekirdek/text";
+import { trIcerir } from "@/lib/cekirdek/text";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, KeyRound, Pencil, Users } from "lucide-react";
 import { prisma } from "@/lib/cekirdek/db";
@@ -73,10 +75,7 @@ export default async function UsersPage({
 
   const isletmeler = platformModu ? [] : await visibleBusinesses(owner);
   const hesaplar = platformModu
-    ? await prisma.account.findMany({
-        select: { id: true, name: true },
-        orderBy: { name: "asc" },
-      })
+    ? trSirala(await prisma.account.findMany({ select: { id: true, name: true } }), (h) => h.name)
     : [];
 
   // Süzme veritabanında: onlarca işletmeli bir hesapta bütün kullanıcıları
@@ -91,9 +90,9 @@ export default async function UsersPage({
       ...(filtreler.q
         ? {
             OR: [
-              { name: { contains: filtreler.q, mode: "insensitive" as const } },
-              { username: { contains: filtreler.q, mode: "insensitive" as const } },
-              { email: { contains: filtreler.q, mode: "insensitive" as const } },
+              ...trIcerir("name", filtreler.q),
+              ...trIcerir("username", filtreler.q),
+              ...trIcerir("email", filtreler.q),
             ],
           }
         : {}),

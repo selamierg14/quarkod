@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
 import Svg, { Circle } from "react-native-svg";
@@ -11,12 +10,24 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { Basilabilir } from "../../bilesenler/Basilabilir";
-import { renkler, yazi, bosluk, yaricap, golge, isima, fontlar } from "../../tasarim";
+import { Ikon } from "../../bilesenler/Ikon";
+import { BiletKesigi } from "../../bilesenler/BiletKesigi";
+import { renkler, temaKoyuMu, yazi, bosluk, yaricap, golge, fontlar } from "../../tasarim";
+
+/**
+ * Bilet renkleri — "Vapur": kupon MÜREKKEP renkli koyu bir bilet; açık
+ * temada sayfadaki tek koyu yüzey olduğu için gözü ilk ona çekiyor.
+ * Koyu temada zeminden ayrışsın diye bir kat açık yeşil-siyah.
+ */
+const BILET = {
+  zemin: temaKoyuMu ? "#22322B" : "#14211C",
+  ana: "#FFFFFF",
+  soluk: "rgba(255,255,255,0.72)",
+  vurgu: "#E8B04A",
+  cizgi: "rgba(255,255,255,0.22)",
+};
 
 const AnimasyonluDaire = Animated.createAnimatedComponent(Circle);
-
-/** Perforasyon çentiğinin çapı. */
-const CENTIK = 22;
 
 type Kupon = {
   id: string;
@@ -37,8 +48,8 @@ type Kupon = {
  * herkesin sinema biletinden tanıdığı bir şekil.
  *
  * Çentikler SVG maskesiyle değil, ZEMİN RENGİNDE iki daireyle
- * yapılıyor: maske react-native-svg'de Android'de tutarsız çalışıyor ve
- * kartın gradyanını da bozuyordu.
+ * yapılıyor (BiletKesigi): maske react-native-svg'de Android'de tutarsız
+ * çalışıyor.
  */
 export function KuponBileti({ kupon }: { kupon: Kupon }) {
   const [kopyalandi, setKopyalandi] = useState(false);
@@ -57,36 +68,33 @@ export function KuponBileti({ kupon }: { kupon: Kupon }) {
 
   return (
     <View style={[stiller.kap, golge("m")]}>
-      <LinearGradient
-        colors={["rgba(245,165,36,0.22)", "rgba(245,165,36,0.04)"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-
       <View style={stiller.ust}>
+        <Text style={stiller.ustEtiket}>Kupon</Text>
+        <Text style={stiller.indirim}>{kupon.indirim}</Text>
         <Text style={stiller.mekan} numberOfLines={1}>
           {kupon.mekan.ad}
+          {kupon.sonKullanma ? ` · son gün ${tarihMetni(kupon.sonKullanma)}` : ""}
         </Text>
-        <Text style={stiller.indirim}>{kupon.indirim}</Text>
-        {kupon.sonKullanma ? (
-          <Text style={yazi.kucuk}>Son kullanma: {tarihMetni(kupon.sonKullanma)}</Text>
-        ) : null}
       </View>
 
-      {/* Perforasyon: iki çentik + aradaki kesikli çizgi. */}
-      <View style={stiller.perforasyon}>
-        <View style={[stiller.centik, stiller.centikSol]} />
-        <View style={stiller.kesikliCizgi} />
-        <View style={[stiller.centik, stiller.centikSag]} />
-      </View>
+      <BiletKesigi zemin={renkler.zemin} cizgi={BILET.cizgi} />
 
       <View style={stiller.alt}>
-        <View style={{ flex: 1, gap: 3 }}>
-          <Text style={yazi.etiket}>Kasada göster</Text>
-          <Basilabilir onPress={kopyala} olcek={0.95} titresim="yok" style={stiller.kodKutusu}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={[yazi.etiket, { color: BILET.soluk }]}>Kasada göster</Text>
+          <Basilabilir
+            onPress={kopyala}
+            olcek={0.95}
+            titresim="yok"
+            style={stiller.kodKutusu}
+            accessibilityRole="button"
+            accessibilityLabel={`Kupon kodu ${kupon.kod}, kopyala`}
+          >
             <Text style={stiller.kodMetni}>{kupon.kod}</Text>
-            <Text style={stiller.kopyala}>{kopyalandi ? "kopyalandı ✓" : "kopyala"}</Text>
+            <View style={stiller.kopyalaSatiri}>
+              {kopyalandi ? <Ikon ad="tik" boyut={11} renk={BILET.soluk} kalinlik={2.6} /> : null}
+              <Text style={stiller.kopyala}>{kopyalandi ? "kopyalandı" : "kopyala"}</Text>
+            </View>
           </Basilabilir>
         </View>
 
@@ -122,13 +130,13 @@ function GeriSayimHalkasi({ kalanSaniye }: { kalanSaniye: number }) {
   }));
 
   return (
-    <View style={[{ width: boyut, height: boyut }, isima(renkler.odul)]}>
+    <View style={{ width: boyut, height: boyut }}>
       <Svg width={boyut} height={boyut}>
         <Circle
           cx={boyut / 2}
           cy={boyut / 2}
           r={r}
-          stroke={renkler.katmanYuksek}
+          stroke={BILET.cizgi}
           strokeWidth={kalinlik}
           fill="none"
         />
@@ -136,7 +144,7 @@ function GeriSayimHalkasi({ kalanSaniye }: { kalanSaniye: number }) {
           cx={boyut / 2}
           cy={boyut / 2}
           r={r}
-          stroke={renkler.odul}
+          stroke={BILET.vurgu}
           strokeWidth={kalinlik}
           strokeLinecap="round"
           fill="none"
@@ -148,7 +156,7 @@ function GeriSayimHalkasi({ kalanSaniye }: { kalanSaniye: number }) {
         />
       </Svg>
       <View style={stiller.halkaIci}>
-        <Text style={stiller.halkaMetni}>🎟️</Text>
+        <Ikon ad="saat" boyut={16} renk={BILET.soluk} />
       </View>
     </View>
   );
@@ -164,38 +172,17 @@ const stiller = StyleSheet.create({
   kap: {
     borderRadius: yaricap.xl,
     overflow: "hidden",
-    backgroundColor: renkler.katman,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(245,165,36,0.28)",
+    backgroundColor: BILET.zemin,
   },
-  ust: { padding: bosluk.l, paddingBottom: bosluk.m, gap: 3 },
-  mekan: { ...yazi.kucuk, color: renkler.metin.govde },
+  ust: { padding: bosluk.l, paddingBottom: bosluk.m, gap: 4 },
+  ustEtiket: { ...yazi.etiket, color: BILET.vurgu },
+  mekan: { ...yazi.kucuk, color: BILET.soluk },
   indirim: {
-    fontFamily: fontlar.kalin,
-    fontSize: 20,
-    lineHeight: 26,
-    letterSpacing: -0.3,
-    color: renkler.odulParlak,
-  },
-  perforasyon: {
-    height: CENTIK,
-    justifyContent: "center",
-  },
-  centik: {
-    position: "absolute",
-    width: CENTIK,
-    height: CENTIK,
-    borderRadius: yaricap.tam,
-    // Zemin rengi: kart bu noktada "delinmiş" görünüyor.
-    backgroundColor: renkler.zemin,
-  },
-  centikSol: { left: -CENTIK / 2 },
-  centikSag: { right: -CENTIK / 2 },
-  kesikliCizgi: {
-    marginHorizontal: CENTIK,
-    borderTopWidth: 1.5,
-    borderStyle: "dashed",
-    borderColor: renkler.cizgiBelirgin,
+    fontFamily: fontlar.baslik,
+    fontSize: 26,
+    lineHeight: 30,
+    letterSpacing: -0.5,
+    color: BILET.ana,
   },
   alt: {
     flexDirection: "row",
@@ -207,21 +194,17 @@ const stiller = StyleSheet.create({
   kodKutusu: {
     minHeight: 0,
     alignSelf: "flex-start",
-    flexDirection: "row",
-    alignItems: "baseline",
-    gap: bosluk.s,
-    paddingHorizontal: bosluk.m,
-    paddingVertical: 7,
-    borderRadius: yaricap.s,
-    backgroundColor: renkler.odulSoluk,
+    gap: 2,
   },
+  // Monospace: kasiyer kodu harf harf okuyor; "O" ile "0" karışmasın.
   kodMetni: {
-    fontFamily: fontlar.kalin,
-    fontSize: 15,
-    letterSpacing: 1.6,
-    color: renkler.odulParlak,
+    fontFamily: fontlar.kod,
+    fontSize: 24,
+    letterSpacing: 3,
+    color: BILET.ana,
   },
-  kopyala: { ...yazi.kucuk, fontSize: 10 },
+  kopyalaSatiri: { flexDirection: "row", alignItems: "center", gap: 3 },
+  kopyala: { ...yazi.kucuk, fontSize: 11, color: BILET.soluk },
   halkaIci: {
     position: "absolute",
     top: 0,
@@ -231,5 +214,4 @@ const stiller = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  halkaMetni: { fontSize: 15 },
 });

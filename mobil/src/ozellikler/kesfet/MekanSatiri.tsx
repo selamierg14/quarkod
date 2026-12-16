@@ -4,7 +4,8 @@ import { Cip } from "../../bilesenler/Cip";
 import { Gorsel } from "../../bilesenler/Gorsel";
 import { AcikRozeti } from "../../bilesenler/AcikRozeti";
 import type { MekanOzet } from "../../api/tipler";
-import { renkler, yazi, bosluk, yaricap, turRenkleri, turSimgeleri } from "../../tasarim";
+import { renkler, yazi, bosluk, yaricap, turRenkleri, fontlar } from "../../tasarim";
+import { Ikon, turIkonu } from "../../bilesenler/Ikon";
 import {
   fiyatIsareti,
   mesafeMetni,
@@ -42,7 +43,11 @@ export function MekanSatiri({
   const puan = puanMetni(mekan.puan);
   const fiyat = fiyatIsareti(mekan.fiyatSegmenti);
   const mesafe = mesafeMetni(mekan.mesafeMetre);
-  const ozellikler = mekan.ozellikler.filter((o) => o in ozellikAdlari).slice(0, EN_COK_OZELLIK);
+  // Açıklık rozeti varken tek özellik: iki özellik çipi yanında açıklık
+  // rozeti "Ş…" diye kırpılıyordu — oysa satırdaki en önemli bilgi o.
+  const ozellikler = mekan.ozellikler
+    .filter((o) => o in ozellikAdlari)
+    .slice(0, mekan.acik === "bilinmiyor" ? EN_COK_OZELLIK : 1);
 
   return (
     <Basilabilir
@@ -59,8 +64,8 @@ export function MekanSatiri({
           stil={StyleSheet.absoluteFill}
         />
         {mekan.etkinlikler.length > 0 ? (
-          <View style={stiller.etkinlik}>
-            <Text style={{ fontSize: 10 }}>🔥</Text>
+          <View style={stiller.etkinlik} accessibilityLabel="Bu hafta etkinlik var">
+            <Ikon ad="alev" boyut={11} renk="#FFFFFF" kalinlik={2.4} />
           </View>
         ) : null}
       </View>
@@ -71,11 +76,16 @@ export function MekanSatiri({
         </Text>
 
         <View style={stiller.bilgiSatiri}>
-          <Text style={{ fontSize: 11 }}>{turSimgeleri[mekan.tur] ?? "📍"}</Text>
+          <Ikon ad={turIkonu(mekan.tur)} boyut={12} renk={turRengi} kalinlik={2.2} />
           <Text style={[stiller.tur, { color: turRengi }]} numberOfLines={1}>
             {turAdi(mekan.tur)}
           </Text>
-          {puan ? <Text style={stiller.puan}>⭐ {puan}</Text> : null}
+          {puan ? (
+            <View style={stiller.puanKap}>
+              <Ikon ad="yildiz" boyut={11} renk={renkler.odul} dolu />
+              <Text style={stiller.puan}>{puan}</Text>
+            </View>
+          ) : null}
           {fiyat ? <Text style={stiller.soluk}>{fiyat}</Text> : null}
           {mesafe ? <Text style={stiller.soluk}>· {mesafe}</Text> : null}
         </View>
@@ -108,8 +118,6 @@ const stiller = StyleSheet.create({
     padding: bosluk.s,
     borderRadius: yaricap.l,
     backgroundColor: renkler.katman,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: renkler.cizgi,
   },
   gorsel: {
     width: 78,
@@ -127,12 +135,13 @@ const stiller = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: yaricap.tam,
-    backgroundColor: "rgba(16,185,129,0.32)",
+    backgroundColor: renkler.odul,
   },
   govde: { flex: 1, gap: 5, paddingRight: bosluk.xs },
   bilgiSatiri: { flexDirection: "row", alignItems: "center", gap: 5 },
-  tur: { fontSize: 11, fontWeight: "600" },
-  puan: { fontSize: 12, color: renkler.odulParlak, fontWeight: "600" },
-  soluk: { fontSize: 12, color: renkler.metin.soluk },
-  ozellikSatiri: { flexDirection: "row", alignItems: "center", gap: bosluk.xs },
+  tur: { fontSize: 12, fontFamily: fontlar.yariKalin },
+  puanKap: { flexDirection: "row", alignItems: "center", gap: 2 },
+  puan: { fontSize: 12, color: renkler.metin.ana, fontFamily: fontlar.kalin },
+  soluk: { fontSize: 12, color: renkler.metin.soluk, fontFamily: fontlar.normal },
+  ozellikSatiri: { flexDirection: "row", alignItems: "center", gap: bosluk.xs, overflow: "hidden" },
 });

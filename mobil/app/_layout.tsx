@@ -5,28 +5,38 @@ import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { useFonts } from "expo-font";
 import {
-  useFonts,
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
+  Figtree_400Regular,
+  Figtree_500Medium,
+  Figtree_600SemiBold,
+  Figtree_700Bold,
+} from "@expo-google-fonts/figtree";
+import {
+  BricolageGrotesque_700Bold,
+  BricolageGrotesque_800ExtraBold,
+} from "@expo-google-fonts/bricolage-grotesque";
+import { JetBrainsMono_500Medium } from "@expo-google-fonts/jetbrains-mono";
 import { renkler, temaKoyuMu } from "../src/tasarim";
 import { useOturum } from "../src/store/oturum";
 import { useBildirimYonlendirme } from "../src/push/yonlendirme";
 
 // Fontlar yüklenmeden açılış ekranı kapanmasın: aksi hâlde arayüz bir
-// kare sistem fontuyla çizilip sonra Inter'e atlıyor ve metinler
+// kare sistem fontuyla çizilip sonra asıl fonta atlıyor ve metinler
 // gözle görülür şekilde kayıyor.
 void SplashScreen.preventAutoHideAsync();
 
 export default function KokLayout() {
+  // "Vapur" tasarımı: gövde Figtree, başlık Bricolage Grotesque, kupon
+  // kodu JetBrains Mono (bkz. src/tasarim/tipografi.ts).
   const [fontlarHazir] = useFonts({
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
+    Figtree_400Regular,
+    Figtree_500Medium,
+    Figtree_600SemiBold,
+    Figtree_700Bold,
+    BricolageGrotesque_700Bold,
+    BricolageGrotesque_800ExtraBold,
+    JetBrainsMono_500Medium,
   });
 
   const hazirla = useOturum((s) => s.hazirla);

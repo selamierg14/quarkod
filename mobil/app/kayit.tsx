@@ -3,13 +3,13 @@ import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } fr
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { renkler, yazi, bosluk } from "../src/tasarim";
+import { renkler, yazi, bosluk, fontlar } from "../src/tasarim";
 import { useOturum } from "../src/store/oturum";
 import { Basilabilir } from "../src/bilesenler/Basilabilir";
 import { AnaDugme, FormAlani, HataMetni } from "../src/bilesenler/Form";
 import { YasalNot } from "../src/bilesenler/YasalNot";
 import { SosyalGirisDugmeleri } from "../src/bilesenler/SosyalGirisDugmeleri";
-import { t } from "../src/dil";
+import { t, iki } from "../src/dil";
 
 /**
  * Kayıt ekranı.
@@ -48,19 +48,19 @@ export default function KayitEkrani() {
 
   async function gonder() {
     setHata(null);
-    if (!ad.trim()) return setHata("Adını yaz.");
+    if (!ad.trim()) return setHata(iki("Adını yaz.", "Enter your name."));
     if (!KULLANICI_ADI_DESENI.test(username)) {
-      return setHata("Kullanıcı adı 3-32 karakter; harf, rakam, nokta, tire ve alt çizgi.");
+      return setHata(iki("Kullanıcı adı 3-32 karakter; harf, rakam, nokta, tire ve alt çizgi.", "Username: 3–32 characters; letters, digits, dots, hyphens and underscores."));
     }
-    if (sifre.length < 8) return setHata("Şifre en az 8 karakter olmalı.");
-    if (/^\d+$/.test(sifre)) return setHata("Şifre sadece rakamlardan oluşmasın.");
-    if (sifre !== sifreTekrar) return setHata("Şifreler birbiriyle uyuşmuyor.");
+    if (sifre.length < 8) return setHata(iki("Şifre en az 8 karakter olmalı.", "Password must be at least 8 characters."));
+    if (/^\d+$/.test(sifre)) return setHata(iki("Şifre sadece rakamlardan oluşmasın.", "Password can't be digits only."));
+    if (sifre !== sifreTekrar) return setHata(iki("Şifreler birbiriyle uyuşmuyor.", "Passwords don't match."));
 
     setGonderiliyor(true);
     const sonuc = await kayitOl(ad.trim(), username, sifre, davetKodu.trim() || undefined);
     setGonderiliyor(false);
     if (!sonuc.ok) {
-      setHata(sonuc.hata ?? "Kayıt oluşturulamadı.");
+      setHata(sonuc.hata ?? iki("Kayıt oluşturulamadı.", "Couldn't create your account."));
       return;
     }
     router.replace("/kesfet");
@@ -83,13 +83,13 @@ export default function KayitEkrani() {
         keyboardShouldPersistTaps="handled"
       >
         <Animated.View entering={FadeInDown.duration(420).springify()} style={{ gap: bosluk.xs }}>
-          <Text style={yazi.ekranBasligi}>Biyerlere&apos;ye katıl</Text>
-          <Text style={yazi.govde}>Ücretsiz kaydol, puan biriktir, rozet kazan.</Text>
+          <Text style={yazi.ekranBasligi}>{iki("Biyerlere'ye katıl", "Join Biyerlere")}</Text>
+          <Text style={yazi.govde}>{iki("Ücretsiz kaydol, puan biriktir, rozet kazan.", "Sign up free, collect points, earn badges.")}</Text>
         </Animated.View>
 
         <View style={{ gap: bosluk.m }}>
           <FormAlani
-            etiket="Adın"
+            etiket={iki("Adın", "Your name")}
             value={ad}
             onChangeText={setAd}
             autoCapitalize="words"
@@ -98,7 +98,7 @@ export default function KayitEkrani() {
             maxLength={80}
           />
           <FormAlani
-            etiket="Kullanıcı adı"
+            etiket={iki("Kullanıcı adı", "Username")}
             value={username}
             // Sunucu küçük harfe çeviriyor; kullanıcı yazarken görsün.
             onChangeText={(d) => setUsername(d.toLowerCase().trim())}
@@ -108,22 +108,22 @@ export default function KayitEkrani() {
             hataVar={adBicimiHatali}
             ipucu={
               adBicimiHatali
-                ? "Harf, rakam, nokta, tire ve alt çizgi; en az 3 karakter."
+                ? iki("Harf, rakam, nokta, tire ve alt çizgi; en az 3 karakter.", "Letters, digits, dots, hyphens and underscores; at least 3 characters.")
                 : undefined
             }
           />
           <FormAlani
-            etiket="Şifre"
+            etiket={iki("Şifre", "Password")}
             value={sifre}
             onChangeText={setSifre}
             secureTextEntry
             autoComplete="new-password"
             textContentType="newPassword"
             maxLength={128}
-            ipucu="En az 8 karakter."
+            ipucu={iki("En az 8 karakter.", "At least 8 characters.")}
           />
           <FormAlani
-            etiket="Şifre (tekrar)"
+            etiket={iki("Şifre (tekrar)", "Password (again)")}
             value={sifreTekrar}
             onChangeText={setSifreTekrar}
             secureTextEntry
@@ -131,15 +131,15 @@ export default function KayitEkrani() {
             textContentType="newPassword"
             maxLength={128}
             hataVar={uyusmazlik}
-            ipucu={uyusmazlik ? "İki şifre birbiriyle uyuşmuyor." : undefined}
+            ipucu={uyusmazlik ? iki("İki şifre birbiriyle uyuşmuyor.", "The two passwords don't match.") : undefined}
           />
           <FormAlani
-            etiket="Davet kodu (isteğe bağlı)"
+            etiket={iki("Davet kodu (isteğe bağlı)", "Invite code (optional)")}
             value={davetKodu}
             onChangeText={(d) => setDavetKodu(d.toUpperCase())}
             autoCapitalize="characters"
             maxLength={16}
-            placeholder="Bir arkadaşın davet etti mi?"
+            placeholder={iki("Bir arkadaşın davet etti mi?", "Did a friend invite you?")}
           />
 
           <HataMetni mesaj={hata} />
@@ -147,8 +147,8 @@ export default function KayitEkrani() {
           <YasalNot eylem={t("yasal.kayit")} />
 
           <AnaDugme
-            metin="Ücretsiz kaydol"
-            bekleyenMetin="Kaydolunuyor…"
+            metin={iki("Ücretsiz kaydol", "Sign up free")}
+            bekleyenMetin={iki("Kaydolunuyor…", "Signing up…")}
             bekliyor={gonderiliyor}
             devreDisi={uyusmazlik}
             onPress={gonder}
@@ -158,14 +158,14 @@ export default function KayitEkrani() {
         </View>
 
         <View style={stiller.altSatir}>
-          <Text style={yazi.govde}>Zaten hesabın var mı?</Text>
+          <Text style={yazi.govde}>{iki("Zaten hesabın var mı?", "Already have an account?")}</Text>
           <Basilabilir
             onPress={() => router.replace("/giris")}
             style={stiller.metinBaglanti}
             olcek={0.96}
             accessibilityRole="link"
           >
-            <Text style={stiller.baglantiMetni}>Giriş yap</Text>
+            <Text style={stiller.baglantiMetni}>{iki("Giriş yap", "Sign in")}</Text>
           </Basilabilir>
         </View>
       </ScrollView>
@@ -175,7 +175,7 @@ export default function KayitEkrani() {
 
 const stiller = StyleSheet.create({
   metinBaglanti: { minHeight: 36, justifyContent: "center" },
-  baglantiMetni: { ...yazi.govde, color: renkler.vurguParlak, fontWeight: "600" },
+  baglantiMetni: { ...yazi.govde, color: renkler.vurguParlak, fontFamily: fontlar.yariKalin },
   altSatir: {
     flexDirection: "row",
     alignItems: "center",

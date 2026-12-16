@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { addTables, toggleTable, tumMasalariAc, tumMasalariKapat, type FormState } from "../actions";
-import { GonderDugmesi, SilDugmesi, buttonClass } from "@/components/ui";
+import { GonderDugmesi, SilDugmesi, buttonClass, KorunanForm } from "@/components/ui";
 
 type TableRow = {
   id: string;
@@ -87,8 +87,10 @@ export function TableManager({
         ) : null}
       </div>
 
-      <form
+      <KorunanForm
         action={formAction}
+        sonuc={state}
+        sifirla
         className="flex flex-col gap-2 border-t border-line pt-3"
       >
         <input type="hidden" name="businessId" value={businessId} />
@@ -113,7 +115,7 @@ export function TableManager({
           (<code className="rounded bg-sunken px-1 py-0.5">VIP-1, Teras, Bahçe 3</code>).
           Tek seferde en fazla 300 masa.
         </p>
-      </form>
+      </KorunanForm>
 
       {state.error ? (
         <p className="rounded-chip bg-danger-soft px-3 py-2 text-small text-danger-ink" role="alert">

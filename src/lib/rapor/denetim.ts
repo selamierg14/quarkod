@@ -58,6 +58,8 @@ export type DenetimEylemi =
   | "user.password"
   | "account.create"
   | "account.toggle"
+  | "account.askiya"
+  | "account.aktif"
   | "account.subscription"
   | "account.payment"
   | "account.enter"
@@ -105,7 +107,10 @@ export const EYLEM_METNI: Record<DenetimEylemi, string> = {
   "user.toggle": "Kullanıcı aktifliği",
   "user.password": "Şifre değişimi",
   "account.create": "Hesap açıldı",
-  "account.toggle": "Hesap askıya alma",
+  // Eski kayıtlar: hem askıya alma hem geri açma bu tek eylemle yazılıyordu.
+  "account.toggle": "Hesap durumu",
+  "account.askiya": "Hesap askıya alındı",
+  "account.aktif": "Hesap aktifleştirildi",
   "account.subscription": "Abonelik/geçerlilik",
   "account.payment": "Ödeme kaydı",
   "account.enter": "Hesaba giriş (platform)",

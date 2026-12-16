@@ -11,9 +11,10 @@ import {
   bosluk,
   yaricap,
   golge,
-  turRenkleri,
-  turSimgeleri,
+  fontlar,
 } from "../../tasarim";
+import { Ikon, turIkonu } from "../../bilesenler/Ikon";
+import { BiletKesigi } from "../../bilesenler/BiletKesigi";
 import { fiyatIsareti, mesafeMetni, puanMetni, turAdi, turKisaAdi } from "../mekan/etiketler";
 
 /**
@@ -23,6 +24,10 @@ import { fiyatIsareti, mesafeMetni, puanMetni, turAdi, turKisaAdi } from "../mek
  * kullanıcının "buraya gider miyim" kararını veren iki bilgiydi ve ikisi
  * de yoktu. Şerit kartında yer dar olduğu için özellik rozetleri burada
  * değil, dikey listedeki satırda gösteriliyor (bkz. MekanSatiri).
+ *
+ * "Vapur" düzeni: üstte fotoğraf, bilet kesiği, altta beyaz koçan. Ad ve
+ * puan artık fotoğrafın üstünde değil koçanda — açık renkli fotoğrafta
+ * okunmama sorunu tamamen kalktı, perde yalnızca üst rozet için kaldı.
  */
 export function MekanKarti({
   mekan,
@@ -37,7 +42,6 @@ export function MekanKarti({
   sira?: number;
   onPress?: () => void;
 }) {
-  const turRengi = turRenkleri[mekan.tur] ?? renkler.vurgu;
   const mesafe = mesafeMetni(mekan.mesafeMetre);
   const puan = puanMetni(mekan.puan);
   const fiyat = fiyatIsareti(mekan.fiyatSegmenti);
@@ -51,61 +55,55 @@ export function MekanKarti({
         accessibilityRole="button"
         accessibilityLabel={`${mekan.ad}, ${turAdi(mekan.tur)}${puan ? `, ${puan} puan` : ""}`}
       >
-        <View style={{ height: buyuk ? 168 : 124, backgroundColor: renkler.katmanYuksek }}>
+        <View style={{ height: buyuk ? 140 : 104, backgroundColor: renkler.katmanYuksek }}>
           <Gorsel
             kaynak={mekan.kapakUrl}
             markaRengi={mekan.markaRengi}
             stil={StyleSheet.absoluteFill}
           />
-          {/* Perde HEM ÜSTTE HEM ALTTA: yalnızca alta perde koyunca tür rozeti
-              açık renkli fotoğraflarda (kremalı balık, latte köpüğü) tamamen
-              kayboluyordu — koyu fotoğraflarda sorun görünmediği için gözden
-              kaçması kolay bir kusur. */}
+          {/* Üst perde: açık renkli fotoğrafta (latte köpüğü) rozet kaybolmasın. */}
           <LinearGradient
-            colors={[
-              "rgba(18,18,20,0.66)",
-              "transparent",
-              "rgba(18,18,20,0.45)",
-              "rgba(18,18,20,0.95)",
-            ]}
-            locations={[0, 0.3, 0.62, 1]}
+            colors={["rgba(14,21,18,0.5)", "transparent"]}
+            locations={[0, 0.55]}
             style={StyleSheet.absoluteFill}
           />
-
           <View style={stiller.ustSatir}>
-            <View style={[stiller.turRozeti, { borderColor: `${turRengi}66` }]}>
-              <Text style={stiller.turSimgesi}>{turSimgeleri[mekan.tur] ?? "📍"}</Text>
-              <Text style={[stiller.turMetni, { color: turRengi }]} numberOfLines={1}>
+            <View style={stiller.turRozeti}>
+              <Ikon ad={turIkonu(mekan.tur)} boyut={12} renk={renkler.fotoUstu.ana} kalinlik={2.2} />
+              <Text style={stiller.turMetni} numberOfLines={1}>
                 {turKisaAdi(mekan.tur)}
               </Text>
             </View>
             {mekan.etkinlikler.length > 0 ? (
-              <View style={stiller.etkinlikRozeti}>
-                <Text style={stiller.turSimgesi}>🔥</Text>
+              <View style={stiller.etkinlikRozeti} accessibilityLabel="Bu hafta etkinlik var">
+                <Ikon ad="alev" boyut={13} renk="#FFFFFF" kalinlik={2.2} />
               </View>
             ) : null}
           </View>
+        </View>
 
-          <View style={stiller.altSatir}>
-            <Text style={[yazi.kartBasligi, { color: renkler.fotoUstu.ana }]} numberOfLines={1}>
+        <BiletKesigi zemin={renkler.zemin} delik={16} />
+
+        <View style={stiller.kocan}>
+          <View style={stiller.adSatiri}>
+            <Text style={[yazi.kartBasligi, stiller.ad]} numberOfLines={1}>
               {mekan.ad}
             </Text>
-            <View style={stiller.bilgiSatiri}>
-              {puan ? <Text style={stiller.puan}>⭐ {puan}</Text> : null}
-              {fiyat ? <Text style={stiller.bilgi}>{fiyat}</Text> : null}
-              {mesafe ? <Text style={stiller.mesafe}>{mesafe}</Text> : null}
-            </View>
-            {/* Kartta YALNIZCA "açık" gösteriliyor, kapalı gösterilmiyor:
-                şeritler ("Yakınında", "Bu hafta etkinlik var") bir öneri
-                vitrini ve her kartın altına gri "kapalı" yazmak vitrini
-                ölü bir listeye çeviriyor. Kapalı bilgisi dikey listede ve
-                mekan sayfasında zaten var. */}
-            {mekan.acik === "acik" ? (
-              <View style={stiller.acikSatiri}>
-                <AcikRozeti durum="acik" boyut="kucuk" />
+            {puan ? (
+              <View style={stiller.puanKap}>
+                <Ikon ad="yildiz" boyut={13} renk={renkler.odul} dolu />
+                <Text style={stiller.puan}>{puan}</Text>
               </View>
             ) : null}
           </View>
+          <Text style={yazi.etiket} numberOfLines={1}>
+            {[turKisaAdi(mekan.tur), mesafe, fiyat].filter(Boolean).join(" · ")}
+          </Text>
+          {/* Kartta YALNIZCA "açık" gösteriliyor, kapalı gösterilmiyor:
+              şeritler bir öneri vitrini; her kartın altına gri "kapalı"
+              yazmak vitrini ölü bir listeye çeviriyor. Kapalı bilgisi dikey
+              listede ve mekan sayfasında zaten var. */}
+          {mekan.acik === "acik" ? <AcikRozeti durum="acik" boyut="kucuk" /> : null}
         </View>
       </Basilabilir>
     </Animated.View>
@@ -113,7 +111,6 @@ export function MekanKarti({
 }
 
 const stiller = StyleSheet.create({
-  acikSatiri: { flexDirection: "row", marginTop: 2 },
   kart: {
     borderRadius: yaricap.l,
     overflow: "hidden",
@@ -133,37 +130,30 @@ const stiller = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    maxWidth: "70%",
+    maxWidth: "75%",
     paddingHorizontal: bosluk.s,
-    paddingVertical: 4,
+    height: 24,
     borderRadius: yaricap.tam,
-    // Zemin KOYU, tür rengi yalnızca kenarlıkta ve metinde. Önce zemin
-    // türün rengiydi (`${turRengi}2E`) ve satır içi stil buradaki koyu
-    // camı eziyordu: açık renkli bir fotoğrafın üstünde rozet neredeyse
-    // görünmez oluyordu.
     backgroundColor: renkler.fotoUstu.rozet,
-    borderWidth: StyleSheet.hairlineWidth,
   },
-  turSimgesi: { fontSize: 11 },
-  turMetni: { fontSize: 11, fontWeight: "700" },
+  turMetni: { fontSize: 11, fontFamily: fontlar.kalin, color: renkler.fotoUstu.ana, letterSpacing: 0.3 },
   etkinlikRozeti: {
     marginLeft: "auto",
-    width: 24,
-    height: 24,
+    width: 26,
+    height: 26,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: yaricap.tam,
-    backgroundColor: "rgba(16,185,129,0.28)",
+    backgroundColor: renkler.odul,
   },
-  altSatir: {
-    position: "absolute",
-    left: bosluk.m,
-    right: bosluk.m,
-    bottom: bosluk.m,
+  kocan: {
+    paddingHorizontal: bosluk.m,
+    paddingTop: 2,
+    paddingBottom: bosluk.m,
     gap: 3,
   },
-  bilgiSatiri: { flexDirection: "row", alignItems: "center", gap: bosluk.s },
-  puan: { fontSize: 12, color: renkler.fotoUstu.puan, fontWeight: "600" },
-  bilgi: { fontSize: 12, color: renkler.fotoUstu.govde },
-  mesafe: { fontSize: 12, color: renkler.fotoUstu.soluk },
+  adSatiri: { flexDirection: "row", alignItems: "center", gap: bosluk.s },
+  ad: { flex: 1 },
+  puanKap: { flexDirection: "row", alignItems: "center", gap: 3 },
+  puan: { fontSize: 13, fontFamily: fontlar.kalin, color: renkler.metin.ana },
 });

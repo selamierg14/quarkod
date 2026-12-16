@@ -1,4 +1,5 @@
-import { View, Text, TextInput, ScrollView, StyleSheet, Alert } from "react-native";
+import { View, TextInput, ScrollView, StyleSheet, Alert } from "react-native";
+import { Ikon } from "../../bilesenler/Ikon";
 import { Cip } from "../../bilesenler/Cip";
 import { Basilabilir } from "../../bilesenler/Basilabilir";
 import { renkler, bosluk, yaricap, fontlar } from "../../tasarim";
@@ -112,7 +113,7 @@ export function Suzgec({
   return (
     <View style={{ gap: bosluk.m }}>
       <View style={stiller.aramaKutusu}>
-        <Text style={stiller.aramaSimgesi}>🔍</Text>
+        <Ikon ad="ara" boyut={18} renk={renkler.metin.soluk} />
         <TextInput
           value={durum.arama}
           onChangeText={(metin) => onDegis({ ...durum, arama: metin })}
@@ -133,7 +134,7 @@ export function Suzgec({
             accessibilityLabel={t("suzgec.temizle")}
             style={stiller.temizle}
           >
-            <Text style={stiller.temizleMetni}>✕</Text>
+            <Ikon ad="kapat" boyut={14} renk={renkler.metin.govde} kalinlik={2.4} />
           </Basilabilir>
         ) : null}
       </View>
@@ -147,7 +148,8 @@ export function Suzgec({
         {/* Sıralama en başta: liste her zaman BİR sıraya göre geliyor ve
             kullanıcı hangisi olduğunu görmeli. */}
         <Cip
-          metin={`↕ ${SIRALAMA_ADLARI[durum.siralama]}`}
+          metin={SIRALAMA_ADLARI[durum.siralama]}
+          simge="sirala"
           secili={durum.siralama !== "onerilen"}
           onPress={siralamaSor}
         />
@@ -164,7 +166,7 @@ export function Suzgec({
             anlamlı — "şu an açık olan ne varsa göster". */}
         <Cip
           metin={t("suzgec.simdiAcik")}
-          simge="🟢"
+          simge="saat"
           secili={durum.yalnizcaAcik}
           onPress={() => onDegis({ ...durum, yalnizcaAcik: !durum.yalnizcaAcik })}
         />
@@ -204,17 +206,16 @@ export function Suzgec({
 const stiller = StyleSheet.create({
   aramaKutusu: {
     marginHorizontal: bosluk.xl,
-    height: 46,
+    height: 50,
     flexDirection: "row",
     alignItems: "center",
     gap: bosluk.s,
-    paddingHorizontal: bosluk.m,
+    paddingHorizontal: bosluk.l,
     borderRadius: yaricap.tam,
     backgroundColor: renkler.katman,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: renkler.cizgi,
   },
-  aramaSimgesi: { fontSize: 15, opacity: 0.7 },
   aramaGirdisi: {
     flex: 1,
     fontFamily: fontlar.normal,
@@ -232,7 +233,6 @@ const stiller = StyleSheet.create({
     borderRadius: yaricap.tam,
     backgroundColor: renkler.katmanYuksek,
   },
-  temizleMetni: { fontSize: 11, color: renkler.metin.govde },
   cipSeridi: {
     paddingHorizontal: bosluk.xl,
     gap: bosluk.s,

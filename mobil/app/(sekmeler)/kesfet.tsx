@@ -10,8 +10,9 @@ import Animated, {
   useSharedValue,
   Extrapolation,
 } from "react-native-reanimated";
-import { renkler, yazi, bosluk, yaricap, SEKME_YUKSEKLIGI } from "../../src/tasarim";
+import { renkler, temaKoyuMu, yazi, bosluk, yaricap, fontlar, SEKME_YUKSEKLIGI } from "../../src/tasarim";
 import { TARA_DUGMESI_PAYI } from "../../src/bilesenler/TaraDugmesi";
+import { Ikon } from "../../src/bilesenler/Ikon";
 import { useVeri } from "../../src/api/useVeri";
 import type { EtkinlikListesi, MekanListesi, MekanOzet } from "../../src/api/tipler";
 import { useOturum } from "../../src/store/oturum";
@@ -26,7 +27,7 @@ import { VitrinKarti } from "../../src/ozellikler/kesfet/VitrinKarti";
 import { MekanKarti } from "../../src/ozellikler/kesfet/MekanKarti";
 import { MekanSatiri, SATIR_YUKSEKLIGI } from "../../src/ozellikler/kesfet/MekanSatiri";
 import { BULUSMA_AKTIF } from "../../src/ozellikler";
-import { t } from "../../src/dil";
+import { t, iki } from "../../src/dil";
 
 const AnimasyonluListe = Animated.createAnimatedComponent(FlatList<MekanOzet>);
 
@@ -243,7 +244,9 @@ export default function KesfetEkrani() {
           accessibilityRole="button"
           accessibilityLabel={t("kesfet.konum.erisim")}
         >
-          <Text style={stiller.bulusmaSimgesi}>📍</Text>
+          <View style={stiller.simgeKutusu}>
+            <Ikon ad="konum" boyut={20} renk={renkler.vurgu} />
+          </View>
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <Text style={yazi.kartBasligi}>{t("kesfet.konum.baslik")}</Text>
             <Text style={yazi.kucuk}>
@@ -268,9 +271,11 @@ export default function KesfetEkrani() {
           style={stiller.bulusmaSatiri}
           olcek={0.985}
           accessibilityRole="button"
-          accessibilityLabel={`Buluşmalar, ${bulusmaSayisi} yaklaşan`}
+          accessibilityLabel={iki(`Buluşmalar, ${bulusmaSayisi} yaklaşan`, `Meetups, ${bulusmaSayisi} upcoming`)}
         >
-          <Text style={stiller.bulusmaSimgesi}>🥂</Text>
+          <View style={stiller.simgeKutusu}>
+            <Ikon ad="kisiler" boyut={20} renk={renkler.vurgu} />
+          </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={yazi.kartBasligi} numberOfLines={1}>
               Buluşmalar
@@ -279,7 +284,7 @@ export default function KesfetEkrani() {
               {bulusmaSayisi} yaklaşan buluşma · kullanıcıların açtığı
             </Text>
           </View>
-          <Text style={stiller.bulusmaOk}>›</Text>
+          <Ikon ad="ileri" boyut={18} renk={renkler.metin.soluk} />
         </Basilabilir>
       ) : null}
 
@@ -318,7 +323,7 @@ export default function KesfetEkrani() {
                     : t("kesfet.bildirimler")
                 }
               >
-                <Text style={stiller.zilSimgesi}>🔔</Text>
+                <Ikon ad="bildirim" boyut={20} renk={renkler.metin.ana} />
                 {/* Rozet SAYI TAŞIMIYOR, yalnızca "yeni var" diyor:
                     ziline 23 yazan bir uygulama, kullanıcıyı temizlemesi
                     gereken bir görev listesiyle karşılıyor. */}
@@ -328,9 +333,9 @@ export default function KesfetEkrani() {
                 onPress={() => router.push("/profil")}
                 olcek={0.92}
                 style={stiller.puanCipi}
-                accessibilityLabel={`${kullanici.puan} kaşif puanı`}
+                accessibilityLabel={iki(`${kullanici.puan} kaşif puanı`, `${kullanici.puan} explorer points`)}
               >
-                <Text style={stiller.puanSimgesi}>⚡</Text>
+                <Ikon ad="simsek" boyut={14} renk={renkler.odul} dolu />
                 <Text style={stiller.puanMetni}>{kullanici.puan}</Text>
               </Basilabilir>
             </>
@@ -496,33 +501,30 @@ const stiller = StyleSheet.create({
     paddingHorizontal: bosluk.xl,
     overflow: "hidden",
   },
-  ekranBasligi: { ...yazi.ekranBasligi, fontSize: 26, lineHeight: 32 },
+  ekranBasligi: { ...yazi.ekranBasligi, fontSize: 32, lineHeight: 36 },
   puanCipi: {
     minHeight: 0,
-    height: 34,
+    height: 44,
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
     paddingHorizontal: bosluk.m,
     borderRadius: yaricap.tam,
     backgroundColor: renkler.odulSoluk,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(245,165,36,0.35)",
   },
   zil: {
     minHeight: 0,
-    width: 34,
-    height: 34,
+    width: 44,
+    height: 44,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: yaricap.tam,
     backgroundColor: renkler.katman,
   },
-  zilSimgesi: { fontSize: 15 },
   zilNoktasi: {
     position: "absolute",
-    top: 6,
-    right: 6,
+    top: 10,
+    right: 11,
     width: 8,
     height: 8,
     borderRadius: 4,
@@ -530,11 +532,10 @@ const stiller = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: renkler.katman,
   },
-  puanSimgesi: { fontSize: 13 },
   puanMetni: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: renkler.odulParlak,
+    fontSize: 15,
+    fontFamily: fontlar.kalin,
+    color: renkler.odul,
     fontVariant: ["tabular-nums"],
   },
   bolumBasligi: { ...yazi.bolumBasligi, paddingHorizontal: bosluk.xl },
@@ -546,10 +547,15 @@ const stiller = StyleSheet.create({
     padding: bosluk.m,
     borderRadius: yaricap.l,
     backgroundColor: renkler.katman,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: renkler.cizgi,
   },
-  bulusmaSimgesi: { fontSize: 22 },
+  simgeKutusu: {
+    width: 44,
+    height: 44,
+    borderRadius: yaricap.m,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: renkler.vurguSoluk,
+  },
   konumKarti: {
     marginHorizontal: bosluk.xl,
     flexDirection: "row",
@@ -557,12 +563,9 @@ const stiller = StyleSheet.create({
     gap: bosluk.m,
     padding: bosluk.l,
     borderRadius: yaricap.l,
-    backgroundColor: renkler.vurguSoluk,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: renkler.vurgu,
+    backgroundColor: renkler.katman,
   },
-  konumDugmesi: { ...yazi.kartBasligi, color: renkler.vurguParlak },
-  bulusmaOk: { fontSize: 20, color: renkler.metin.soluk },
+  konumDugmesi: { ...yazi.kartBasligi, color: renkler.vurgu },
   cevrimdisiSerit: {
     flexDirection: "row",
     alignItems: "center",
@@ -572,7 +575,7 @@ const stiller = StyleSheet.create({
     paddingHorizontal: bosluk.m,
     paddingVertical: bosluk.s,
     borderRadius: yaricap.m,
-    backgroundColor: "rgba(255,107,74,0.14)",
+    backgroundColor: temaKoyuMu ? "rgba(255,122,102,0.14)" : "#FBE4DF",
   },
   cevrimdisiMetni: { ...yazi.kucuk, flex: 1, color: renkler.uyari },
   tekrarDene: {
@@ -582,5 +585,5 @@ const stiller = StyleSheet.create({
     borderRadius: yaricap.tam,
     backgroundColor: renkler.katmanYuksek,
   },
-  tekrarDeneMetni: { ...yazi.kucuk, fontSize: 12, color: renkler.metin.ana, fontWeight: "600" },
+  tekrarDeneMetni: { ...yazi.kucuk, fontSize: 12, color: renkler.metin.ana, fontFamily: fontlar.yariKalin },
 });

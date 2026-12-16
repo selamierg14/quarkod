@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import type { MekanDetay } from "../../api/tipler";
 import { api } from "../../api/istemci";
 import { renkler, yazi, bosluk, yaricap, fontlar } from "../../tasarim";
+import { Ikon } from "../../bilesenler/Ikon";
 import { Basilabilir } from "../../bilesenler/Basilabilir";
 import { onayIste } from "../../bilesenler/onay";
 import { useEngellenenler } from "../../store/engellenenler";
@@ -72,9 +73,12 @@ export function YorumBolumu({
     <View style={{ gap: bosluk.m }}>
       <View style={{ gap: 2 }}>
         <Text style={yazi.bolumBasligi}>{t("yorum.dogrulanmis")}</Text>
-        <Text style={yazi.kucuk}>
-          ✅ Yalnızca masada oturup karekod okutan kişilerin yorumları
-        </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+          <Ikon ad="dogrulandi" boyut={14} renk={renkler.vurgu} />
+          <Text style={[yazi.kucuk, { flex: 1 }]}>
+            Yalnızca masada oturup karekod okutan kişilerin yorumları
+          </Text>
+        </View>
       </View>
 
       <ScrollView

@@ -74,3 +74,29 @@ describe("trSirala", () => {
     expect(liste[0].ad).toBe("b");
   });
 });
+
+describe("likeKacir / trIcerir", () => {
+  it("joker karakterleri kaçırır", async () => {
+    const { likeKacir } = await import("./text");
+    expect(likeKacir("%")).toBe("\\%");
+    expect(likeKacir("a_b\\c")).toBe("a\\_b\\\\c");
+    expect(likeKacir("Fırından")).toBe("Fırından");
+  });
+
+  it("Türkçe büyük/küçük biçimleri üretir", async () => {
+    const { trIcerir } = await import("./text");
+    const kosul = trIcerir("name", "FIRINDAN");
+    const degerler = kosul.map((k) => (k.name as { contains: string }).contains);
+    expect(degerler).toContain("fırından");
+    expect(degerler).toContain("FIRINDAN");
+  });
+});
+
+describe("aliciMaskele", () => {
+  it("telefonu ve e-postayı maskeler", async () => {
+    const { aliciMaskele } = await import("./text");
+    expect(aliciMaskele("+905364901001")).toBe("+90 536 *** **01");
+    expect(aliciMaskele("05364901001")).toBe("+90 536 *** **01");
+    expect(aliciMaskele("ayse@ornek.com")).toBe("a***@ornek.com");
+  });
+});

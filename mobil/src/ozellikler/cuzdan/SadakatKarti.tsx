@@ -9,7 +9,8 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { renkler, yazi, bosluk, yaricap, golge, isima, fontlar } from "../../tasarim";
+import { renkler, temaKoyuMu, yazi, bosluk, yaricap, fontlar } from "../../tasarim";
+import { Ikon } from "../../bilesenler/Ikon";
 
 type Kart = {
   mekan: { id: string; ad: string };
@@ -31,8 +32,8 @@ type Kart = {
  * kazandığını hatırlatan küçük bir kutlama. Ekranın en çok bakılan
  * yerinde iki saniyelik bu fark, "biriktiriyorum" hissini kuran şey.
  *
- * Hediye hak edildiğinde kart altın kenarlığa ve ışımaya geçiyor:
- * "hazırsın" bilgisini metinden önce renk söylüyor.
+ * Hediye hak edildiğinde kart demli çay turuncusuna dönüyor: "hazırsın"
+ * bilgisini metinden önce renk söylüyor. (Vapur: turuncu = kazandın.)
  */
 export function SadakatKarti({ kart, sira = 0 }: { kart: Kart; sira?: number }) {
   const hazir = kart.hediyeKazanildiMi;
@@ -46,33 +47,16 @@ export function SadakatKarti({ kart, sira = 0 }: { kart: Kart; sira?: number }) 
   const doluDamga = hazir ? kart.esik : kart.damgaSayisi;
 
   return (
-    <View
-      style={[
-        stiller.kap,
-        golge("m"),
-        hazir && stiller.kapHazir,
-        hazir && isima(renkler.odul),
-      ]}
-    >
-      <LinearGradient
-        colors={
-          hazir
-            ? ["rgba(245,165,36,0.24)", "rgba(245,165,36,0.03)"]
-            : ["rgba(124,107,255,0.16)", "rgba(124,107,255,0.02)"]
-        }
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
+    <View style={[stiller.kap, hazir && stiller.kapHazir]}>
 
       <View style={stiller.ust}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={yazi.kartBasligi} numberOfLines={1}>
             {kart.mekan.ad}
           </Text>
-          <Text style={[yazi.kucuk, hazir && { color: renkler.odulParlak }]}>
+          <Text style={[yazi.kucuk, hazir && { color: renkler.odul, fontFamily: fontlar.yariKalin }]}>
             {hazir
-              ? "Kart doldu — kuponun cüzdanında 🎉"
+              ? "Kart doldu — kuponun cüzdanında"
               : `${kart.kalanZiyaret} ziyaret sonra: ${kart.odul ?? "ücretsiz kahve"}`}
           </Text>
         </View>
@@ -111,7 +95,12 @@ function Damga({ dolu, gecikme }: { dolu: boolean; gecikme: number }) {
 
   return (
     <Animated.View style={[stiller.damga, dolu && stiller.damgaDolu, animasyon]}>
-      <Text style={[stiller.damgaSimgesi, !dolu && stiller.damgaBosSimge]}>☕</Text>
+      <Ikon
+        ad="kahve"
+        boyut={14}
+        renk={dolu ? renkler.metin.ters : renkler.odul}
+        kalinlik={2.2}
+      />
     </Animated.View>
   );
 }
@@ -151,19 +140,19 @@ const stiller = StyleSheet.create({
     borderRadius: yaricap.xl,
     overflow: "hidden",
     backgroundColor: renkler.katman,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: renkler.cizgi,
+    borderWidth: 1.5,
+    borderColor: "transparent",
   },
-  kapHazir: { borderColor: "rgba(245,165,36,0.5)" },
+  kapHazir: { borderColor: renkler.odul, backgroundColor: renkler.odulSoluk },
   ust: { flexDirection: "row", alignItems: "center", gap: bosluk.m },
   sayac: {
     paddingHorizontal: bosluk.m,
     paddingVertical: 5,
     borderRadius: yaricap.tam,
-    backgroundColor: renkler.katmanYuksek,
+    backgroundColor: renkler.odulSoluk,
   },
   sayacMetni: {
-    fontFamily: fontlar.kalin,
+    fontFamily: fontlar.baslik,
     fontSize: 15,
     color: renkler.metin.ana,
     fontVariant: ["tabular-nums"],
@@ -176,13 +165,14 @@ const stiller = StyleSheet.create({
     borderRadius: yaricap.tam,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: renkler.katmanYuksek,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: renkler.cizgi,
+    // Boş damga: kesik kenarlı soluk daire — "buraya bir damga gelecek".
+    backgroundColor: "transparent",
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    borderColor: temaKoyuMu ? "rgba(240,138,75,0.4)" : "#E2C8B6",
+    opacity: 0.9,
   },
-  damgaDolu: { backgroundColor: renkler.odul, borderColor: renkler.odulParlak },
-  damgaSimgesi: { fontSize: 13 },
-  damgaBosSimge: { opacity: 0.22 },
+  damgaDolu: { backgroundColor: renkler.odul, borderColor: renkler.odul, borderStyle: "solid" },
   parlama: {
     position: "absolute",
     top: -40,

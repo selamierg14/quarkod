@@ -7,8 +7,8 @@ import Animated, {
   useAnimatedScrollHandler,
   useSharedValue,
 } from "react-native-reanimated";
-import Svg, { Path } from "react-native-svg";
-import { renkler, yazi, bosluk, yaricap, golge, isima, turRenkleri, turSimgeleri } from "../../src/tasarim";
+import { renkler, yazi, bosluk, yaricap, turRenkleri, fontlar } from "../../src/tasarim";
+import { Ikon, turIkonu, type IkonAdi } from "../../src/bilesenler/Ikon";
 import { API_TABAN } from "../../src/api/istemci";
 import { useVeri } from "../../src/api/useVeri";
 import type { MekanDetayYaniti } from "../../src/api/tipler";
@@ -209,11 +209,12 @@ export default function MekanEkrani() {
         <View style={stiller.govde}>
           <Animated.View entering={FadeInDown.duration(380).springify()} style={{ gap: bosluk.s }}>
             <View style={stiller.turSatiri}>
-              <Text style={{ fontSize: 13 }}>{turSimgeleri[mekan.tur] ?? "📍"}</Text>
+              <Ikon ad={turIkonu(mekan.tur)} boyut={14} renk={turRengi} kalinlik={2.2} />
               <Text style={[stiller.tur, { color: turRengi }]}>{turAdi(mekan.tur)}</Text>
               {mekan.biyerlerePlusOrtagi ? (
                 <View style={stiller.plusRozeti}>
-                  <Text style={stiller.plusMetni}>👑 Plus ortağı</Text>
+                  <Ikon ad="tac" boyut={11} renk={renkler.odul} kalinlik={2.4} />
+                  <Text style={stiller.plusMetni}>Plus ortağı</Text>
                 </View>
               ) : null}
             </View>
@@ -222,8 +223,11 @@ export default function MekanEkrani() {
 
             <View style={stiller.bilgiSatiri}>
               {puan ? (
+                <Ikon ad="yildiz" boyut={15} renk={renkler.odul} dolu />
+              ) : null}
+              {puan ? (
                 <Text style={stiller.puan}>
-                  ⭐ {puan}
+                  {puan}
                   <Text style={stiller.soluk}>
                     {"  "}({mekan.degerlendirmeSayisi} değerlendirme)
                   </Text>
@@ -240,7 +244,12 @@ export default function MekanEkrani() {
               <AcikRozeti durum={mekan.acik} sonrakiAcilis={mekan.sonrakiAcilis} />
             </View>
 
-            {mekan.adres ? <Text style={yazi.kucuk}>📍 {mekan.adres}</Text> : null}
+            {mekan.adres ? (
+              <View style={stiller.adresSatiri}>
+                <Ikon ad="konum" boyut={14} renk={renkler.metin.soluk} />
+                <Text style={[yazi.kucuk, { flex: 1 }]}>{mekan.adres}</Text>
+              </View>
+            ) : null}
           </Animated.View>
 
           {/* Aksiyon satırı — sayfanın ilk ekranında görünen tek eylem
@@ -249,7 +258,7 @@ export default function MekanEkrani() {
             {konumVar ? (
               <AksiyonDugmesi
                 etiket="Yol tarifi"
-                yol="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z M12 10a1.6 1.6 0 100-3.2A1.6 1.6 0 0012 10z"
+                ikon="yolTarifi"
                 birincil
                 onPress={yolTarifi}
               />
@@ -257,14 +266,14 @@ export default function MekanEkrani() {
             {mekan.telefon ? (
               <AksiyonDugmesi
                 etiket="Ara"
-                yol="M4.5 4.5h4l1.6 4-2.2 1.6a12 12 0 006 6l1.6-2.2 4 1.6v4a1.5 1.5 0 01-1.7 1.5A17 17 0 013 6.2 1.5 1.5 0 014.5 4.5z"
+                ikon="telefon"
                 onPress={() => void Linking.openURL(`tel:${mekan.telefon}`)}
               />
             ) : null}
             {mekan.instagram ? (
               <AksiyonDugmesi
                 etiket="Instagram"
-                yol="M7 3h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7a4 4 0 014-4z M12 8.4A3.6 3.6 0 1012 15.6 3.6 3.6 0 0012 8.4z M17.2 6.9v.01"
+                ikon="kamera"
                 onPress={() => void Linking.openURL(mekan.instagram!)}
               />
             ) : null}
@@ -275,7 +284,7 @@ export default function MekanEkrani() {
             {mekan.rezervasyonAcik ? (
               <AksiyonDugmesi
                 etiket="Masa ayırt"
-                yol="M4 10h16M6 10V7a2 2 0 012-2h8a2 2 0 012 2v3M5 10v9M19 10v9M5 15h14"
+                ikon="yemek"
                 onPress={() =>
                   router.push({
                     pathname: "/rezervasyon",
@@ -291,7 +300,7 @@ export default function MekanEkrani() {
                     formun içinde 52 mekanlık bir seçiciyle tekrar sorulmuyor. */}
                 <AksiyonDugmesi
                   etiket="Buluşma aç"
-                  yol="M17 20h5v-1.5a3.5 3.5 0 00-5-3.2M7 20H2v-1.5a3.5 3.5 0 015-3.2M12 12.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z M12 20v-4"
+                  ikon="kisiler"
                   onPress={() =>
                     router.push({
                       pathname: "/etkinlik-ac",
@@ -305,8 +314,11 @@ export default function MekanEkrani() {
 
           {etkinlik ? (
             <Animated.View entering={FadeInDown.delay(80).duration(380).springify()}>
-              <View style={[stiller.etkinlikKarti, isima(renkler.odul)]}>
-                <Text style={stiller.etkinlikEtiketi}>🔥 BU HAFTA</Text>
+              <View style={stiller.etkinlikKarti}>
+                <View style={stiller.etkinlikEtiketSatiri}>
+                  <Ikon ad="alev" boyut={13} renk={renkler.odul} kalinlik={2.4} />
+                  <Text style={stiller.etkinlikEtiketi}>BU HAFTA</Text>
+                </View>
                 <Text style={stiller.etkinlikBasligi}>{etkinlik.baslik}</Text>
                 {etkinlik.aciklama ? (
                   <Text style={yazi.govde}>{etkinlik.aciklama}</Text>
@@ -319,7 +331,9 @@ export default function MekanEkrani() {
             // Yalnızca işletme sadakati AÇTIYSA bir vaat var; kapalıyken
             // bu kart hiç çizilmiyor (bkz. sunucuda sadakat-ayar.ts).
             <View style={stiller.sadakatKarti}>
-              <Text style={stiller.sadakatSimgesi}>🎁</Text>
+              <View style={stiller.sadakatSimgesi}>
+                <Ikon ad="hediye" boyut={22} renk={renkler.odul} />
+              </View>
               <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                 <Text style={yazi.kartBasligi}>{t("mekan.sadakatBaslik")}</Text>
                 <Text style={yazi.govde}>
@@ -380,12 +394,12 @@ export default function MekanEkrani() {
 
 function AksiyonDugmesi({
   etiket,
-  yol,
+  ikon,
   birincil = false,
   onPress,
 }: {
   etiket: string;
-  yol: string;
+  ikon: IkonAdi;
   birincil?: boolean;
   onPress: () => void;
 }) {
@@ -398,16 +412,8 @@ function AksiyonDugmesi({
       accessibilityRole="button"
       accessibilityLabel={etiket}
     >
-      <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
-        <Path
-          d={yol}
-          stroke={birincil ? "#FFFFFF" : renkler.metin.ana}
-          strokeWidth={1.8}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </Svg>
-      <Text style={[stiller.aksiyonMetni, birincil && { color: "#FFFFFF" }]}>{etiket}</Text>
+      <Ikon ad={ikon} boyut={17} renk={birincil ? renkler.metin.dugme : renkler.metin.ana} />
+      <Text style={[stiller.aksiyonMetni, birincil && { color: renkler.metin.dugme }]}>{etiket}</Text>
     </Basilabilir>
   );
 }
@@ -419,11 +425,18 @@ const stiller = StyleSheet.create({
     gap: bosluk.m,
     padding: bosluk.l,
     borderRadius: yaricap.l,
-    backgroundColor: renkler.odulSoluk,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: renkler.odul,
+    backgroundColor: renkler.katman,
   },
-  sadakatSimgesi: { fontSize: 24 },
+  sadakatSimgesi: {
+    width: 44,
+    height: 44,
+    borderRadius: yaricap.m,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: renkler.odulSoluk,
+  },
+  adresSatiri: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
+  etkinlikEtiketSatiri: { flexDirection: "row", alignItems: "center", gap: 5 },
   kap: { flex: 1, backgroundColor: renkler.zemin },
   merkez: {
     flex: 1,
@@ -452,22 +465,25 @@ const stiller = StyleSheet.create({
     backgroundColor: renkler.zemin,
   },
   turSatiri: { flexDirection: "row", alignItems: "center", gap: bosluk.xs },
-  tur: { fontSize: 12, fontWeight: "700", letterSpacing: 0.2 },
+  tur: { fontSize: 12, fontFamily: fontlar.kalin, letterSpacing: 1.2, textTransform: "uppercase" },
   plusRozeti: {
     marginLeft: bosluk.xs,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
     paddingHorizontal: bosluk.s,
     paddingVertical: 3,
     borderRadius: yaricap.tam,
     backgroundColor: renkler.odulSoluk,
   },
-  plusMetni: { fontSize: 10, fontWeight: "700", color: renkler.odulParlak },
-  baslik: { ...yazi.ekranBasligi, fontSize: 30, lineHeight: 36 },
+  plusMetni: { fontSize: 11, fontFamily: fontlar.kalin, color: renkler.odul },
+  baslik: { ...yazi.ekranBasligi, fontSize: 32, lineHeight: 36 },
   bilgiSatiri: { flexDirection: "row", alignItems: "center", gap: bosluk.s, flexWrap: "wrap" },
-  puan: { fontSize: 14, fontWeight: "700", color: renkler.odulParlak },
-  soluk: { fontSize: 13, fontWeight: "400", color: renkler.metin.soluk },
+  puan: { fontSize: 14, fontFamily: fontlar.kalin, color: renkler.metin.ana },
+  soluk: { fontSize: 13, fontFamily: fontlar.normal, color: renkler.metin.soluk },
   aksiyonSatiri: { flexDirection: "row", gap: bosluk.s, flexWrap: "wrap" },
   aksiyon: {
-    minHeight: 44,
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
     gap: bosluk.s,
@@ -478,19 +494,16 @@ const stiller = StyleSheet.create({
   aksiyonIkincil: {
     backgroundColor: renkler.katman,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: renkler.cizgiBelirgin,
+    borderColor: renkler.cizgi,
   },
-  aksiyonMetni: { fontSize: 14, fontWeight: "600", color: renkler.metin.ana },
+  aksiyonMetni: { fontSize: 15, fontFamily: fontlar.kalin, color: renkler.metin.ana },
   etkinlikKarti: {
     gap: 6,
     padding: bosluk.l,
     borderRadius: yaricap.l,
     backgroundColor: renkler.odulSoluk,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(245,165,36,0.35)",
-    ...golge("s"),
   },
-  etkinlikEtiketi: { ...yazi.etiket, fontSize: 10, color: renkler.odulParlak },
+  etkinlikEtiketi: { ...yazi.etiket, color: renkler.odul },
   etkinlikBasligi: { ...yazi.bolumBasligi, fontSize: 17 },
   ozellikIzgarasi: { flexDirection: "row", flexWrap: "wrap", gap: bosluk.s },
   ipucu: {
@@ -498,8 +511,6 @@ const stiller = StyleSheet.create({
     padding: bosluk.l,
     borderRadius: yaricap.l,
     backgroundColor: renkler.vurguSoluk,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(124,107,255,0.3)",
   },
-  ipucuBasligi: { ...yazi.kartBasligi, color: renkler.vurguParlak },
+  ipucuBasligi: { ...yazi.kartBasligi, color: renkler.vurgu },
 });

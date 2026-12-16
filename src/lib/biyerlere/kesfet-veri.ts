@@ -1,4 +1,5 @@
 import "server-only";
+import { trIcerir } from "@/lib/cekirdek/text";
 import { prisma } from "../cekirdek/db";
 import { sponsorMu } from "./sponsorluk";
 import { duyuruAktifMi, duyuruDurumu } from "../isletme/duyuru";
@@ -183,7 +184,7 @@ export async function mekanlariGetir(
       longitude: { not: null },
       account: GORUNURLUK_KOSULU(simdi),
       ...(sorgu.arama
-        ? { name: { contains: sorgu.arama, mode: "insensitive" as const } }
+        ? { AND: [{ OR: trIcerir("name", sorgu.arama) }] }
         : {}),
       ...(kutu
         ? {

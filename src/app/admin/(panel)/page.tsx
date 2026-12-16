@@ -382,6 +382,7 @@ export default async function AdminHomePage({
       {anketVar ? (
         <ServisFisleri
           fisler={fisler}
+          toplam={acik}
           eylem={
             <Link href="/admin/geri-bildirimler" className="font-semibold text-ink hover:text-accent-700">
               Tüm geri bildirimler →

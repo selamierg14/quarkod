@@ -1,3 +1,4 @@
+import type { IkonAdi } from "../../bilesenler/Ikon";
 import { dil } from "../../dil";
 
 /**
@@ -37,15 +38,15 @@ export const ozellikAdlari: Record<string, string> = {
   macYayini: ingilizce ? "Live sports" : "Maç yayını",
 };
 
-export const ozellikSimgeleri: Record<string, string> = {
-  priz: "🔌",
-  bahce: "🌿",
-  petFriendly: "🐾",
-  nargile: "💨",
-  wifi: "📶",
-  otopark: "🅿️",
-  canliMuzik: "🎸",
-  macYayini: "📺",
+export const ozellikSimgeleri: Record<string, IkonAdi> = {
+  priz: "priz",
+  bahce: "yaprak",
+  petFriendly: "pati",
+  nargile: "ruzgar",
+  wifi: "wifi",
+  otopark: "otopark",
+  canliMuzik: "muzik",
+  macYayini: "ekran",
 };
 
 /** Filtre çubuğunda öne çıkarılan özellikler — hepsini göstermek çubuğu şeride çeviriyordu. */

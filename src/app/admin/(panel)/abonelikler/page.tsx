@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { RefreshCw } from "lucide-react";
 import type { Prisma } from "@/generated/prisma/client";
-import { requireSuperadmin } from "@/lib/kimlik/auth";
+import { requirePlatformSayfasi } from "@/lib/kimlik/auth";
 import { prisma } from "@/lib/cekirdek/db";
 import { KRITIK_GUN, UYARI_GUNU, kalanGun } from "@/lib/isletme/abonelik";
 import { formatPrice } from "@/lib/isletme/menu";
@@ -55,7 +55,7 @@ export default async function AboneliklerPage({
 }: {
   searchParams: Promise<{ sayfa?: string; boyut?: string; sekme?: string }>;
 }) {
-  await requireSuperadmin();
+  await requirePlatformSayfasi();
   const sorgu = await searchParams;
   const simdi = new Date();
   const ayBasi = new Date(simdi.getFullYear(), simdi.getMonth(), 1);

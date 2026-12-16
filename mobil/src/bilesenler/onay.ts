@@ -1,3 +1,4 @@
+import { iki } from "../dil";
 import { Alert, Platform } from "react-native";
 
 /**
@@ -17,7 +18,7 @@ export function onayIste(baslik: string, mesaj: string, onayMetni: string): Prom
       baslik,
       mesaj,
       [
-        { text: "Vazgeç", style: "cancel", onPress: () => coz(false) },
+        { text: iki("Vazgeç", "Cancel"), style: "cancel", onPress: () => coz(false) },
         { text: onayMetni, style: "destructive", onPress: () => coz(true) },
       ],
       // Android'de dışarı dokunup kapatmak da "vazgeç" sayılmalı; yoksa

@@ -1,3 +1,4 @@
+import { iki } from "../../src/dil";
 import { useCallback, useMemo, useState } from "react";
 import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -50,7 +51,7 @@ export default function HaritaEkrani() {
         <View style={stiller.merkez}>
           {hata ? (
             <>
-              <Text style={stiller.hataBasligi}>Harita yüklenemedi</Text>
+              <Text style={stiller.hataBasligi}>{iki("Harita yüklenemedi", "Couldn't load the map")}</Text>
               <Text style={stiller.hataMetni}>{hata}</Text>
               <Basilabilir style={stiller.tekrarButonu} onPress={getir} titresim="orta">
                 <Text style={yazi.buton}>Tekrar dene</Text>
@@ -69,7 +70,7 @@ export default function HaritaEkrani() {
         yogunluk={40}
         stil={[stiller.baslikSeridi, { paddingTop: guvenliAlan.top + bosluk.s }]}
       >
-        <Text style={yazi.bolumBasligi}>Yakınındaki mekanlar</Text>
+        <Text style={yazi.bolumBasligi}>{iki("Yakınındaki mekanlar", "Places near you")}</Text>
         {mekanlar ? (
           <Text style={yazi.kucuk}>{mekanlar.length} mekan · pine dokun</Text>
         ) : null}

@@ -195,9 +195,9 @@ export function tarihMetni(isoMetin: string): string {
 
 function rozetStili(durum: string) {
   if (durum === "onaylandi" || durum === "oturdu") {
-    return { backgroundColor: "rgba(52,199,89,0.16)" };
+    return { backgroundColor: renkler.vurguSoluk };
   }
-  if (durum === "bekliyor") return { backgroundColor: "rgba(245,165,36,0.16)" };
+  if (durum === "bekliyor") return { backgroundColor: renkler.odulSoluk };
   return { backgroundColor: renkler.katmanYuksek };
 }
 

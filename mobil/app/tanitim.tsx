@@ -1,3 +1,4 @@
+import { Ikon, type IkonAdi } from "../src/bilesenler/Ikon";
 import { useRef, useState } from "react";
 import {
   View,
@@ -15,7 +16,7 @@ import { Basilabilir } from "../src/bilesenler/Basilabilir";
 import { tanitimiGorulduIsaretle } from "../src/ozellikler/tanitim/tanitimDurumu";
 import { t } from "../src/dil";
 
-type Sayfa = { anahtar: string; simge: string; baslik: string; metin: string };
+type Sayfa = { anahtar: string; simge: IkonAdi; baslik: string; metin: string };
 
 /**
  * Üç sayfa, üç vaat — ve hepsi uygulamanın GERÇEKTEN yaptığı şeyler.
@@ -25,19 +26,19 @@ type Sayfa = { anahtar: string; simge: string; baslik: string; metin: string };
 const SAYFALAR: Sayfa[] = [
   {
     anahtar: "kesfet",
-    simge: "🧭",
+    simge: "pusula",
     baslik: t("tanitim.1.baslik"),
     metin: t("tanitim.1.metin"),
   },
   {
     anahtar: "dogrula",
-    simge: "📷",
+    simge: "tara",
     baslik: t("tanitim.2.baslik"),
     metin: t("tanitim.2.metin"),
   },
   {
     anahtar: "yorum",
-    simge: "★",
+    simge: "hediye",
     baslik: t("tanitim.3.baslik"),
     metin: t("tanitim.3.metin"),
   },
@@ -90,7 +91,7 @@ export default function TanitimEkrani() {
         renderItem={({ item }) => (
           <View style={[stiller.sayfa, { width }]}>
             <View style={stiller.simgeKutusu}>
-              <Text style={stiller.simge}>{item.simge}</Text>
+              <Ikon ad={item.simge} boyut={52} renk={renkler.vurgu} kalinlik={1.6} />
             </View>
             <Text style={[yazi.ekranBasligi, stiller.ortali]}>{item.baslik}</Text>
             <Text style={[yazi.govde, stiller.ortali, stiller.metin]}>{item.metin}</Text>
@@ -120,13 +121,12 @@ const stiller = StyleSheet.create({
   simgeKutusu: {
     width: 120,
     height: 120,
-    borderRadius: 60,
+    borderRadius: 40,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: renkler.vurguSoluk,
     marginBottom: bosluk.l,
   },
-  simge: { fontSize: 52, color: renkler.vurguParlak },
   ortali: { textAlign: "center" },
   metin: { maxWidth: 320 },
   alt: { gap: bosluk.xl, paddingHorizontal: bosluk.xl },

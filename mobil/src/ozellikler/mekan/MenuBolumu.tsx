@@ -137,7 +137,7 @@ function UrunSatiri({ urun }: { urun: MekanUrunu }) {
           <Text style={stiller.detay}>
             {urun.kaloriKcal !== null ? `${urun.kaloriKcal} kcal` : ""}
             {urun.kaloriKcal !== null && urun.alerjenler.length > 0 ? "  ·  " : ""}
-            {urun.alerjenler.length > 0 ? `⚠︎ ${urun.alerjenler.join(", ")}` : ""}
+            {urun.alerjenler.length > 0 ? `Alerjen: ${urun.alerjenler.join(", ")}` : ""}
           </Text>
         ) : null}
       </View>

@@ -1,8 +1,10 @@
+import { iki } from "../../src/dil";
+import { Ikon } from "../../src/bilesenler/Ikon";
 import { View, Text, StyleSheet, ScrollView, RefreshControl } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { renkler, yazi, bosluk, yaricap, SEKME_YUKSEKLIGI } from "../../src/tasarim";
+import { renkler, yazi, bosluk, yaricap, fontlar, SEKME_YUKSEKLIGI } from "../../src/tasarim";
 import { TARA_DUGMESI_PAYI } from "../../src/bilesenler/TaraDugmesi";
 import { useVeri } from "../../src/api/useVeri";
 import type { RotaListesi, RotaOzet } from "../../src/api/tipler";
@@ -55,7 +57,7 @@ export default function RotalarEkrani() {
       <View style={{ gap: bosluk.xs }}>
         <Text style={yazi.ekranBasligi}>Rotalar</Text>
         <Text style={yazi.govde}>
-          Hazırlanmış duraklardan geç, hepsini tamamlayınca puan kazan.
+          {iki("Hazırlanmış duraklardan geç, hepsini tamamlayınca puan kazan.", "Visit every stop on a curated route to earn bonus points.")}
         </Text>
       </View>
 
@@ -67,8 +69,8 @@ export default function RotalarEkrani() {
       ) : rotalar.length === 0 ? (
         <BosDurum
           cizim="rota"
-          baslik="Henüz rota yok"
-          aciklama="Yeni rotalar eklendiğinde burada görünecek."
+          baslik={iki("Henüz rota yok", "No routes yet")}
+          aciklama={iki("Yeni rotalar eklendiğinde burada görünecek.", "New routes will show up here.")}
         />
       ) : (
         rotalar.map((rota, sira) => <RotaKarti key={rota.id} rota={rota} sira={sira} />)
@@ -99,7 +101,8 @@ function RotaKarti({ rota, sira }: { rota: RotaOzet; sira: number }) {
           </View>
           {rota.tamamlandiMi ? (
             <View style={stiller.tamamRozeti}>
-              <Text style={stiller.tamamMetni}>✓ Tamamlandı</Text>
+              <Ikon ad="tik" boyut={12} renk={renkler.basari} kalinlik={2.6} />
+              <Text style={stiller.tamamMetni}>{iki("Tamamlandı", "Completed")}</Text>
             </View>
           ) : null}
         </View>
@@ -137,7 +140,7 @@ function RotaKarti({ rota, sira }: { rota: RotaOzet; sira: number }) {
                       "gidildi" mi "kapalı" mı belli etmiyordu. */}
                   {gidildi ? (
                     <View style={stiller.tik}>
-                      <Text style={stiller.tikMetni}>✓</Text>
+                      <Ikon ad="tik" boyut={11} renk="#FFFFFF" kalinlik={3} />
                     </View>
                   ) : null}
                 </View>
@@ -166,12 +169,15 @@ const stiller = StyleSheet.create({
   kartBaslik: { flexDirection: "row", alignItems: "flex-start", gap: bosluk.s },
   tamamRozeti: {
     flexShrink: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
     paddingHorizontal: bosluk.s,
     paddingVertical: 3,
     borderRadius: yaricap.tam,
-    backgroundColor: "rgba(16,185,129,0.16)",
+    backgroundColor: renkler.vurguSoluk,
   },
-  tamamMetni: { ...yazi.kucuk, fontSize: 11, color: renkler.basari, fontWeight: "600" },
+  tamamMetni: { ...yazi.kucuk, fontSize: 11, color: renkler.basari, fontFamily: fontlar.yariKalin },
   cubukZemin: {
     height: 5,
     borderRadius: yaricap.tam,
@@ -201,6 +207,5 @@ const stiller = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: renkler.basari,
   },
-  tikMetni: { fontSize: 11, color: "#0B1F17", fontWeight: "700" },
   durakAdi: { ...yazi.kucuk, fontSize: 10, textAlign: "center" },
 });

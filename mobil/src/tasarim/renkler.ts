@@ -1,134 +1,98 @@
 import { Appearance } from "react-native";
 
 /**
- * Biyerlere koyu tema paleti.
+ * "VAPUR" — Biyerlere'nin renk dili.
  *
- * Saf siyah (#000) BİLEREK yok: OLED'de siyah, üstündeki koyu gri kartla
- * arasında "kenar" hissi bırakmıyor ve arayüz katmansız/ucuz görünüyor.
- * Bunun yerine çok koyu bir gece grisi zemin + iki kademe yükseltilmiş
- * yüzey kullanılıyor; derinlik kenarlık çizgisiyle değil, yüzeyin bir ton
- * açılmasıyla anlatılıyor (Material 3'ün "elevation tint" ilkesi).
+ * İstanbul'un vapur biletinden ve çay bahçesinden: ÇINAR YEŞİLİ aksiyon
+ * ("bas, git"), DEMLİ ÇAY turuncusu ödül ("kazandın": puan, damga, kupon).
+ * İkisi asla yer değiştirmez. Önceki palet (gece grisi + mor) her yapay
+ * zekâ uygulamasının varsayılan görünümüydü; Biyerlere'ye ait hiçbir şey
+ * söylemiyordu. Tasarım maketi: claude.ai artifact "Biyerlere — Vapur".
+ *
+ * Nötrler saf gri değil, hafif yeşile çalan "çınar" tonları — vurguyla
+ * aynı aileden seçildi.
  */
 
 const koyuPalet: Palet = {
-  /** Ana zemin — ekranın en alt katmanı. */
-  zemin: "#121214",
+  /** Ana zemin — gece Boğazı, yeşile çalan siyah. */
+  zemin: "#0E1512",
   /** Kartlar, listeler, giriş alanları. */
-  katman: "#1A1A1E",
-  /** Basılı/aktif/öne çıkan yüzeyler — bir ton daha yakın. */
-  katmanYuksek: "#252528",
-
-  /**
-   * Kenarlıklar yalnızca GEREKTİĞİNDE (cam yüzeyin sınırı, ayraç).
-   * Kart çevresine çizgi çekmek yerine gölge tercih ediliyor.
-   */
-  cizgi: "rgba(255,255,255,0.06)",
-  cizgiBelirgin: "rgba(255,255,255,0.12)",
-
+  katman: "#17211C",
+  /** Basılı/aktif/öne çıkan yüzeyler. */
+  katmanYuksek: "#213029",
+  cizgi: "rgba(236,241,236,0.08)",
+  cizgiBelirgin: "rgba(236,241,236,0.16)",
   metin: {
-    /** Başlıklar — kristal beyaz. */
-    ana: "#FFFFFF",
-    /** Gövde metni. */
-    govde: "rgba(255,255,255,0.72)",
-    /** İpucu, alt bilgi. Asla okunamayacak kadar silik değil. */
-    soluk: "rgba(255,255,255,0.45)",
-    /** Renkli zemin üstündeki metin. */
-    ters: "#121214",
-    /** Vurgu renkli düğmenin üstündeki metin — iki temada da beyaz. */
-    dugme: "#FFFFFF",
+    ana: "#ECF1EC",
+    govde: "rgba(236,241,236,0.74)",
+    soluk: "rgba(236,241,236,0.52)",
+    ters: "#0E1512",
+    /** Vurgu düğmesinin metni: açık yeşil zeminde koyu mürekkep. */
+    dugme: "#0B1F18",
   },
-
-  /**
-   * Birincil aksiyon rengi — mevcut Biyerlere web kimliğinin indigo'su,
-   * mobilde bir tık daha canlı/moru kuvvetli tonu.
-   */
-  vurgu: "#7C6BFF",
-  vurguParlak: "#A395FF",
-  vurguSoluk: "rgba(124,107,255,0.14)",
-
-  /**
-   * Oyunlaştırma rengi (puan, rozet, seviye). Aksiyon renginden AYRI:
-   * "kazandın" ile "buraya bas" aynı renkte olursa ödül hissi kayboluyor.
-   */
-  odul: "#F5A524",
-  odulParlak: "#FFC65C",
-  odulSoluk: "rgba(245,165,36,0.14)",
-
-  basari: "#10B981",
-  uyari: "#FF6B4A",
-  bilgi: "#38BDF8",
-
-  /** Cam yüzeylerin altındaki yarı saydam katman. */
-  cam: "rgba(26,26,30,0.72)",
-  camKoyu: "rgba(18,18,20,0.82)",
-
-  /** Fotoğraflı başlığın zemine eridiği perde (üst ve alt ucu). */
-  perdeUst: "rgba(18,18,20,0.45)",
-  perdeAlt: "rgba(18,18,20,0.98)",
-  /** İskelet yükleniyor parıltısı. */
-  parilti: "rgba(255,255,255,0.07)",
-  /**
-   * Fotoğraf üstündeki koyu perdenin metinleri — temadan BAĞIMSIZ.
-   * Perde iki temada da koyu (fotoğrafın üstünde okunurluk için);
-   * açık temanın koyu metni orada kayboluyordu.
-   */
+  vurgu: "#5FC79A",
+  vurguParlak: "#86DDB6",
+  vurguSoluk: "rgba(95,199,154,0.14)",
+  odul: "#F08A4B",
+  odulParlak: "#F7A877",
+  odulSoluk: "rgba(240,138,75,0.15)",
+  basari: "#5FC79A",
+  uyari: "#FF7A66",
+  bilgi: "#7CB7FF",
+  cam: "rgba(23,33,28,0.80)",
+  camKoyu: "rgba(14,21,18,0.88)",
+  perdeUst: "rgba(14,21,18,0.40)",
+  perdeAlt: "rgba(14,21,18,0.98)",
+  parilti: "rgba(236,241,236,0.07)",
   fotoUstu: {
     ana: "#FFFFFF",
-    govde: "rgba(255,255,255,0.80)",
-    soluk: "rgba(255,255,255,0.60)",
-    puan: "#FFC65C",
-    rozet: "rgba(18,18,20,0.72)",
-    cizgi: "rgba(255,255,255,0.18)",
+    govde: "rgba(255,255,255,0.82)",
+    soluk: "rgba(255,255,255,0.64)",
+    puan: "#F7A877",
+    rozet: "rgba(14,21,18,0.66)",
+    cizgi: "rgba(255,255,255,0.20)",
   },
 };
 
 /**
- * Açık tema paleti.
- *
- * Koyu paletin birebir tersi DEĞİL: açık zeminde aynı mor ve turuncu
- * metin olarak okunmuyordu (WCAG AA altında), o yüzden vurgu ve ödül
- * renkleri birer kademe koyulaştırıldı. Zemin saf beyaz değil, kartlar
- * beyaz — derinlik yine yüzeyin tonuyla anlatılıyor.
+ * Açık tema — varsayılan görünüm (çoğu kullanıcı açık temada).
+ * Kontrast: gövde ve soluk metin #EFF1EB zeminde WCAG AA'yı geçiyor;
+ * ödül turuncusu beyaz kart üstünde metin olarak 4.5:1'in üstünde.
  */
 const acikPalet: Palet = {
-  zemin: "#F4F4F7",
+  zemin: "#EFF1EB",
   katman: "#FFFFFF",
-  katmanYuksek: "#EAEAF0",
-  cizgi: "rgba(17,17,24,0.08)",
-  cizgiBelirgin: "rgba(17,17,24,0.16)",
+  katmanYuksek: "#E3E7DE",
+  cizgi: "#D5DACF",
+  cizgiBelirgin: "#BCC4B6",
   metin: {
-    ana: "#111118",
-    govde: "rgba(17,17,24,0.72)",
-    soluk: "rgba(17,17,24,0.50)",
+    ana: "#14211C",
+    govde: "#3D4A44",
+    soluk: "#5F6A64",
     ters: "#FFFFFF",
     dugme: "#FFFFFF",
   },
-  vurgu: "#5A48E8",
-  vurguParlak: "#4936D6",
-  vurguSoluk: "rgba(90,72,232,0.10)",
-  odul: "#D98200",
-  odulParlak: "#B86A00",
-  odulSoluk: "rgba(217,130,0,0.12)",
-  basari: "#059669",
-  uyari: "#E0472B",
-  bilgi: "#0284C7",
-  cam: "rgba(255,255,255,0.88)",
-  camKoyu: "rgba(244,244,247,0.90)",
-  perdeUst: "rgba(17,17,24,0.30)",
-  perdeAlt: "rgba(244,244,247,0.98)",
-  parilti: "rgba(17,17,24,0.06)",
-  /**
-   * Fotoğraf üstündeki koyu perdenin metinleri — temadan BAĞIMSIZ.
-   * Perde iki temada da koyu (fotoğrafın üstünde okunurluk için);
-   * açık temanın koyu metni orada kayboluyordu.
-   */
+  vurgu: "#0E5A45",
+  vurguParlak: "#0A4535",
+  vurguSoluk: "#DCE8DF",
+  odul: "#C4521C",
+  odulParlak: "#A94415",
+  odulSoluk: "#F6E3D6",
+  basari: "#1F8A5B",
+  uyari: "#C9361F",
+  bilgi: "#1F5FA8",
+  cam: "rgba(255,255,255,0.90)",
+  camKoyu: "rgba(239,241,235,0.92)",
+  perdeUst: "rgba(14,21,18,0.28)",
+  perdeAlt: "rgba(239,241,235,0.98)",
+  parilti: "rgba(20,33,28,0.06)",
   fotoUstu: {
     ana: "#FFFFFF",
-    govde: "rgba(255,255,255,0.80)",
-    soluk: "rgba(255,255,255,0.60)",
-    puan: "#FFC65C",
-    rozet: "rgba(18,18,20,0.72)",
-    cizgi: "rgba(255,255,255,0.18)",
+    govde: "rgba(255,255,255,0.84)",
+    soluk: "rgba(255,255,255,0.66)",
+    puan: "#F7A877",
+    rozet: "rgba(14,21,18,0.62)",
+    cizgi: "rgba(255,255,255,0.22)",
   },
 };
 
@@ -178,14 +142,7 @@ export const renkler: Palet = temaKoyuMu ? koyuPalet : acikPalet;
 
 /** Mekan türüne göre pin/etiket rengi — haritayla listeler aynı dili konuşsun. */
 export const turRenkleri: Record<string, string> = {
-  yeme_icme: "#F5A524",
-  balikci: "#38BDF8",
-  gece_kulubu: "#A78BFA",
-};
-
-/** Mekan türüne göre simge. */
-export const turSimgeleri: Record<string, string> = {
-  yeme_icme: "☕",
-  balikci: "🐟",
-  gece_kulubu: "🍸",
+  yeme_icme: temaKoyuMu ? "#F08A4B" : "#C4521C",
+  balikci: temaKoyuMu ? "#7CB7FF" : "#1F5FA8",
+  gece_kulubu: temaKoyuMu ? "#C3A6FF" : "#6B46C1",
 };

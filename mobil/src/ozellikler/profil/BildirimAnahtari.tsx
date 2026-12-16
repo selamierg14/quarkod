@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { renkler, yazi, bosluk, yaricap, golge } from "../../tasarim";
+import { renkler, yazi, bosluk, yaricap, golge, fontlar } from "../../tasarim";
 import { Basilabilir } from "../../bilesenler/Basilabilir";
 import {
   bildirimDurumunuOku,
@@ -106,6 +106,6 @@ const stiller = StyleSheet.create({
   },
   dugmeAcik: { backgroundColor: renkler.vurguSoluk },
   dugmeKapali: { backgroundColor: renkler.katmanYuksek },
-  metinAcik: { color: renkler.vurguParlak, fontWeight: "600" },
-  metinKapali: { color: renkler.metin.govde, fontWeight: "600" },
+  metinAcik: { color: renkler.vurguParlak, fontFamily: fontlar.yariKalin },
+  metinKapali: { color: renkler.metin.govde, fontFamily: fontlar.yariKalin },
 });

@@ -1,11 +1,11 @@
+import { Ikon } from "../../src/bilesenler/Ikon";
 import { useCallback, useEffect } from "react";
 import { View, Text, ScrollView, StyleSheet, RefreshControl } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useRouter } from "expo-router";
-import Svg, { Path } from "react-native-svg";
-import { renkler, yazi, bosluk, yaricap, isima, SEKME_YUKSEKLIGI } from "../../src/tasarim";
+import { renkler, yazi, bosluk, yaricap, isima, SEKME_YUKSEKLIGI, fontlar } from "../../src/tasarim";
 import { TARA_DUGMESI_PAYI } from "../../src/bilesenler/TaraDugmesi";
 import { useVeri } from "../../src/api/useVeri";
 import type { ProfilYaniti } from "../../src/api/tipler";
@@ -21,15 +21,15 @@ import { BildirimAnahtari } from "../../src/ozellikler/profil/BildirimAnahtari";
 import { FavoriSeridi } from "../../src/ozellikler/profil/FavoriSeridi";
 import { ZiyaretGecmisi } from "../../src/ozellikler/profil/ZiyaretGecmisi";
 import { useFavoriler } from "../../src/store/favoriler";
-import { t } from "../../src/dil";
+import { t, iki } from "../../src/dil";
 
 const SEVIYE_ADLARI: Record<number, string> = {
-  1: "Meraklı",
-  2: "Kaşif",
-  3: "Deneyimli Kaşif",
-  4: "Usta Kaşif",
-  5: "Şehir Efsanesi",
-  6: "Biyerlere Lejantı",
+  1: iki("Meraklı", "Curious"),
+  2: iki("Kaşif", "Explorer"),
+  3: iki("Deneyimli Kaşif", "Seasoned Explorer"),
+  4: iki("Usta Kaşif", "Master Explorer"),
+  5: iki("Şehir Efsanesi", "City Legend"),
+  6: iki("Biyerlere Lejantı", "Biyerlere Legend"),
 };
 
 /** Seviye eşikleri — ilerleme yüzdesi için (bkz. backend lib/rozet.ts). */
@@ -65,13 +65,13 @@ export default function ProfilEkrani() {
   if (oturum.durum === "cikisli") {
     return (
       <View style={[stiller.merkez, { paddingTop: guvenliAlan.top }]}>
-        <Text style={yazi.bolumBasligi}>Profilini görmek için giriş yap</Text>
+        <Text style={yazi.bolumBasligi}>{iki("Profilini görmek için giriş yap", "Sign in to see your profile")}</Text>
         <Basilabilir
           style={[stiller.girisButonu, isima(renkler.vurgu)]}
           onPress={() => router.push("/giris")}
           titresim="orta"
         >
-          <Text style={yazi.buton}>Giriş yap</Text>
+          <Text style={yazi.buton}>{iki("Giriş yap", "Sign in")}</Text>
         </Basilabilir>
       </View>
     );
@@ -121,16 +121,18 @@ export default function ProfilEkrani() {
             style={stiller.ayarSatiri}
             olcek={0.985}
             accessibilityRole="button"
-            accessibilityLabel="Bildirim tercihleri"
+            accessibilityLabel={iki("Bildirim tercihleri", "Notification preferences")}
           >
-            <Text style={{ fontSize: 18 }}>🔔</Text>
+            <View style={stiller.ayarSimgesi}>
+              <Ikon ad="bildirim" boyut={19} renk={renkler.vurgu} />
+            </View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={yazi.kartBasligi}>Bildirim tercihleri</Text>
+              <Text style={yazi.kartBasligi}>{iki("Bildirim tercihleri", "Notification preferences")}</Text>
               <Text style={yazi.kucuk} numberOfLines={1}>
-                Fırsatlar, favori mekanlar, rozetler
+                {iki("Fırsatlar, favori mekanlar, rozetler", "Deals, favourite places, badges")}
               </Text>
             </View>
-            <Text style={stiller.ok}>›</Text>
+            <Ikon ad="ileri" boyut={18} renk={renkler.metin.soluk} />
           </Basilabilir>
 
           {/* Rezervasyonlar profilde: talep mekanın onayını beklediği
@@ -141,16 +143,18 @@ export default function ProfilEkrani() {
             style={stiller.ayarSatiri}
             olcek={0.985}
             accessibilityRole="button"
-            accessibilityLabel="Rezervasyonlarım"
+            accessibilityLabel={iki("Rezervasyonlarım", "My bookings")}
           >
-            <Text style={{ fontSize: 18 }}>🍽️</Text>
+            <View style={stiller.ayarSimgesi}>
+              <Ikon ad="yemek" boyut={19} renk={renkler.vurgu} />
+            </View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={yazi.kartBasligi}>Rezervasyonlarım</Text>
+              <Text style={yazi.kartBasligi}>{iki("Rezervasyonlarım", "My bookings")}</Text>
               <Text style={yazi.kucuk} numberOfLines={1}>
-                Yaklaşan ve geçmiş masa rezervasyonların
+                {iki("Yaklaşan ve geçmiş masa rezervasyonların", "Your upcoming and past table bookings")}
               </Text>
             </View>
-            <Text style={stiller.ok}>›</Text>
+            <Ikon ad="ileri" boyut={18} renk={renkler.metin.soluk} />
           </Basilabilir>
 
           {/* Hesap güvenliği: şifre, kurtarma numarası, hesap silme. Sık
@@ -160,16 +164,18 @@ export default function ProfilEkrani() {
             style={stiller.ayarSatiri}
             olcek={0.985}
             accessibilityRole="button"
-            accessibilityLabel="Hesap güvenliği"
+            accessibilityLabel={iki("Hesap güvenliği", "Account security")}
           >
-            <Text style={{ fontSize: 18 }}>🔐</Text>
+            <View style={stiller.ayarSimgesi}>
+              <Ikon ad="kalkan" boyut={19} renk={renkler.vurgu} />
+            </View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={yazi.kartBasligi}>Hesap güvenliği</Text>
+              <Text style={yazi.kartBasligi}>{iki("Hesap güvenliği", "Account security")}</Text>
               <Text style={yazi.kucuk} numberOfLines={1}>
-                Şifre, kurtarma numarası, hesabı silme
+                {iki("Şifre, kurtarma numarası, hesabı silme", "Password, recovery number, delete account")}
               </Text>
             </View>
-            <Text style={stiller.ok}>›</Text>
+            <Ikon ad="ileri" boyut={18} renk={renkler.metin.soluk} />
           </Basilabilir>
 
           {favoriler ? <FavoriSeridi mekanlar={favoriler} /> : null}
@@ -210,7 +216,7 @@ export default function ProfilEkrani() {
 
 function ProfilBasligi({ veri, onCikis }: { veri: ProfilYaniti; onCikis: () => void }) {
   const { kullanici } = veri;
-  const seviyeAdi = SEVIYE_ADLARI[kullanici.seviye] ?? "Kaşif";
+  const seviyeAdi = SEVIYE_ADLARI[kullanici.seviye] ?? iki("Kaşif", "Explorer");
 
   // Bu seviyenin başlangıcı ile sonraki eşik arasında nerede olduğumuz.
   const taban = SEVIYE_ESIKLERI[kullanici.seviye - 1] ?? 0;
@@ -222,7 +228,7 @@ function ProfilBasligi({ veri, onCikis }: { veri: ProfilYaniti; onCikis: () => v
       <View style={stiller.baslikSatiri}>
         <SeviyeHalkasi yuzde={yuzde} boyut={78}>
           <LinearGradient
-            colors={[renkler.vurgu, "#EC4899"]}
+            colors={[renkler.vurgu, renkler.vurguParlak]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={stiller.avatar}
@@ -240,27 +246,21 @@ function ProfilBasligi({ veri, onCikis }: { veri: ProfilYaniti; onCikis: () => v
             </Text>
             {kullanici.plusUyeMi ? <PlusRozeti /> : null}
           </View>
-          <Text style={stiller.seviyeMetni}>
-            🏆 Seviye {kullanici.seviye} · {seviyeAdi}
-          </Text>
+          <View style={stiller.seviyeSatiri}>
+            <Ikon ad="kupa" boyut={14} renk={renkler.odul} />
+            <Text style={stiller.seviyeMetni}>
+              Seviye {kullanici.seviye} · {seviyeAdi}
+            </Text>
+          </View>
         </View>
 
         <Basilabilir
           style={stiller.cikisButonu}
           onPress={onCikis}
           accessibilityRole="button"
-          accessibilityLabel="Çıkış yap"
+          accessibilityLabel={iki("Çıkış yap", "Sign out")}
         >
-          <Svg width={20} height={20} viewBox="0 0 24 24">
-            <Path
-              d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"
-              stroke={renkler.metin.soluk}
-              strokeWidth={1.9}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              fill="none"
-            />
-          </Svg>
+          <Ikon ad="cikis" boyut={20} renk={renkler.metin.soluk} kalinlik={1.9} />
         </Basilabilir>
       </View>
 
@@ -268,9 +268,9 @@ function ProfilBasligi({ veri, onCikis }: { veri: ProfilYaniti; onCikis: () => v
         <View style={{ gap: bosluk.s }}>
           <IlerlemeCubugu yuzde={yuzde} />
           <Text style={stiller.ilerlemeMetni}>
-            Sonraki seviyeye{" "}
-            <Text style={{ color: renkler.metin.ana }}>{kullanici.sonrakiSeviyeyeKalan}</Text> puan
-            kaldı
+            {iki("Sonraki seviyeye ", "")}
+            <Text style={{ color: renkler.metin.ana }}>{kullanici.sonrakiSeviyeyeKalan}</Text>
+            {iki(" puan kaldı", " points to the next level")}
           </Text>
         </View>
       ) : null}
@@ -288,12 +288,22 @@ function ProfilBasligi({ veri, onCikis }: { veri: ProfilYaniti; onCikis: () => v
 function PlusRozeti() {
   return (
     <View style={stiller.plusRozeti}>
-      <Text style={stiller.plusMetni}>👑 Plus</Text>
+      <Ikon ad="tac" boyut={11} renk={renkler.odul} kalinlik={2.4} />
+      <Text style={stiller.plusMetni}>Plus</Text>
     </View>
   );
 }
 
 const stiller = StyleSheet.create({
+  ayarSimgesi: {
+    width: 40,
+    height: 40,
+    borderRadius: yaricap.m,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: renkler.vurguSoluk,
+  },
+  seviyeSatiri: { flexDirection: "row", alignItems: "center", gap: 5 },
   yasalSatir: {
     flexDirection: "row",
     justifyContent: "center",
@@ -329,11 +339,14 @@ const stiller = StyleSheet.create({
   avatarHarfi: {
     ...yazi.sayi,
     fontSize: 26,
-    color: "#FFFFFF",
+    color: renkler.metin.dugme,
   },
   adSatiri: { flexDirection: "row", alignItems: "center", gap: bosluk.s, minWidth: 0 },
   plusRozeti: {
     flexShrink: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
     backgroundColor: renkler.odulSoluk,
     paddingHorizontal: bosluk.s,
     paddingVertical: 3,
@@ -342,8 +355,8 @@ const stiller = StyleSheet.create({
   plusMetni: {
     ...yazi.kucuk,
     fontSize: 11,
-    color: renkler.odulParlak,
-    fontWeight: "600",
+    color: renkler.odul,
+    fontFamily: fontlar.yariKalin,
   },
   seviyeMetni: { ...yazi.govde, fontSize: 13, color: renkler.vurguParlak },
   cikisButonu: {
@@ -363,8 +376,5 @@ const stiller = StyleSheet.create({
     padding: bosluk.m,
     borderRadius: yaricap.l,
     backgroundColor: renkler.katman,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: renkler.cizgi,
   },
-  ok: { fontSize: 20, color: renkler.metin.soluk },
 });

@@ -74,7 +74,13 @@ export async function sponsorKaldir(formData: FormData): Promise<void> {
 }
 
 /** Superadmin bir işletmeye push kredisi tanımlar (satın alma karşılığı — manuel, bkz. hesaplar/actions.ts'teki ödeme kaydı ile aynı ilke). */
-export async function krediEkle(formData: FormData): Promise<void> {
+export type KrediDurumu = { error?: string; saved?: string };
+
+/**
+ * Önceden geçersiz adet (ör. -5) SESSİZCE reddediliyordu: alan temizleniyor,
+ * kredi değişmiyor, mesaj yok (QA #12). Artık sonuç forma dönüyor.
+ */
+export async function krediEkle(_prev: KrediDurumu, formData: FormData): Promise<KrediDurumu> {
   const actor = await requireSuperadmin();
   const businessId = String(formData.get("businessId") ?? "");
   // ÜST SINIR yoktu: `adet: 1e15` kabul edilip bakiyeye ekleniyordu.
@@ -83,8 +89,11 @@ export async function krediEkle(formData: FormData): Promise<void> {
     enAz: 1,
     enCok: EN_COK_PUSH_KREDISI,
   });
-  if (!adetSonuc.ok) return;
+  if (!adetSonuc.ok) return { error: adetSonuc.hata };
   const adet = adetSonuc.deger;
+
+  const mevcut = await prisma.business.findUnique({ where: { id: businessId }, select: { id: true } });
+  if (!mevcut) return { error: "İşletme bulunamadı." };
 
   const business = await prisma.business.update({
     where: { id: businessId },
@@ -99,4 +108,5 @@ export async function krediEkle(formData: FormData): Promise<void> {
     accountId: null,
   });
   revalidatePath(YOL);
+  return { saved: `+${adet} kredi eklendi. Yeni bakiye: ${business.pushKredisi}` };
 }

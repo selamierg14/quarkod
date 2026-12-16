@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#121214",
+    "backgroundColor": "#EFF1EB",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.quarkod.biyerlere",
@@ -45,7 +45,7 @@
     "android": {
       "package": "com.quarkod.biyerlere",
       "adaptiveIcon": {
-        "backgroundColor": "#121214",
+        "backgroundColor": "#0E5A45",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -63,15 +63,19 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#121214",
+          "backgroundColor": "#EFF1EB",
           "image": "./assets/splash-icon.png",
-          "imageWidth": 180
+          "imageWidth": 180,
+          "dark": {
+            "backgroundColor": "#0E1512",
+            "image": "./assets/splash-icon.png"
+          }
         }
       ],
       [
         "expo-notifications",
         {
-          "color": "#7C6BFF"
+          "color": "#0E5A45"
         }
       ],
       "expo-image",

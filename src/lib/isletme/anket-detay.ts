@@ -29,17 +29,24 @@ const VARSAYILANLAR: { anahtarlar: string[]; secenekler: string[] }[] = [
     anahtarlar: ["temizlik", "hijyen"],
     secenekler: ["Tuvaletler", "Masalar", "Zemin", "Çatal-bıçak", "Bardaklar"],
   },
+  // "Servis hızı" önce "hız"a düşmeli: önceden "servis" eşleşmesi kazanıyor
+  // ve "Servis hızı" ile "Personel ilgisi" birebir aynı şıkları gösteriyordu
+  // (QA #27). Hız → süreç adımları, personel → tavır, servis → genel.
   {
-    anahtarlar: ["servis", "personel", "garson", "ilgi"],
-    secenekler: ["Çok beklettiler", "İlgisizdi", "Sipariş yanlış geldi", "Üslup kötüydü"],
+    anahtarlar: ["hiz", "sure", "bekleme"],
+    secenekler: ["Sipariş alınması", "Yemeğin gelmesi", "Hesap ödemesi"],
+  },
+  {
+    anahtarlar: ["personel", "garson", "ilgi", "tavir", "guler"],
+    secenekler: ["İlgisizdi", "Üslup kötüydü", "Çağırınca gelmedi", "Menüyü bilmiyordu"],
+  },
+  {
+    anahtarlar: ["servis"],
+    secenekler: ["Çok beklettiler", "Sipariş yanlış geldi", "İlgisizdi", "Üslup kötüydü"],
   },
   {
     anahtarlar: ["lezzet", "yemek", "mutfak", "tat"],
     secenekler: ["Soğuktu", "Tuzu/baharatı", "Porsiyon küçüktü", "Tazelik", "Sunum"],
-  },
-  {
-    anahtarlar: ["hiz", "sure", "bekleme"],
-    secenekler: ["Sipariş alınması", "Yemeğin gelmesi", "Hesap ödemesi"],
   },
   {
     anahtarlar: ["fiyat", "hesap", "ucret"],
@@ -81,6 +88,8 @@ const SECENEK_ANAHTARLARI: Record<string, MetinAnahtari> = {
   "İlgisizdi": "secenek.ilgisizdi",
   "Sipariş yanlış geldi": "secenek.siparisYanlis",
   "Üslup kötüydü": "secenek.uslupKotu",
+  "Çağırınca gelmedi": "secenek.cagirincaGelmedi",
+  "Menüyü bilmiyordu": "secenek.menuyuBilmiyordu",
   "Soğuktu": "secenek.soguktu",
   "Tuzu/baharatı": "secenek.tuzBaharat",
   "Porsiyon küçüktü": "secenek.porsiyonKucuk",

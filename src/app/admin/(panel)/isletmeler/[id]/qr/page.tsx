@@ -157,7 +157,18 @@ export default async function QrPage({
             <div
               key={code.id}
               className="print-break flex flex-col items-center rounded-control bg-surface p-4 text-center ring-1 ring-line print:rounded-none print:p-5 print:ring-0 print:outline print:outline-1 print:outline-dashed print:outline-slate-300"
+              // Marka kimliği kartta: üstte marka renginde şerit, varsa logo
+              // (QA: kart siyah-beyazdı, marka rengi ve logo kullanılmıyordu).
+              style={{ borderTop: `4px solid ${business.brandColor}` }}
             >
+              {business.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={business.logoUrl}
+                  alt=""
+                  className="mb-2 h-10 w-auto max-w-[60%] object-contain"
+                />
+              ) : null}
               <p
                 className="text-base font-bold tracking-tight"
                 style={{ color: business.brandColor }}

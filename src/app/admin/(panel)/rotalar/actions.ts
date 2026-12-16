@@ -10,6 +10,9 @@ import { ilkHata } from "@/lib/cekirdek/girdi";
 
 export type RotaFormState = { error?: string; saved?: string };
 
+/** Bir rotanın yayında olabilmesi için gereken en az durak. */
+const EN_AZ_YAYIN_DURAGI = 2;
+
 const YOL = "/admin/rotalar";
 
 /**
@@ -39,7 +42,9 @@ export async function rotaEkle(
 
   const rota = await slugIleOlustur(ad, (slug) =>
     prisma.rota.create({
-      data: { ad, slug, aciklama: aciklama || null },
+      // Taslak olarak açılıyor: önceden 0 durakla doğrudan yayına çıkıyordu
+      // ve uygulamada boş bir rota görünüyordu (QA #26).
+      data: { ad, slug, aciklama: aciklama || null, aktif: false },
     }),
   );
 
@@ -57,8 +62,13 @@ export async function rotaEkle(
 export async function rotaAktifDegistir(formData: FormData): Promise<void> {
   const actor = await requireSuperadmin();
   const id = String(formData.get("id") ?? "");
-  const rota = await prisma.rota.findUnique({ where: { id } });
+  const rota = await prisma.rota.findUnique({
+    where: { id },
+    include: { _count: { select: { duraklar: true } } },
+  });
   if (!rota) return;
+  // Yayına almak için en az iki durak: tek duraklı "rota" bir mekan sayfası.
+  if (!rota.aktif && rota._count.duraklar < EN_AZ_YAYIN_DURAGI) return;
 
   await prisma.rota.update({ where: { id }, data: { aktif: !rota.aktif } });
   await denetimYaz(actor, "platform.rota", {
@@ -139,8 +149,14 @@ export async function durakSil(formData: FormData): Promise<void> {
   if (!durak) return;
 
   await prisma.rotaDurak.delete({ where: { id } });
+  // Durak sayısı yayın sınırının altına düştüyse rota taslağa dönüyor.
+  const kalan = await prisma.rotaDurak.count({ where: { rotaId: durak.rotaId } });
+  const taslagaDondu = durak.rota.aktif && kalan < EN_AZ_YAYIN_DURAGI;
+  if (taslagaDondu) {
+    await prisma.rota.update({ where: { id: durak.rotaId }, data: { aktif: false } });
+  }
   await denetimYaz(actor, "platform.rota", {
-    detail: `${durak.rota.ad} rotasından durak çıkarıldı: ${durak.business.name}`,
+    detail: `${durak.rota.ad} rotasından durak çıkarıldı: ${durak.business.name}${taslagaDondu ? " (rota taslağa alındı)" : ""}`,
     entity: "Rota",
     entityId: durak.rotaId,
     accountId: null,

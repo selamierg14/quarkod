@@ -1,18 +1,19 @@
 import Link from "next/link";
+import { Eye, MapPin, Star, Ticket } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui";
 import type { BiyerlereIstatistik } from "@/lib/biyerlere/biyerlere-istatistik";
 import { KUPON_AKTIF } from "@/lib/biyerlere/kupon";
 
 const SATIRLAR = (i: BiyerlereIstatistik) => [
-  { emoji: "👁️", etiket: "görüntülenme", deger: i.goruntuleme },
-  { emoji: "📍", etiket: "yol tarifi tıklaması", deger: i.yolTarifi },
+  { Ikon: Eye, etiket: "görüntülenme", deger: i.goruntuleme },
+  { Ikon: MapPin, etiket: "yol tarifi tıklaması", deger: i.yolTarifi },
   // Kupon kapalıyken satır hiç çizilmiyor: hep 0 gösteren bir sayaç,
   // işletmeye "kimse kuponunu kullanmıyor" dedirtirdi (bkz.
   // lib/biyerlere/kupon.ts).
   ...(KUPON_AKTIF
-    ? [{ emoji: "🎟️", etiket: "kupon kullanıldı", deger: i.kuponKullanildi }]
+    ? [{ Ikon: Ticket, etiket: "kupon kullanıldı", deger: i.kuponKullanildi }]
     : []),
-  { emoji: "⭐", etiket: "yeni puan verildi", deger: i.puanVerildi },
+  { Ikon: Star, etiket: "yeni puan verildi", deger: i.puanVerildi },
 ];
 
 /**
@@ -38,8 +39,10 @@ export function BiyerlereIstatistikKarti({ istatistik }: { istatistik: Biyerlere
       <ul className="mt-4 flex flex-col gap-2.5">
         {SATIRLAR(istatistik).map((s) => (
           <li key={s.etiket} className="flex items-center justify-between gap-2 text-small">
-            <span className="text-ink-soft">
-              {s.emoji} {s.etiket}
+            {/* Emoji yerine panelin ikon seti (QA: 👁️📍⭐ diğer ikonlarla uyumsuzdu). */}
+            <span className="flex items-center gap-2 text-ink-soft">
+              <s.Ikon className="h-4 w-4 text-ink-faint" aria-hidden="true" />
+              {s.etiket}
             </span>
             <span className="font-semibold tabular text-ink">{s.deger.toLocaleString("tr-TR")}</span>
           </li>

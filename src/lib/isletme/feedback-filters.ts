@@ -1,4 +1,4 @@
-import { foldTr } from "../cekirdek/text";
+import { foldTr, likeKacir } from "../cekirdek/text";
 
 export type FeedbackQuery = {
   isletme?: string;
@@ -48,8 +48,8 @@ export function buildFeedbackWhere(
     // Katlanmış kopya üzerinden ara (Türkçe büyük-küçük harf sorunu için);
     // eski kayıtlarda o alan boş olabileceğinden ham yorumu da tara.
     where.OR = [
-      { commentSearch: { contains: foldTr(query.ara) } },
-      { comment: { contains: query.ara } },
+      { commentSearch: { contains: likeKacir(foldTr(query.ara)) } },
+      { comment: { contains: likeKacir(query.ara) } },
     ];
   }
 

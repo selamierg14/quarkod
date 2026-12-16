@@ -94,7 +94,7 @@ export function MusteriKabuk({
               kavisiyle kaynaşacak bir zemin bırakır. */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-black/10"
+            className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-black/35"
           />
           <div className="absolute inset-x-0 top-0 h-1 bg-brand" aria-hidden="true" />
         </div>

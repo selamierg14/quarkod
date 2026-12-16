@@ -1,6 +1,6 @@
 import { Linking, Text, StyleSheet } from "react-native";
 import { API_TABAN } from "../api/istemci";
-import { renkler, yazi } from "../tasarim";
+import { renkler, yazi, fontlar } from "../tasarim";
 import { t } from "../dil";
 
 /** Yasal metinlerin adresi — web sitesinde, uygulamayla aynı sunucuda. */
@@ -48,5 +48,5 @@ function Baglanti({ adres, children }: { adres: string; children: string }) {
 
 const stiller = StyleSheet.create({
   metin: { ...yazi.kucuk, textAlign: "center", lineHeight: 18 },
-  baglanti: { color: renkler.vurguParlak, fontWeight: "600" },
+  baglanti: { color: renkler.vurguParlak, fontFamily: fontlar.yariKalin },
 });

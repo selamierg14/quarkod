@@ -15,7 +15,7 @@ const RENKLER = [
   renkler.odul,
   renkler.odulParlak,
   renkler.basari,
-  "#EC4899",
+  "#E8B04A",
 ];
 
 /** Parça sayısı — daha fazlası düşük donanımda kare düşürüyor. */

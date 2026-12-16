@@ -22,7 +22,11 @@ import {
   canAccessBusinessFor,
   userScopeFor,
 } from "./tenancy";
-import { effectiveAccountId } from "./impersonation";
+import {
+  ACTIVE_ACCOUNT_COOKIE as AKTIF_HESAP_CEREZI,
+  effectiveAccountId,
+  getActiveAccountId,
+} from "./impersonation";
 import { hesapAktifMi } from "../isletme/abonelik";
 
 export { SESSION_COOKIE, type Role, type SessionUser };
@@ -136,6 +140,30 @@ export const getSession = cache(async (): Promise<SessionUser | null> => {
 
   const role = user.role as Role;
 
+  // Platform yöneticisi bir hesabı "görüntülerken" panel o hesabın
+  // gördüğüyle birebir aynı olmalı. Önceden etkinModuller() superadmin'e
+  // her zaman 8 modülün hepsini veriyordu; görüntülenen hesapta kapalı olan
+  // modül (ör. mesai) menüde görünüyor ve sayfası açılıyordu (QA #1). Hesabın
+  // modülleri sahiplerinde duruyor (bkz. hesaplar/actions.ts).
+  if (role === "superadmin") {
+    const gorunen = store.get(AKTIF_HESAP_CEREZI)?.value;
+    if (gorunen) {
+      const sahipler = await prisma.user.findMany({
+        where: { accountId: gorunen, role: "owner" },
+        select: { moduller: true },
+      });
+      return {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role,
+        accountId: user.accountId,
+        businessId: user.businessId,
+        moduller: [...etkinModuller("owner", sahipler.flatMap((s) => s.moduller))],
+      };
+    }
+  }
+
   return {
     id: user.id,
     name: user.name,
@@ -149,6 +177,13 @@ export const getSession = cache(async (): Promise<SessionUser | null> => {
   };
 });
 
+/**
+ * Yetkisiz sayfa yönlendirmesi. Önceden sessizce Özet'e atıyordu ve
+ * kullanıcı neden orada olduğunu anlamıyordu (QA #23); panel kabuğu bu
+ * parametreyi görünce "erişiminiz yok" bildirimi gösteriyor (ErisimUyarisi).
+ */
+const YETKISIZ = "/admin?erisim=yok";
+
 /** Admin sayfaları için: oturum yoksa giriş ekranına atar. */
 export async function requireUser(): Promise<SessionUser> {
   const user = await getSession();
@@ -159,7 +194,7 @@ export async function requireUser(): Promise<SessionUser> {
 /** Hesap sahibi veya platform yöneticisi gerektiren sayfalar için. */
 export async function requireOwner(): Promise<SessionUser> {
   const user = await requireUser();
-  if (user.role !== "owner" && user.role !== "superadmin") redirect("/admin");
+  if (user.role !== "owner" && user.role !== "superadmin") redirect(YETKISIZ);
   return user;
 }
 
@@ -194,7 +229,7 @@ export async function requireIsletmeYonetimi(): Promise<SessionUser> {
 /** Sayfa tarafı: yetkisiz rol ayar ekranlarını hiç görmesin. */
 export async function requireIsletmeSayfasi(): Promise<SessionUser> {
   const user = await requireUser();
-  if (!isletmeAyariDegistirebilirMi(user.role)) redirect("/admin");
+  if (!isletmeAyariDegistirebilirMi(user.role)) redirect(YETKISIZ);
   return user;
 }
 
@@ -241,7 +276,21 @@ export async function actingAccountId(user: SessionUser): Promise<string | null>
 /** Yalnızca platformu işleten tarafın erişebileceği sayfalar için. */
 export async function requireSuperadmin(): Promise<SessionUser> {
   const user = await requireUser();
-  if (user.role !== "superadmin") redirect("/admin");
+  if (user.role !== "superadmin") redirect(YETKISIZ);
+  return user;
+}
+
+/**
+ * Platform SAYFALARI (Hesaplar, Abonelikler, Sistem...) — eylemler değil.
+ *
+ * Bir hesap görüntülenirken panel "müşterinin gördüğü" olmalı; platform
+ * ekranları açık kalınca bu vaat bozuluyordu (QA #19). Eylemler bilerek
+ * requireSuperadmin'de kalıyor: görüntülemeden çıkış (exitAccount) da bir
+ * platform eylemi ve görüntüleme sırasında çalışabilmeli.
+ */
+export async function requirePlatformSayfasi(): Promise<SessionUser> {
+  const user = await requireSuperadmin();
+  if (await getActiveAccountId(user)) redirect("/admin?erisim=goruntuleme");
   return user;
 }
 
@@ -281,7 +330,7 @@ export async function requireTenantOwner(): Promise<SessionUser> {
  */
 export async function requireModul(modul: ModulAnahtari): Promise<SessionUser> {
   const user = await requireTenant();
-  if (!user.moduller.includes(modul)) redirect("/admin");
+  if (!user.moduller.includes(modul)) redirect(YETKISIZ);
   return user;
 }
 

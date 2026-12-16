@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { renkler, yazi, bosluk } from "../src/tasarim";
+import { renkler, yazi, bosluk, fontlar } from "../src/tasarim";
 import { api } from "../src/api/istemci";
 import { useOturum } from "../src/store/oturum";
 import { Basilabilir } from "../src/bilesenler/Basilabilir";
@@ -429,14 +429,14 @@ function HesabiSil({ onSilindi }: { onSilindi: () => void }) {
 const stiller = StyleSheet.create({
   kap: { flex: 1, backgroundColor: renkler.zemin },
   metinBaglanti: { minHeight: 36, alignSelf: "flex-start", justifyContent: "center" },
-  baglantiMetni: { ...yazi.govde, color: renkler.vurguParlak, fontWeight: "600" },
+  baglantiMetni: { ...yazi.govde, color: renkler.vurguParlak, fontFamily: fontlar.yariKalin },
   tehlikeCerceve: {
     minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "rgba(255,107,74,0.45)",
+    borderColor: renkler.uyari,
   },
-  tehlikeMetni: { ...yazi.govde, color: renkler.uyari, fontWeight: "600" },
+  tehlikeMetni: { ...yazi.govde, color: renkler.uyari, fontFamily: fontlar.yariKalin },
 });

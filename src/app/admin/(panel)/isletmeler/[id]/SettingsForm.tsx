@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { BUSINESS_TYPE_LIST, qrCardText } from "@/lib/cekirdek/constants";
 import { ImageUpload } from "@/components/ImageUpload";
-import { useToast, buttonClass } from "@/components/ui";
+import { useToast, buttonClass, KorunanForm } from "@/components/ui";
 import { updateBusiness, type FormState } from "../actions";
 import { alanOzellikleri } from "@/lib/cekirdek/desenler";
 import { CalismaSaatleri } from "./CalismaSaatleri";
@@ -145,8 +145,9 @@ export function SettingsForm({
   ].filter(Boolean);
 
   return (
-    <form
+    <KorunanForm
       action={formAction}
+      sonuc={state}
       onChange={() => setKirli(true)}
       className="flex flex-col gap-3"
     >
@@ -473,6 +474,6 @@ export function SettingsForm({
           </span>
         ) : null}
       </div>
-    </form>
+    </KorunanForm>
   );
 }

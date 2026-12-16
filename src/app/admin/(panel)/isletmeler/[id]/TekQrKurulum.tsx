@@ -1,7 +1,7 @@
 "use client";
 
 import { tekQrOlustur, toggleTable } from "../actions";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, SilDugmesi } from "@/components/ui";
 
 /**
  * Tek ortak QR'ı açan/gösteren küçük kart.
@@ -37,12 +37,14 @@ export function TekQrKurulum({
             QR oluştur" ile aynı kayıt geri açılıyor, sıfırdan kurulmuyor. */}
         <form action={toggleTable}>
           <input type="hidden" name="tableId" value={girisMasasi.id} />
-          <button
-            type="submit"
-            className={buttonClass({ variant: "secondary", size: "sm", className: "w-full" })}
+          {/* Masadaki bütün basılı kartlar durur: iki adımlı (QA tasarım #2). */}
+          <SilDugmesi
+            className={buttonClass({ variant: "secondary", size: "sm", className: "w-full text-danger-ink" })}
+            onayClassName="bg-danger! text-white! ring-danger!"
+            onayMetni="Ortak QR kapansın mı? Basılı kartlar çalışmaz."
           >
             Ortak QR&apos;ı kapat
-          </button>
+          </SilDugmesi>
         </form>
       </div>
     );

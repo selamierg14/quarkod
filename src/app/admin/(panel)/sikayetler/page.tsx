@@ -1,5 +1,5 @@
 import { Flag } from "lucide-react";
-import { requireSuperadmin } from "@/lib/kimlik/auth";
+import { requirePlatformSayfasi } from "@/lib/kimlik/auth";
 import { prisma } from "@/lib/cekirdek/db";
 import { GIZLEME_ESIGI, MODERASYON_EYLEMLERI, sikayetDosyalari } from "@/lib/biyerlere/sikayet";
 import { Badge, EmptyState, PageHeader, SectionCard, SilDugmesi, buttonClass, formatDateTime } from "@/components/ui";
@@ -20,7 +20,7 @@ const GUN = 90;
  * (bkz. app/kullanim-kosullari). Bekleyenler en üstte.
  */
 export default async function SikayetlerPage() {
-  await requireSuperadmin();
+  await requirePlatformSayfasi();
   const simdi = new Date();
 
   const satirlar = await prisma.auditLog.findMany({

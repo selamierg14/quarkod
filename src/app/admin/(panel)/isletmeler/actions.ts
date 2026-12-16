@@ -607,17 +607,31 @@ export async function addTables(
     });
   }
   const added = yeniler.length;
+  const acilan = yenidenAcilacaklar.length;
 
+  // Hiçbir şey değişmediyse kayıt YOK: önceden başarısız deneme de
+  // "0 masa eklendi" diye denetime düşüyordu (QA #13). İşletme adı da
+  // detayda — denetim listesinde "hangi işletme?" sorusu cevapsızdı.
+  if (added === 0 && acilan === 0) {
+    return { error: "Girilen masaların hepsi zaten tanımlı ve açık." };
+  }
+
+  const isletme = await prisma.business.findUnique({
+    where: { id: businessId },
+    select: { name: true },
+  });
+  const parcalar = [
+    added > 0 ? `${added} masa eklendi` : null,
+    acilan > 0 ? `${acilan} kapalı masa yeniden açıldı` : null,
+  ].filter(Boolean);
   await denetimYaz(user, "business.table", {
     entity: "business",
     entityId: businessId,
-    detail: `${added} masa eklendi`,
+    detail: `${isletme?.name ?? "İşletme"}: ${parcalar.join(", ")}`,
   });
 
   revalidatePath(`/admin/isletmeler/${businessId}/masalar`);
-  return added > 0
-    ? { saved: true }
-    : { error: "Girilen masaların hepsi zaten tanımlı." };
+  return { saved: true };
 }
 
 /**
@@ -754,6 +768,7 @@ export async function ayarlariKopyala(
   const kaynak = await prisma.business.findUnique({
     where: { id: kaynakId },
     select: {
+      accountId: true,
       type: true,
       brandColor: true,
       notifyThreshold: true,
@@ -774,14 +789,27 @@ export async function ayarlariKopyala(
     },
   });
   if (!kaynak) return { error: "Kaynak işletme bulunamadı." };
+  const { accountId: kaynakHesap, ...ayarlar } = kaynak;
 
   const izinliIdler = new Set(await allowedBusinessIds(user));
-  const hedefler = hedefIdler.filter((id) => id !== kaynakId && izinliIdler.has(id));
+  // Hedef yalnızca kaynağın KENDİ hesabındaki şubeler olabilir (QA #11):
+  // platform yöneticisinin izinli listesi bütün kiracıları kapsıyor.
+  const ayniHesap = new Set(
+    (
+      await prisma.business.findMany({
+        where: { id: { in: hedefIdler }, accountId: kaynakHesap },
+        select: { id: true },
+      })
+    ).map((b) => b.id),
+  );
+  const hedefler = hedefIdler.filter(
+    (id) => id !== kaynakId && izinliIdler.has(id) && ayniHesap.has(id),
+  );
   if (hedefler.length === 0) return { error: "Geçerli bir hedef işletme seçilmedi." };
 
   await prisma.business.updateMany({
-    where: { id: { in: hedefler } },
-    data: kaynak,
+    where: { id: { in: hedefler }, accountId: kaynakHesap },
+    data: ayarlar,
   });
 
   const isimler = await prisma.business.findMany({

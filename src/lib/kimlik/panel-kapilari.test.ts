@@ -41,6 +41,7 @@ const KAPILAR = [
   "requireOwner",
   "requireYazma",
   "requireSuperadmin",
+  "requirePlatformSayfasi",
   "requireTenant",
   "requireTenantOwner",
   "requireModul",

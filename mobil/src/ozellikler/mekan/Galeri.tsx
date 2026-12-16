@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Gorsel } from "../../bilesenler/Gorsel";
+import { Ikon } from "../../bilesenler/Ikon";
 import { Basilabilir } from "../../bilesenler/Basilabilir";
 import { renkler, yazi, bosluk, yaricap } from "../../tasarim";
 import { t } from "../../dil";
@@ -112,7 +113,7 @@ function TamEkran({
             accessibilityRole="button"
             accessibilityLabel={t("genel.kapat")}
           >
-            <Text style={stiller.kapatMetni}>✕</Text>
+            <Ikon ad="kapat" boyut={20} renk={renkler.fotoUstu.ana} kalinlik={2.4} />
           </Basilabilir>
         </View>
       </View>
@@ -148,5 +149,4 @@ const stiller = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "rgba(255,255,255,0.14)",
   },
-  kapatMetni: { fontSize: 16, color: renkler.fotoUstu.ana },
 });

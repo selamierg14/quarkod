@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import { renkler } from "./renkler";
+import { renkler, temaKoyuMu } from "./renkler";
 
 /**
  * Boşluk skalası — 4'ün katları.
@@ -42,12 +42,14 @@ export const yaricap = {
  */
 export function golge(
   yukseklik: "s" | "m" | "l" = "m",
-  renk: string = "#000000",
+  renk: string = temaKoyuMu ? "#000000" : "#14211C",
 ) {
   const ayar = {
-    s: { yaricap: 8, opaklik: 0.24, kayma: 2, yukseltme: 2 },
-    m: { yaricap: 16, opaklik: 0.32, kayma: 6, yukseltme: 6 },
-    l: { yaricap: 28, opaklik: 0.4, kayma: 12, yukseltme: 12 },
+    // "Vapur": kartlar düz; gölge yalnızca öne çıkan öğede ve yumuşak.
+    // Önceki koyu tema değerleri (0.24–0.40) açık zeminde kirli duruyordu.
+    s: { yaricap: 4, opaklik: temaKoyuMu ? 0.3 : 0.06, kayma: 1, yukseltme: 1 },
+    m: { yaricap: 14, opaklik: temaKoyuMu ? 0.36 : 0.1, kayma: 6, yukseltme: 3 },
+    l: { yaricap: 24, opaklik: temaKoyuMu ? 0.44 : 0.16, kayma: 12, yukseltme: 8 },
   }[yukseklik];
 
   return Platform.select({
@@ -66,15 +68,17 @@ export function golge(
 
 /** Renkli ışıma — rozet, seviye halkası, birincil buton. */
 export function isima(renk: string, guc: "yumusak" | "guclu" = "yumusak") {
-  const ayar = guc === "guclu" ? { r: 24, o: 0.55 } : { r: 16, o: 0.35 };
+  // Neon ışıma Vapur'un düz diline uymuyor: yalnızca hafif, aşağı düşen
+  // renkli bir gölge kaldı (açık temada neredeyse görünmez).
+  const ayar = guc === "guclu" ? { r: 16, o: temaKoyuMu ? 0.4 : 0.22 } : { r: 10, o: temaKoyuMu ? 0.25 : 0.14 };
   return Platform.select({
     ios: {
       shadowColor: renk,
       shadowOpacity: ayar.o,
       shadowRadius: ayar.r,
-      shadowOffset: { width: 0, height: 0 },
+      shadowOffset: { width: 0, height: 4 },
     },
-    android: { elevation: 8, shadowColor: renk },
+    android: { elevation: 3, shadowColor: renk },
     default: { boxShadow: `0 0 ${ayar.r}px ${renk}` },
   })!;
 }

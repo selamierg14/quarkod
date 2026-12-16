@@ -38,3 +38,16 @@ export function t(anahtar: MetinAnahtari, degiskenler?: Record<string, string | 
     ad in degiskenler ? String(degiskenler[ad]) : `{${ad}}`,
   );
 }
+
+/**
+ * Satır içi iki dilli metin — `iki("Giriş yap", "Sign in")`.
+ *
+ * `t()` anahtarları ekranlar arasında paylaşılan metinler için; yalnızca
+ * tek ekranda geçen metinlerde (form etiketleri, açıklamalar) anahtar
+ * üretmek iki dosya arasında gidip gelmeyi gerektiriyordu ve çevirisi
+ * unutulan metinler bu yüzden birikmişti. Burada çeviri, metnin hemen
+ * yanında duruyor; eksik çeviri kod incelemesinde gözden kaçmıyor.
+ */
+export function iki(turkce: string, ingilizce: string): string {
+  return dil === "tr" ? turkce : ingilizce;
+}

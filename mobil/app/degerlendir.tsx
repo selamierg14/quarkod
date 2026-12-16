@@ -1,3 +1,4 @@
+import { Ikon } from "../src/bilesenler/Ikon";
 import { useState } from "react";
 import {
   View,
@@ -99,7 +100,9 @@ export default function DegerlendirEkrani() {
       <View style={[stiller.kap, { paddingTop: guvenliAlan.top }]}>
         {ust}
         <View style={stiller.ortala}>
-          <Text style={stiller.buyukSimge}>🙌</Text>
+          <View style={stiller.buyukSimge}>
+            <Ikon ad="tikDaire" boyut={40} renk={renkler.vurgu} />
+          </View>
           <Text style={yazi.ekranBasligi}>{t("degerlendir.tesekkurler")}</Text>
           <Text style={[yazi.govde, { textAlign: "center" }]}>
             {yorum.trim() ? t("degerlendir.iletildiYorumlu") : t("degerlendir.iletildi")}
@@ -224,12 +227,16 @@ function YildizSecici({
           onPress={() => onSec(n)}
           titresim="hafif"
           accessibilityRole="button"
-          accessibilityLabel={`${etiket}: ${n} ★`}
+          accessibilityLabel={`${etiket}: ${n} / 5`}
           accessibilityState={{ selected: deger === n }}
         >
-          <Text style={{ fontSize: boyut, color: n <= deger ? renkler.odulParlak : renkler.cizgiBelirgin }}>
-            ★
-          </Text>
+          <Ikon
+            ad="yildiz"
+            boyut={boyut}
+            renk={n <= deger ? renkler.odul : renkler.cizgiBelirgin}
+            dolu={n <= deger}
+            kalinlik={1.6}
+          />
         </Basilabilir>
       ))}
     </View>
@@ -240,7 +247,14 @@ const stiller = StyleSheet.create({
   kap: { flex: 1, backgroundColor: renkler.zemin },
   icerik: { padding: bosluk.xl, gap: bosluk.xxl },
   ortala: { flex: 1, alignItems: "center", justifyContent: "center", gap: bosluk.l, padding: bosluk.xl },
-  buyukSimge: { fontSize: 56 },
+  buyukSimge: {
+    width: 88,
+    height: 88,
+    borderRadius: 30,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: renkler.vurguSoluk,
+  },
   odul: { ...yazi.bolumBasligi, color: renkler.odulParlak },
   puanEtiketi: { ...yazi.kartBasligi, color: renkler.metin.govde },
   kart: {

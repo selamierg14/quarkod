@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { Ikon, type IkonAdi } from "../src/bilesenler/Ikon";
 import { View, Text, StyleSheet, ActivityIndicator, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -102,7 +103,7 @@ export default function TaraEkrani() {
     return (
       <Bilgi
         ustBosluk={guvenliAlan.top}
-        simge="🔐"
+        simge="kilit"
         baslik="Önce giriş yap"
         aciklama="Ziyaretlerin ve puanların hesabına işlensin diye karekod okutmak giriş gerektiriyor."
         butonMetni="Giriş yap"
@@ -119,7 +120,7 @@ export default function TaraEkrani() {
     return (
       <Bilgi
         ustBosluk={guvenliAlan.top}
-        simge="📱"
+        simge="telefon"
         baslik="Karekod okutma telefonda"
         aciklama="Bu ekran masadaki fiziksel karekodu okutmak için; uygulamayı telefonunda aç."
         onKapat={kapat}
@@ -139,7 +140,7 @@ export default function TaraEkrani() {
     return (
       <Bilgi
         ustBosluk={guvenliAlan.top}
-        simge="📷"
+        simge="kamera"
         baslik="Kamera izni gerekiyor"
         aciklama="Masadaki karekodu okutabilmek için kameraya erişmemiz gerekiyor. Fotoğraf çekmiyor, kaydetmiyoruz."
         butonMetni={izin.canAskAgain ? "İzin ver" : "Ayarları aç"}
@@ -178,14 +179,14 @@ export default function TaraEkrani() {
 
       <View style={[stiller.ustCubuk, { paddingTop: guvenliAlan.top + bosluk.s }]}>
         <Basilabilir style={stiller.yuvarlakDugme} onPress={kapat} accessibilityLabel="Kapat">
-          <Text style={stiller.dugmeSimgesi}>✕</Text>
+          <Ikon ad="kapat" boyut={20} renk={renkler.metin.ana} kalinlik={2.4} />
         </Basilabilir>
         <Basilabilir
           style={[stiller.yuvarlakDugme, fener && stiller.dugmeAktif]}
           onPress={() => setFener((f) => !f)}
           accessibilityLabel={fener ? "Feneri kapat" : "Feneri aç"}
         >
-          <Text style={stiller.dugmeSimgesi}>{fener ? "🔦" : "💡"}</Text>
+          <Ikon ad={fener ? "fener" : "fenerKapali"} boyut={20} renk={renkler.metin.ana} />
         </Basilabilir>
       </View>
 
@@ -242,7 +243,7 @@ function Bilgi({
   onKapat,
 }: {
   ustBosluk: number;
-  simge: string;
+  simge: IkonAdi;
   baslik: string;
   aciklama: string;
   butonMetni?: string;
@@ -251,7 +252,9 @@ function Bilgi({
 }) {
   return (
     <View style={[stiller.merkez, { paddingTop: ustBosluk + bosluk.xxl }]}>
-      <Text style={{ fontSize: 44 }}>{simge}</Text>
+      <View style={stiller.durumSimgesi}>
+        <Ikon ad={simge} boyut={30} renk={renkler.vurgu} />
+      </View>
       <Text style={[yazi.bolumBasligi, { textAlign: "center" }]}>{baslik}</Text>
       <Text style={[yazi.govde, { textAlign: "center", maxWidth: 300 }]}>{aciklama}</Text>
       <View style={{ width: "100%", gap: bosluk.s, maxWidth: 340 }}>
@@ -282,7 +285,7 @@ const stiller = StyleSheet.create({
     padding: bosluk.xl,
     backgroundColor: renkler.zemin,
   },
-  perde: { flex: 1, backgroundColor: "rgba(10,10,12,0.78)" },
+  perde: { flex: 1, backgroundColor: "rgba(14,21,18,0.78)" },
   ortaSatir: { flexDirection: "row", height: PENCERE },
   ustCubuk: {
     position: "absolute",
@@ -299,12 +302,19 @@ const stiller = StyleSheet.create({
     borderRadius: yaricap.tam,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(26,26,30,0.82)",
+    backgroundColor: renkler.cam,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: renkler.cizgiBelirgin,
   },
   dugmeAktif: { backgroundColor: renkler.vurgu },
-  dugmeSimgesi: { fontSize: 17, color: renkler.metin.ana },
+  durumSimgesi: {
+    width: 72,
+    height: 72,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: renkler.vurguSoluk,
+  },
   altPanel: {
     position: "absolute",
     left: bosluk.l,

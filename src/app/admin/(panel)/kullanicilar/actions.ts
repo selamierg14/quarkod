@@ -44,6 +44,22 @@ async function hepsineYetkiliMi(
 }
 
 /**
+ * Seçilen işletmelerin HEPSİ kullanıcının hesabına mı ait?
+ *
+ * hepsineYetkiliMi "actor bu işletmeye dokunabilir mi" sorusunu cevaplıyor;
+ * platform yöneticisi için cevap her işletmede evet. Bu yüzden bir hesabın
+ * kullanıcısına başka bir müşterinin işletmesi atanabiliyordu (QA #11).
+ */
+async function hesabaAitMi(isletmeIdleri: string[], accountId: string): Promise<boolean> {
+  const benzersiz = [...new Set(isletmeIdleri.filter(Boolean))];
+  if (benzersiz.length === 0) return true;
+  const sayi = await prisma.business.count({
+    where: { id: { in: benzersiz }, accountId },
+  });
+  return sayi === benzersiz.length;
+}
+
+/**
  * Bir bölge müdürüne atanabilecek en fazla işletme.
  *
  * Sınır iki iş görüyor: her eleman bir `userBusiness` satırına dönüşüyor,
@@ -154,6 +170,9 @@ export async function createUser(
   // girebiliyor ama kimlik yine de doğrulanmalı.
   if (!aktifHesap && !(await prisma.account.findUnique({ where: { id: accountId } }))) {
     return { error: "Seçilen hesap bulunamadı." };
+  }
+  if (!(await hesabaAitMi([businessId, ...bolgeIsletmeleri], accountId))) {
+    return { error: "Seçilen işletme bu hesaba ait değil." };
   }
   if (businessId && !(await canAccessBusiness(actor, businessId))) {
     return { error: "Bu işletmeye kullanıcı atama yetkiniz yok." };
@@ -311,6 +330,15 @@ export async function updateUser(
   }
   if (!(await hepsineYetkiliMi(actor, bolgeIsletmeleri))) {
     return { error: "Seçilen işletmelerden birine yetkiniz yok." };
+  }
+  if (
+    target.accountId &&
+    !(await hesabaAitMi(
+      [etkinRol === "manager" || etkinRol === "garson" ? businessId : "", ...(etkinRol === "bolge" ? bolgeIsletmeleri : [])],
+      target.accountId,
+    ))
+  ) {
+    return { error: "Seçilen işletme bu kullanıcının hesabına ait değil." };
   }
 
   // Yedek numaralar ETKİN role göre denetleniyor: sahipliği korunan bir

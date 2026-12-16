@@ -1,12 +1,13 @@
+import { iki } from "../dil";
 import { useEffect, useState } from "react";
 import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
-import { renkler, yazi, bosluk, yaricap } from "../tasarim";
+import { renkler, yazi, bosluk, yaricap, fontlar } from "../tasarim";
 import { Basilabilir } from "./Basilabilir";
 import { useOturum } from "../store/oturum";
 import { acikYontemler, kimlikJetonuAl, type Saglayici } from "../kimlik/sosyal";
 
 /**
- * "Apple ile devam et" / "Google ile devam et".
+ * "Apple ile devam et" / iki("Google ile devam et", "Continue with Google").
  *
  * Giriş ve kayıt ekranlarının ikisinde de aynı bileşen: kullanıcı için
  * ikisi arasında fark yok (ilk girişte hesap açılıyor, sonrakinde giriş
@@ -48,7 +49,7 @@ export function SosyalGirisDugmeleri({ onBasarili }: { onBasarili: () => void })
     const sonuc = await sosyalGiris(saglayici, jeton.jeton, jeton.ad);
     setIslenen(null);
     if (!sonuc.ok) {
-      setHata(sonuc.hata ?? "Giriş yapılamadı.");
+      setHata(sonuc.hata ?? iki("Giriş yapılamadı.", "Couldn't sign in."));
       return;
     }
     onBasarili();
@@ -60,7 +61,7 @@ export function SosyalGirisDugmeleri({ onBasarili }: { onBasarili: () => void })
     <View style={{ gap: bosluk.m }}>
       <View style={stiller.ayirac}>
         <View style={stiller.cizgi} />
-        <Text style={yazi.kucuk}>veya</Text>
+        <Text style={yazi.kucuk}>{iki("veya", "or")}</Text>
         <View style={stiller.cizgi} />
       </View>
 
@@ -72,13 +73,13 @@ export function SosyalGirisDugmeleri({ onBasarili }: { onBasarili: () => void })
           disabled={islenen !== null}
           titresim="orta"
           accessibilityRole="button"
-          accessibilityLabel={`${saglayici === "apple" ? "Apple" : "Google"} ile devam et`}
+          accessibilityLabel={iki(`${saglayici === "apple" ? "Apple" : "Google"} ile devam et`, `Continue with ${saglayici === "apple" ? "Apple" : "Google"}`)}
         >
           {islenen === saglayici ? (
             <ActivityIndicator color={renkler.metin.ana} />
           ) : (
             <Text style={stiller.dugmeMetni}>
-              {saglayici === "apple" ? " Apple ile devam et" : "Google ile devam et"}
+              {saglayici === "apple" ? iki(" Apple ile devam et", " Continue with Apple") : iki("Google ile devam et", "Continue with Google")}
             </Text>
           )}
         </Basilabilir>
@@ -101,6 +102,6 @@ const stiller = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  dugmeMetni: { ...yazi.govde, color: renkler.metin.ana, fontWeight: "600" },
+  dugmeMetni: { ...yazi.govde, color: renkler.metin.ana, fontFamily: fontlar.yariKalin },
   hata: { ...yazi.kucuk, color: renkler.uyari },
 });

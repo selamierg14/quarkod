@@ -26,7 +26,7 @@ export function NewRotaForm() {
           <input
             name="ad"
             {...alanOzellikleri("isletmeAdi")}
-            placeholder="Kadıköy Kahve Rotası"
+            placeholder="Örn. Kadıköy Kahve Rotası"
             className={INPUT}
           />
         </label>
@@ -36,7 +36,7 @@ export function NewRotaForm() {
             name="aciklama"
             {...alanOzellikleri("aciklama", { zorunlu: false })}
             rows={2}
-            placeholder="Kadıköy'ün en sevilen 4 üçüncü nesil kahvecisi. Hepsini gez, rozeti kap!"
+            placeholder="Örn. Kadıköy'ün en sevilen 4 üçüncü nesil kahvecisi. Hepsini gez, rozeti kap!"
             className={INPUT}
           />
         </label>
@@ -62,16 +62,34 @@ export function NewRotaForm() {
   );
 }
 
-export function AktifButonu({ id, aktif }: { id: string; aktif: boolean }) {
+export function AktifButonu({
+  id,
+  aktif,
+  durakSayisi,
+}: {
+  id: string;
+  aktif: boolean;
+  durakSayisi: number;
+}) {
+  // Yayın için en az iki durak (sunucu da aynı kuralı uyguluyor, bkz.
+  // rotaAktifDegistir). Taslak rota uygulamada görünmüyor.
+  const yayinlanamaz = !aktif && durakSayisi < 2;
   return (
-    <form action={rotaAktifDegistir}>
+    <form action={rotaAktifDegistir} className="flex items-center gap-2">
       <input type="hidden" name="id" value={id} />
-      <GonderDugmesi
+      <span
         className={`rounded-chip px-2.5 py-1 text-caption font-medium ${
-          aktif ? "bg-success-soft text-success-ink" : "border border-line text-ink-faint"
+          aktif ? "bg-success-soft text-success-ink" : "bg-sunken text-ink-muted"
         }`}
       >
-        {aktif ? "Yayında" : "Pasif"}
+        {aktif ? "Yayında" : "Taslak"}
+      </span>
+      <GonderDugmesi
+        disabled={yayinlanamaz}
+        title={yayinlanamaz ? "Yayına almak için en az 2 durak ekleyin." : undefined}
+        className={buttonClass({ variant: "secondary", size: "sm" })}
+      >
+        {aktif ? "Taslağa al" : "Yayına al"}
       </GonderDugmesi>
     </form>
   );

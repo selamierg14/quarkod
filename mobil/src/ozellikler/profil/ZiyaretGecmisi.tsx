@@ -103,7 +103,7 @@ export function ZiyaretGecmisi({ ziyaretler }: { ziyaretler: Ziyaret[] }) {
                         })
                       }
                     >
-                      <Text style={stiller.eylemMetniVurgulu}>★ {t("degerlendir.baslik")}</Text>
+                      <Text style={stiller.eylemMetniVurgulu}>{t("degerlendir.baslik")}</Text>
                     </Basilabilir>
                   ) : null}
                   {konumVar ? (
