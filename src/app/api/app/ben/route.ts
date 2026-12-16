@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/cekirdek/db";
 import { appKullaniciGerekli } from "@/lib/kimlik/app-api";
 import { KUPON_AKTIF } from "@/lib/biyerlere/kupon";
+import { SADAKAT_KUPON_ONEKI } from "@/lib/biyerlere/sadakat-ayar";
 
 export const dynamic = "force-dynamic";
 
@@ -22,21 +23,41 @@ export async function GET(request: Request) {
   const sonuc = await appKullaniciGerekli(request);
   if ("yanit" in sonuc) return sonuc.yanit;
 
-  // Kupon kapalıyken sayaç her zaman 0 — sorgu da atlanıyor
-  // (bkz. lib/biyerlere/kupon.ts).
-  const cuzdandakiKupon = KUPON_AKTIF
-    ? await prisma.coupon.count({
-        where: {
-          appUserId: sonuc.kullanici.id,
-          used: false,
-          OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-        },
-      })
-    : 0;
+  const id = sonuc.kullanici.id;
+
+  // Uygulamadaki Cüzdan sekmesi `cuzdanVar`a bakıyor. Global kupon
+  // kapalıyken (bkz. lib/biyerlere/kupon.ts) sekme yalnızca kullanıcının
+  // elinde gösterilecek bir şey varsa açılıyor: sadakati açık bir mekana
+  // gitmiş ya da sadakat kuponu kazanmış (bkz. sadakat-ayar.ts).
+  const kuponTuru = KUPON_AKTIF ? {} : { code: { startsWith: SADAKAT_KUPON_ONEKI } };
+  const [cuzdandakiKupon, sadakatliZiyaret, sadakatKuponu] = await Promise.all([
+    prisma.coupon.count({
+      where: {
+        appUserId: id,
+        used: false,
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+        ...kuponTuru,
+      },
+    }),
+    KUPON_AKTIF
+      ? Promise.resolve(null)
+      : prisma.appVisit.findFirst({
+          where: { appUserId: id, business: { sadakatAktif: true } },
+          select: { id: true },
+        }),
+    KUPON_AKTIF
+      ? Promise.resolve(null)
+      : prisma.coupon.findFirst({ where: { appUserId: id, ...kuponTuru }, select: { id: true } }),
+  ]);
+  const cuzdanVar = KUPON_AKTIF || sadakatliZiyaret !== null || sadakatKuponu !== null;
 
   return NextResponse.json({
-    // Kupon kapalıyken alan HİÇ gönderilmiyor: 0 göndermek, uygulamada
+    // Cüzdan yokken sayaç HİÇ gönderilmiyor: 0 göndermek, uygulamada
     // "kupon kazanabilirsin ama hiç kazanmadın" diyen bir sayaç çizdirirdi.
-    kullanici: { ...sonuc.kullanici, ...(KUPON_AKTIF ? { cuzdandakiKupon } : {}) },
+    kullanici: {
+      ...sonuc.kullanici,
+      cuzdanVar,
+      ...(cuzdanVar ? { cuzdandakiKupon } : {}),
+    },
   });
 }

@@ -7,8 +7,8 @@ import Animated, {
   useAnimatedScrollHandler,
   useSharedValue,
 } from "react-native-reanimated";
-import Svg, { Path } from "react-native-svg";
-import { renkler, yazi, bosluk, yaricap, golge, isima, turRenkleri, turSimgeleri } from "../../src/tasarim";
+import { renkler, yazi, bosluk, yaricap, turRenkleri, fontlar } from "../../src/tasarim";
+import { Ikon, turIkonu, type IkonAdi } from "../../src/bilesenler/Ikon";
 import { API_TABAN } from "../../src/api/istemci";
 import { useVeri } from "../../src/api/useVeri";
 import type { MekanDetayYaniti } from "../../src/api/tipler";
@@ -20,6 +20,9 @@ import { AcikRozeti } from "../../src/bilesenler/AcikRozeti";
 import { ParalaksBaslik, KAPAK_YUKSEKLIGI } from "../../src/ozellikler/mekan/ParalaksBaslik";
 import { MenuBolumu } from "../../src/ozellikler/mekan/MenuBolumu";
 import { YorumBolumu } from "../../src/ozellikler/mekan/YorumBolumu";
+import { CalismaSaatleri } from "../../src/ozellikler/mekan/CalismaSaatleri";
+import { Galeri } from "../../src/ozellikler/mekan/Galeri";
+import { BULUSMA_AKTIF } from "../../src/ozellikler";
 import {
   fiyatIsareti,
   ozellikAdlari,
@@ -27,6 +30,7 @@ import {
   puanMetni,
   turAdi,
 } from "../../src/ozellikler/mekan/etiketler";
+import { t, iki } from "../../src/dil";
 
 /**
  * Mekan detay ekranı.
@@ -89,7 +93,7 @@ export default function MekanEkrani() {
   };
 
   /**
-   * Hata ekranı SEBEBE GÖRE ayrılıyor. Önceden her hata "Mekan bulunamadı"
+   * Hata ekranı SEBEBE GÖRE ayrılıyor. Önceden her hata iki("Mekan bulunamadı", "Venue not found")
    * diyordu — bağlantı koptuğunda da. Kullanıcı mekanın kapandığını ya da
    * silindiğini sanıyor, oysa yapması gereken yalnızca tekrar denemekti.
    */
@@ -97,14 +101,14 @@ export default function MekanEkrani() {
     return (
       <View style={[stiller.merkez, { paddingTop: guvenliAlan.top }]}>
         <Text style={yazi.bolumBasligi}>
-          {cevrimdisi ? "Bağlantı kurulamadı" : "Mekan bulunamadı"}
+          {cevrimdisi ? iki("Bağlantı kurulamadı", "Couldn't connect") : iki("Mekan bulunamadı", "Venue not found")}
         </Text>
         <Text style={[yazi.govde, { textAlign: "center" }]}>
-          {cevrimdisi ? "İnternetini kontrol edip tekrar dene." : hata}
+          {cevrimdisi ? iki("İnternetini kontrol edip tekrar dene.", "Check your connection and try again.") : hata}
         </Text>
         {cevrimdisi ? (
           <Basilabilir style={stiller.anaButon} onPress={yenile} titresim="orta">
-            <Text style={yazi.buton}>Tekrar dene</Text>
+            <Text style={yazi.buton}>{iki("Tekrar dene", "Try again")}</Text>
           </Basilabilir>
         ) : null}
         <Basilabilir
@@ -112,7 +116,7 @@ export default function MekanEkrani() {
           onPress={geri}
           titresim="orta"
         >
-          <Text style={yazi.buton}>Geri dön</Text>
+          <Text style={cevrimdisi ? yazi.butonIkincil : yazi.buton}>{iki("Geri dön", "Go back")}</Text>
         </Basilabilir>
       </View>
     );
@@ -169,7 +173,7 @@ export default function MekanEkrani() {
 
   function paylas() {
     void Share.share({
-      message: `${mekan.ad} — Biyerlere'de keşfet: ${API_TABAN}/mekan/${mekan.slug}`,
+      message: iki(`${mekan.ad} — Biyerlere'de keşfet: ${API_TABAN}/mekan/${mekan.slug}`, `${mekan.ad} — discover it on Biyerlere: ${API_TABAN}/mekan/${mekan.slug}`),
     });
   }
 
@@ -205,11 +209,12 @@ export default function MekanEkrani() {
         <View style={stiller.govde}>
           <Animated.View entering={FadeInDown.duration(380).springify()} style={{ gap: bosluk.s }}>
             <View style={stiller.turSatiri}>
-              <Text style={{ fontSize: 13 }}>{turSimgeleri[mekan.tur] ?? "📍"}</Text>
+              <Ikon ad={turIkonu(mekan.tur)} boyut={14} renk={turRengi} kalinlik={2.2} />
               <Text style={[stiller.tur, { color: turRengi }]}>{turAdi(mekan.tur)}</Text>
               {mekan.biyerlerePlusOrtagi ? (
                 <View style={stiller.plusRozeti}>
-                  <Text style={stiller.plusMetni}>👑 Plus ortağı</Text>
+                  <Ikon ad="tac" boyut={11} renk={renkler.odul} kalinlik={2.4} />
+                  <Text style={stiller.plusMetni}>{iki("Plus ortağı", "Plus partner")}</Text>
                 </View>
               ) : null}
             </View>
@@ -218,14 +223,17 @@ export default function MekanEkrani() {
 
             <View style={stiller.bilgiSatiri}>
               {puan ? (
+                <Ikon ad="yildiz" boyut={15} renk={renkler.odul} dolu />
+              ) : null}
+              {puan ? (
                 <Text style={stiller.puan}>
-                  ⭐ {puan}
+                  {puan}
                   <Text style={stiller.soluk}>
-                    {"  "}({mekan.degerlendirmeSayisi} değerlendirme)
+                    {"  "}({mekan.degerlendirmeSayisi} {iki("değerlendirme", mekan.degerlendirmeSayisi === 1 ? "review" : "reviews")})
                   </Text>
                 </Text>
               ) : (
-                <Text style={stiller.soluk}>Henüz puanlanmamış</Text>
+                <Text style={stiller.soluk}>{iki("Henüz puanlanmamış", "Not rated yet")}</Text>
               )}
               {fiyat ? <Text style={stiller.soluk}>·  {fiyat}</Text> : null}
             </View>
@@ -236,7 +244,12 @@ export default function MekanEkrani() {
               <AcikRozeti durum={mekan.acik} sonrakiAcilis={mekan.sonrakiAcilis} />
             </View>
 
-            {mekan.adres ? <Text style={yazi.kucuk}>📍 {mekan.adres}</Text> : null}
+            {mekan.adres ? (
+              <View style={stiller.adresSatiri}>
+                <Ikon ad="konum" boyut={14} renk={renkler.metin.soluk} />
+                <Text style={[yazi.kucuk, { flex: 1 }]}>{mekan.adres}</Text>
+              </View>
+            ) : null}
           </Animated.View>
 
           {/* Aksiyon satırı — sayfanın ilk ekranında görünen tek eylem
@@ -244,23 +257,23 @@ export default function MekanEkrani() {
           <View style={stiller.aksiyonSatiri}>
             {konumVar ? (
               <AksiyonDugmesi
-                etiket="Yol tarifi"
-                yol="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z M12 10a1.6 1.6 0 100-3.2A1.6 1.6 0 0012 10z"
+                etiket={iki("Yol tarifi", "Directions")}
+                ikon="yolTarifi"
                 birincil
                 onPress={yolTarifi}
               />
             ) : null}
             {mekan.telefon ? (
               <AksiyonDugmesi
-                etiket="Ara"
-                yol="M4.5 4.5h4l1.6 4-2.2 1.6a12 12 0 006 6l1.6-2.2 4 1.6v4a1.5 1.5 0 01-1.7 1.5A17 17 0 013 6.2 1.5 1.5 0 014.5 4.5z"
+                etiket={iki("Ara", "Call")}
+                ikon="telefon"
                 onPress={() => void Linking.openURL(`tel:${mekan.telefon}`)}
               />
             ) : null}
             {mekan.instagram ? (
               <AksiyonDugmesi
                 etiket="Instagram"
-                yol="M7 3h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7a4 4 0 014-4z M12 8.4A3.6 3.6 0 1012 15.6 3.6 3.6 0 0012 8.4z M17.2 6.9v.01"
+                ikon="kamera"
                 onPress={() => void Linking.openURL(mekan.instagram!)}
               />
             ) : null}
@@ -270,8 +283,8 @@ export default function MekanEkrani() {
                 olan güveni bitirir. */}
             {mekan.rezervasyonAcik ? (
               <AksiyonDugmesi
-                etiket="Masa ayırt"
-                yol="M4 10h16M6 10V7a2 2 0 012-2h8a2 2 0 012 2v3M5 10v9M19 10v9M5 15h14"
+                etiket={iki("Masa ayırt", "Book a table")}
+                ikon="yemek"
                 onPress={() =>
                   router.push({
                     pathname: "/rezervasyon",
@@ -280,25 +293,32 @@ export default function MekanEkrani() {
                 }
               />
             ) : null}
-            {/* Buluşma açma akışı HER ZAMAN bir mekan sayfasından
-                başlıyor: "nerede buluşalım" kararı zaten burada veriliyor,
-                formun içinde 52 mekanlık bir seçiciyle tekrar sorulmuyor. */}
-            <AksiyonDugmesi
-              etiket="Buluşma aç"
-              yol="M17 20h5v-1.5a3.5 3.5 0 00-5-3.2M7 20H2v-1.5a3.5 3.5 0 015-3.2M12 12.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z M12 20v-4"
-              onPress={() =>
-                router.push({
-                  pathname: "/etkinlik-ac",
-                  params: { mekanId: mekan.id, mekanAd: mekan.ad },
-                })
-              }
-            />
+            {BULUSMA_AKTIF ? (
+              <>
+                {/* Buluşma açma akışı HER ZAMAN bir mekan sayfasından
+                    başlıyor: "nerede buluşalım" kararı zaten burada veriliyor,
+                    formun içinde 52 mekanlık bir seçiciyle tekrar sorulmuyor. */}
+                <AksiyonDugmesi
+                  etiket={iki("Buluşma aç", "Start a meetup")}
+                  ikon="kisiler"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/etkinlik-ac",
+                      params: { mekanId: mekan.id, mekanAd: mekan.ad },
+                    })
+                  }
+                />
+              </>
+            ) : null}
           </View>
 
           {etkinlik ? (
             <Animated.View entering={FadeInDown.delay(80).duration(380).springify()}>
-              <View style={[stiller.etkinlikKarti, isima(renkler.odul)]}>
-                <Text style={stiller.etkinlikEtiketi}>🔥 BU HAFTA</Text>
+              <View style={stiller.etkinlikKarti}>
+                <View style={stiller.etkinlikEtiketSatiri}>
+                  <Ikon ad="alev" boyut={13} renk={renkler.odul} kalinlik={2.4} />
+                  <Text style={stiller.etkinlikEtiketi}>{iki("BU HAFTA", "THIS WEEK")}</Text>
+                </View>
                 <Text style={stiller.etkinlikBasligi}>{etkinlik.baslik}</Text>
                 {etkinlik.aciklama ? (
                   <Text style={yazi.govde}>{etkinlik.aciklama}</Text>
@@ -307,9 +327,29 @@ export default function MekanEkrani() {
             </Animated.View>
           ) : null}
 
+          {mekan.sadakat ? (
+            // Yalnızca işletme sadakati AÇTIYSA bir vaat var; kapalıyken
+            // bu kart hiç çizilmiyor (bkz. sunucuda sadakat-ayar.ts).
+            <View style={stiller.sadakatKarti}>
+              <View style={stiller.sadakatSimgesi}>
+                <Ikon ad="hediye" boyut={22} renk={renkler.odul} />
+              </View>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text style={yazi.kartBasligi}>{t("mekan.sadakatBaslik")}</Text>
+                <Text style={yazi.govde}>
+                  {t("mekan.sadakatMetin", { esik: mekan.sadakat.esik, odul: mekan.sadakat.odul })}
+                </Text>
+              </View>
+            </View>
+          ) : null}
+
+          <Galeri fotograflar={mekan.fotograflar ?? []} mekanAdi={mekan.ad} />
+
+          <CalismaSaatleri saatler={mekan.haftalikSaatler} />
+
           {ozellikler.length > 0 ? (
             <View style={{ gap: bosluk.s }}>
-              <Text style={yazi.bolumBasligi}>Bu mekanda</Text>
+              <Text style={yazi.bolumBasligi}>{t("mekan.buMekanda")}</Text>
               <View style={stiller.ozellikIzgarasi}>
                 {ozellikler.map((o) => (
                   <Cip key={o} metin={ozellikAdlari[o]} simge={ozellikSimgeleri[o]} />
@@ -322,7 +362,7 @@ export default function MekanEkrani() {
 
           {siparis.length > 0 ? (
             <View style={{ gap: bosluk.s }}>
-              <Text style={yazi.bolumBasligi}>Eve sipariş</Text>
+              <Text style={yazi.bolumBasligi}>{t("mekan.eveSiparis")}</Text>
               <View style={stiller.ozellikIzgarasi}>
                 {siparis.map(([ad, url]) => (
                   <Cip
@@ -343,11 +383,8 @@ export default function MekanEkrani() {
           {/* Uygulamanın çekirdek eylemi sayfanın sonunda hatırlatılıyor:
               ziyaret ancak masada karekod okutunca doğrulanıyor. */}
           <View style={stiller.ipucu}>
-            <Text style={stiller.ipucuBasligi}>Buradaysan puan kazan</Text>
-            <Text style={yazi.govde}>
-              Masadaki karekodu okut; ziyaretin doğrulansın, {mekan.ad} sadakat kartına bir
-              damga eklensin.
-            </Text>
+            <Text style={stiller.ipucuBasligi}>{t("mekan.puanKazan")}</Text>
+            <Text style={yazi.govde}>{t("mekan.puanKazanAciklama")}</Text>
           </View>
         </View>
       </Animated.ScrollView>
@@ -357,12 +394,12 @@ export default function MekanEkrani() {
 
 function AksiyonDugmesi({
   etiket,
-  yol,
+  ikon,
   birincil = false,
   onPress,
 }: {
   etiket: string;
-  yol: string;
+  ikon: IkonAdi;
   birincil?: boolean;
   onPress: () => void;
 }) {
@@ -375,21 +412,31 @@ function AksiyonDugmesi({
       accessibilityRole="button"
       accessibilityLabel={etiket}
     >
-      <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
-        <Path
-          d={yol}
-          stroke={birincil ? "#FFFFFF" : renkler.metin.ana}
-          strokeWidth={1.8}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </Svg>
-      <Text style={[stiller.aksiyonMetni, birincil && { color: "#FFFFFF" }]}>{etiket}</Text>
+      <Ikon ad={ikon} boyut={17} renk={birincil ? renkler.metin.dugme : renkler.metin.ana} />
+      <Text style={[stiller.aksiyonMetni, birincil && { color: renkler.metin.dugme }]}>{etiket}</Text>
     </Basilabilir>
   );
 }
 
 const stiller = StyleSheet.create({
+  sadakatKarti: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: bosluk.m,
+    padding: bosluk.l,
+    borderRadius: yaricap.l,
+    backgroundColor: renkler.katman,
+  },
+  sadakatSimgesi: {
+    width: 44,
+    height: 44,
+    borderRadius: yaricap.m,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: renkler.odulSoluk,
+  },
+  adresSatiri: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
+  etkinlikEtiketSatiri: { flexDirection: "row", alignItems: "center", gap: 5 },
   kap: { flex: 1, backgroundColor: renkler.zemin },
   merkez: {
     flex: 1,
@@ -418,22 +465,25 @@ const stiller = StyleSheet.create({
     backgroundColor: renkler.zemin,
   },
   turSatiri: { flexDirection: "row", alignItems: "center", gap: bosluk.xs },
-  tur: { fontSize: 12, fontWeight: "700", letterSpacing: 0.2 },
+  tur: { fontSize: 12, fontFamily: fontlar.kalin, letterSpacing: 1.2, textTransform: "uppercase" },
   plusRozeti: {
     marginLeft: bosluk.xs,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
     paddingHorizontal: bosluk.s,
     paddingVertical: 3,
     borderRadius: yaricap.tam,
     backgroundColor: renkler.odulSoluk,
   },
-  plusMetni: { fontSize: 10, fontWeight: "700", color: renkler.odulParlak },
-  baslik: { ...yazi.ekranBasligi, fontSize: 30, lineHeight: 36 },
+  plusMetni: { fontSize: 11, fontFamily: fontlar.kalin, color: renkler.odul },
+  baslik: { ...yazi.ekranBasligi, fontSize: 32, lineHeight: 36 },
   bilgiSatiri: { flexDirection: "row", alignItems: "center", gap: bosluk.s, flexWrap: "wrap" },
-  puan: { fontSize: 14, fontWeight: "700", color: renkler.odulParlak },
-  soluk: { fontSize: 13, fontWeight: "400", color: renkler.metin.soluk },
+  puan: { fontSize: 14, fontFamily: fontlar.kalin, color: renkler.metin.ana },
+  soluk: { fontSize: 13, fontFamily: fontlar.normal, color: renkler.metin.soluk },
   aksiyonSatiri: { flexDirection: "row", gap: bosluk.s, flexWrap: "wrap" },
   aksiyon: {
-    minHeight: 44,
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
     gap: bosluk.s,
@@ -444,19 +494,16 @@ const stiller = StyleSheet.create({
   aksiyonIkincil: {
     backgroundColor: renkler.katman,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: renkler.cizgiBelirgin,
+    borderColor: renkler.cizgi,
   },
-  aksiyonMetni: { fontSize: 14, fontWeight: "600", color: renkler.metin.ana },
+  aksiyonMetni: { fontSize: 15, fontFamily: fontlar.kalin, color: renkler.metin.ana },
   etkinlikKarti: {
     gap: 6,
     padding: bosluk.l,
     borderRadius: yaricap.l,
     backgroundColor: renkler.odulSoluk,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(245,165,36,0.35)",
-    ...golge("s"),
   },
-  etkinlikEtiketi: { ...yazi.etiket, fontSize: 10, color: renkler.odulParlak },
+  etkinlikEtiketi: { ...yazi.etiket, color: renkler.odul },
   etkinlikBasligi: { ...yazi.bolumBasligi, fontSize: 17 },
   ozellikIzgarasi: { flexDirection: "row", flexWrap: "wrap", gap: bosluk.s },
   ipucu: {
@@ -464,8 +511,6 @@ const stiller = StyleSheet.create({
     padding: bosluk.l,
     borderRadius: yaricap.l,
     backgroundColor: renkler.vurguSoluk,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(124,107,255,0.3)",
   },
-  ipucuBasligi: { ...yazi.kartBasligi, color: renkler.vurguParlak },
+  ipucuBasligi: { ...yazi.kartBasligi, color: renkler.vurgu },
 });

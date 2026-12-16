@@ -12,6 +12,8 @@ import { abonelikUyarisi } from "@/lib/isletme/abonelik";
 import { ToastProvider } from "@/components/ui";
 import { panelMenusu, panelModu } from "@/lib/kimlik/panel";
 import { PANEL_FONT_SINIFI } from "../fontlar";
+import { Suspense } from "react";
+import { ErisimUyarisi } from "@/components/ErisimUyarisi";
 
 export const dynamic = "force-dynamic";
 
@@ -85,6 +87,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       {/* Ctrl/Cmd+K ile sayfa arama. Sidebar'la aynı menü ağacından
           beslendiği için ayrıca güncellenmesi gereken bir liste yok. */}
       <KomutPaleti gruplar={gruplar} />
+      <Suspense fallback={null}>
+        <ErisimUyarisi />
+      </Suspense>
 
       <AdminSidebar
         gruplar={gruplar}

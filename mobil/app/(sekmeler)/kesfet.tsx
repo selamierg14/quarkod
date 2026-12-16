@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, StyleSheet, RefreshControl, FlatList } from "react-native";
+import { View, Text, StyleSheet, RefreshControl, FlatList, Linking } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import * as Location from "expo-location";
@@ -10,8 +10,9 @@ import Animated, {
   useSharedValue,
   Extrapolation,
 } from "react-native-reanimated";
-import { renkler, yazi, bosluk, yaricap, SEKME_YUKSEKLIGI } from "../../src/tasarim";
+import { renkler, temaKoyuMu, yazi, bosluk, yaricap, fontlar, SEKME_YUKSEKLIGI } from "../../src/tasarim";
 import { TARA_DUGMESI_PAYI } from "../../src/bilesenler/TaraDugmesi";
+import { Ikon } from "../../src/bilesenler/Ikon";
 import { useVeri } from "../../src/api/useVeri";
 import type { EtkinlikListesi, MekanListesi, MekanOzet } from "../../src/api/tipler";
 import { useOturum } from "../../src/store/oturum";
@@ -25,6 +26,8 @@ import { Suzgec, BOS_SUZGEC, suzgecBosMu, type SuzgecDurumu } from "../../src/oz
 import { VitrinKarti } from "../../src/ozellikler/kesfet/VitrinKarti";
 import { MekanKarti } from "../../src/ozellikler/kesfet/MekanKarti";
 import { MekanSatiri, SATIR_YUKSEKLIGI } from "../../src/ozellikler/kesfet/MekanSatiri";
+import { BULUSMA_AKTIF } from "../../src/ozellikler";
+import { t, iki } from "../../src/dil";
 
 const AnimasyonluListe = Animated.createAnimatedComponent(FlatList<MekanOzet>);
 
@@ -61,26 +64,66 @@ export default function KesfetEkrani() {
     return () => clearTimeout(zamanlayici);
   }, [suzgec.arama]);
 
-  // Konum İZİN VARSA alınıyor, yoksa istenmiyor: Keşfet'i açmak konum
-  // izni istemek için bir gerekçe değil (aynı ilke için bkz. push/konum.ts).
-  // İzin verilmişse mesafe rozetleri ve "Yakınında" bölümü açılıyor.
+  /**
+   * Konum izni: "bilinmiyor" (henüz sorulmadı), "verildi", "reddedildi".
+   *
+   * Eskiden izin YALNIZCA QR okuturken isteniyordu; Keşfet "izin varsa
+   * kullan, yoksa sorma" diyordu. Sonuç: yeni kullanıcı hiç sorulmadığı
+   * için yakındaki mekanları göremiyor, liste alfabetik geliyordu. Şimdi
+   * de açılışta izin penceresi FIRLATILMIYOR — listenin başında ne işe
+   * yaradığını söyleyen bir kart var, izin kullanıcı ona dokununca
+   * isteniyor (Apple da gerekçesiz açılış izinlerini hoş karşılamıyor).
+   */
+  const [konumIzni, setKonumIzni] = useState<"bilinmiyor" | "verildi" | "reddedildi" | null>(null);
+
+  const konumuAl = useCallback(async () => {
+    try {
+      const son =
+        (await Location.getLastKnownPositionAsync()) ??
+        (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+      if (son) setKonum({ enlem: son.coords.latitude, boylam: son.coords.longitude });
+    } catch {
+      // Konum tamamen isteğe bağlı; alınamazsa ekran mesafesiz çalışır.
+    }
+  }, []);
+
   useEffect(() => {
     let iptal = false;
     void (async () => {
       try {
-        const { status } = await Location.getForegroundPermissionsAsync();
-        if (status !== "granted") return;
-        const son = await Location.getLastKnownPositionAsync();
-        if (!son || iptal) return;
-        setKonum({ enlem: son.coords.latitude, boylam: son.coords.longitude });
+        const izin = await Location.getForegroundPermissionsAsync();
+        if (iptal) return;
+        if (izin.status === "granted") {
+          setKonumIzni("verildi");
+          void konumuAl();
+        } else {
+          setKonumIzni(izin.canAskAgain ? "bilinmiyor" : "reddedildi");
+        }
       } catch {
-        // Konum tamamen isteğe bağlı; alınamazsa ekran mesafesiz çalışır.
+        setKonumIzni(null);
       }
     })();
     return () => {
       iptal = true;
     };
-  }, []);
+  }, [konumuAl]);
+
+  const konumIste = useCallback(async () => {
+    if (konumIzni === "reddedildi") {
+      // iOS ikinci kez sormaya izin vermiyor; tek yol Ayarlar.
+      void Linking.openSettings();
+      return;
+    }
+    const izin = await Location.requestForegroundPermissionsAsync();
+    if (izin.status === "granted") {
+      setKonumIzni("verildi");
+      setSuzgec((s) => ({ ...s, siralama: "yakin" }));
+      void konumuAl();
+      if (kullanici) void konumuBildir();
+    } else {
+      setKonumIzni(izin.canAskAgain ? "bilinmiyor" : "reddedildi");
+    }
+  }, [konumIzni, konumuAl, kullanici]);
 
   useEffect(() => {
     if (kullanici) void konumuBildir();
@@ -107,6 +150,7 @@ export default function KesfetEkrani() {
   // üçüncüsü ekranı asıl işinden (mekan bulmak) uzaklaştırırdı.
   const { veri: etkinlikVerisi } = useVeri<EtkinlikListesi>("/api/app/etkinlikler", {
     jetonlu: true,
+    etkin: BULUSMA_AKTIF,
   });
   const bulusmaSayisi = etkinlikVerisi?.etkinlikler.length ?? 0;
 
@@ -118,6 +162,8 @@ export default function KesfetEkrani() {
     if (suzgec.tur) p.set("tur", suzgec.tur);
     if (suzgec.ozellikler.length > 0) p.set("ozellik", suzgec.ozellikler.join(","));
     if (suzgec.yalnizcaAcik) p.set("acik", "1");
+    if (suzgec.fiyat) p.set("segment", suzgec.fiyat);
+    if (suzgec.siralama !== "onerilen") p.set("sirala", suzgec.siralama);
     if (konum) {
       p.set("enlem", String(konum.enlem));
       p.set("boylam", String(konum.boylam));
@@ -125,7 +171,15 @@ export default function KesfetEkrani() {
     }
     const sorgu = p.toString();
     return `/api/app/mekanlar${sorgu ? `?${sorgu}` : ""}`;
-  }, [aramaGecikmeli, suzgec.tur, suzgec.ozellikler, suzgec.yalnizcaAcik, konum]);
+  }, [
+    aramaGecikmeli,
+    suzgec.tur,
+    suzgec.ozellikler,
+    suzgec.yalnizcaAcik,
+    suzgec.fiyat,
+    suzgec.siralama,
+    konum,
+  ]);
 
   const { veri, yenileniyor, cevrimdisi, yenile } = useVeri<MekanListesi>(yol, {
     // Keşfet uygulamanın açılış ekranı: internet yokken burada boş bir
@@ -182,22 +236,46 @@ export default function KesfetEkrani() {
 
   const listeBasligi = (
     <View style={{ gap: bosluk.xxl, paddingBottom: bosluk.xl }}>
+      {konumIzni === "bilinmiyor" || konumIzni === "reddedildi" ? (
+        <Basilabilir
+          onPress={() => void konumIste()}
+          style={stiller.konumKarti}
+          olcek={0.985}
+          accessibilityRole="button"
+          accessibilityLabel={t("kesfet.konum.erisim")}
+        >
+          <View style={stiller.simgeKutusu}>
+            <Ikon ad="konum" boyut={20} renk={renkler.vurgu} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Text style={yazi.kartBasligi}>{t("kesfet.konum.baslik")}</Text>
+            <Text style={yazi.kucuk}>
+              {konumIzni === "reddedildi"
+                ? t("kesfet.konum.kapali")
+                : t("kesfet.konum.aciklama")}
+            </Text>
+          </View>
+          <Text style={stiller.konumDugmesi}>{konumIzni === "reddedildi" ? t("genel.ayarlar") : t("genel.ac")}</Text>
+        </Basilabilir>
+      ) : null}
       {vitrin ? <VitrinKarti mekan={vitrin} onPress={() => mekanaGit(vitrin)} /> : null}
       {yakindakiler.length > 0 ? (
-        <Serit baslik="Yakınında" mekanlar={yakindakiler} onSec={mekanaGit} />
+        <Serit baslik={t("kesfet.yakininda")} mekanlar={yakindakiler} onSec={mekanaGit} />
       ) : null}
       {etkinlikliler.length > 0 ? (
-        <Serit baslik="Bu hafta etkinlik var 🔥" mekanlar={etkinlikliler} onSec={mekanaGit} />
+        <Serit baslik={t("kesfet.etkinlikVar")} mekanlar={etkinlikliler} onSec={mekanaGit} />
       ) : null}
-      {bulusmaSayisi > 0 ? (
+      {BULUSMA_AKTIF && bulusmaSayisi > 0 ? (
         <Basilabilir
           onPress={() => router.push("/etkinlikler")}
           style={stiller.bulusmaSatiri}
           olcek={0.985}
           accessibilityRole="button"
-          accessibilityLabel={`Buluşmalar, ${bulusmaSayisi} yaklaşan`}
+          accessibilityLabel={iki(`Buluşmalar, ${bulusmaSayisi} yaklaşan`, `Meetups, ${bulusmaSayisi} upcoming`)}
         >
-          <Text style={stiller.bulusmaSimgesi}>🥂</Text>
+          <View style={stiller.simgeKutusu}>
+            <Ikon ad="kisiler" boyut={20} renk={renkler.vurgu} />
+          </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={yazi.kartBasligi} numberOfLines={1}>
               Buluşmalar
@@ -206,12 +284,12 @@ export default function KesfetEkrani() {
               {bulusmaSayisi} yaklaşan buluşma · kullanıcıların açtığı
             </Text>
           </View>
-          <Text style={stiller.bulusmaOk}>›</Text>
+          <Ikon ad="ileri" boyut={18} renk={renkler.metin.soluk} />
         </Basilabilir>
       ) : null}
 
       <Text style={stiller.bolumBasligi}>
-        {suzuluyor ? `Sonuçlar · ${mekanlar.length}` : `Tüm mekanlar · ${mekanlar.length}`}
+        {t(suzuluyor ? "kesfet.sonuclar" : "kesfet.tumMekanlar", { sayi: mekanlar.length })}
       </Text>
     </View>
   );
@@ -229,7 +307,7 @@ export default function KesfetEkrani() {
               {kullanici ? `${selamlama()}, ${kullanici.name.split(" ")[0]}` : selamlama()}
             </Text>
             <Text style={stiller.ekranBasligi} numberOfLines={1}>
-              Bugün nereye?
+              {t("kesfet.soru")}
             </Text>
           </View>
           {kullanici ? (
@@ -241,11 +319,11 @@ export default function KesfetEkrani() {
                 accessibilityRole="button"
                 accessibilityLabel={
                   yeniBildirim > 0
-                    ? `Bildirimler, ${yeniBildirim} yeni`
-                    : "Bildirimler"
+                    ? t("kesfet.bildirimlerYeni", { sayi: yeniBildirim })
+                    : t("kesfet.bildirimler")
                 }
               >
-                <Text style={stiller.zilSimgesi}>🔔</Text>
+                <Ikon ad="bildirim" boyut={20} renk={renkler.metin.ana} />
                 {/* Rozet SAYI TAŞIMIYOR, yalnızca "yeni var" diyor:
                     ziline 23 yazan bir uygulama, kullanıcıyı temizlemesi
                     gereken bir görev listesiyle karşılıyor. */}
@@ -255,27 +333,27 @@ export default function KesfetEkrani() {
                 onPress={() => router.push("/profil")}
                 olcek={0.92}
                 style={stiller.puanCipi}
-                accessibilityLabel={`${kullanici.puan} kaşif puanı`}
+                accessibilityLabel={iki(`${kullanici.puan} kaşif puanı`, `${kullanici.puan} explorer points`)}
               >
-                <Text style={stiller.puanSimgesi}>⚡</Text>
+                <Ikon ad="simsek" boyut={14} renk={renkler.odul} dolu />
                 <Text style={stiller.puanMetni}>{kullanici.puan}</Text>
               </Basilabilir>
             </>
           ) : null}
         </Animated.View>
 
-        <Suzgec durum={suzgec} onDegis={setSuzgec} />
+        <Suzgec durum={suzgec} onDegis={setSuzgec} konumVar={konum !== null} />
       </View>
 
       {cevrimdisi ? (
         <View style={stiller.cevrimdisiSerit}>
           <Text style={stiller.cevrimdisiMetni}>
             {veri
-              ? "Çevrimdışısın — bu liste en son gördüğün hâli."
-              : "Çevrimdışısın."}
+              ? t("kesfet.cevrimdisiListe")
+              : t("kesfet.cevrimdisi")}
           </Text>
           <Basilabilir onPress={yenile} olcek={0.94} style={stiller.tekrarDene}>
-            <Text style={stiller.tekrarDeneMetni}>Tekrar dene</Text>
+            <Text style={stiller.tekrarDeneMetni}>{t("genel.tekrarDene")}</Text>
           </Basilabilir>
         </View>
       ) : null}
@@ -284,9 +362,9 @@ export default function KesfetEkrani() {
         cevrimdisi ? (
           <BosDurum
             cizim="arama"
-            baslik="Bağlantı kurulamadı"
-            aciklama="İnternetini kontrol edip tekrar dene; daha önce baktığın liste yoksa gösterecek bir şeyimiz yok."
-            butonMetni="Tekrar dene"
+            baslik={t("kesfet.baglantiYok")}
+            aciklama={t("kesfet.baglantiYokAciklama")}
+            butonMetni={t("genel.tekrarDene")}
             onButon={yenile}
           />
         ) : (
@@ -295,9 +373,9 @@ export default function KesfetEkrani() {
       ) : mekanlar.length === 0 ? (
         <BosDurum
           cizim="arama"
-          baslik="Aramana uyan mekan yok"
-          aciklama="Filtreleri gevşetmeyi ya da başka bir kelime denemeyi öneririm."
-          butonMetni="Filtreleri temizle"
+          baslik={t("kesfet.sonucYok")}
+          aciklama={t("kesfet.sonucYokAciklama")}
+          butonMetni={t("kesfet.filtreleriTemizle")}
           onButon={() => setSuzgec(BOS_SUZGEC)}
         />
       ) : (
@@ -342,10 +420,10 @@ export default function KesfetEkrani() {
 
 function selamlama(): string {
   const saat = new Date().getHours();
-  if (saat < 6) return "İyi geceler";
-  if (saat < 12) return "Günaydın";
-  if (saat < 18) return "İyi günler";
-  return "İyi akşamlar";
+  if (saat < 6) return t("kesfet.selam.gece");
+  if (saat < 12) return t("kesfet.selam.sabah");
+  if (saat < 18) return t("kesfet.selam.gun");
+  return t("kesfet.selam.aksam");
 }
 
 /**
@@ -423,33 +501,30 @@ const stiller = StyleSheet.create({
     paddingHorizontal: bosluk.xl,
     overflow: "hidden",
   },
-  ekranBasligi: { ...yazi.ekranBasligi, fontSize: 26, lineHeight: 32 },
+  ekranBasligi: { ...yazi.ekranBasligi, fontSize: 32, lineHeight: 36 },
   puanCipi: {
     minHeight: 0,
-    height: 34,
+    height: 44,
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
     paddingHorizontal: bosluk.m,
     borderRadius: yaricap.tam,
     backgroundColor: renkler.odulSoluk,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(245,165,36,0.35)",
   },
   zil: {
     minHeight: 0,
-    width: 34,
-    height: 34,
+    width: 44,
+    height: 44,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: yaricap.tam,
     backgroundColor: renkler.katman,
   },
-  zilSimgesi: { fontSize: 15 },
   zilNoktasi: {
     position: "absolute",
-    top: 6,
-    right: 6,
+    top: 10,
+    right: 11,
     width: 8,
     height: 8,
     borderRadius: 4,
@@ -457,11 +532,10 @@ const stiller = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: renkler.katman,
   },
-  puanSimgesi: { fontSize: 13 },
   puanMetni: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: renkler.odulParlak,
+    fontSize: 15,
+    fontFamily: fontlar.kalin,
+    color: renkler.odul,
     fontVariant: ["tabular-nums"],
   },
   bolumBasligi: { ...yazi.bolumBasligi, paddingHorizontal: bosluk.xl },
@@ -473,11 +547,25 @@ const stiller = StyleSheet.create({
     padding: bosluk.m,
     borderRadius: yaricap.l,
     backgroundColor: renkler.katman,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: renkler.cizgi,
   },
-  bulusmaSimgesi: { fontSize: 22 },
-  bulusmaOk: { fontSize: 20, color: renkler.metin.soluk },
+  simgeKutusu: {
+    width: 44,
+    height: 44,
+    borderRadius: yaricap.m,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: renkler.vurguSoluk,
+  },
+  konumKarti: {
+    marginHorizontal: bosluk.xl,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: bosluk.m,
+    padding: bosluk.l,
+    borderRadius: yaricap.l,
+    backgroundColor: renkler.katman,
+  },
+  konumDugmesi: { ...yazi.kartBasligi, color: renkler.vurgu },
   cevrimdisiSerit: {
     flexDirection: "row",
     alignItems: "center",
@@ -487,7 +575,7 @@ const stiller = StyleSheet.create({
     paddingHorizontal: bosluk.m,
     paddingVertical: bosluk.s,
     borderRadius: yaricap.m,
-    backgroundColor: "rgba(255,107,74,0.14)",
+    backgroundColor: temaKoyuMu ? "rgba(255,122,102,0.14)" : "#FBE4DF",
   },
   cevrimdisiMetni: { ...yazi.kucuk, flex: 1, color: renkler.uyari },
   tekrarDene: {
@@ -497,5 +585,5 @@ const stiller = StyleSheet.create({
     borderRadius: yaricap.tam,
     backgroundColor: renkler.katmanYuksek,
   },
-  tekrarDeneMetni: { ...yazi.kucuk, fontSize: 12, color: renkler.metin.ana, fontWeight: "600" },
+  tekrarDeneMetni: { ...yazi.kucuk, fontSize: 12, color: renkler.metin.ana, fontFamily: fontlar.yariKalin },
 });

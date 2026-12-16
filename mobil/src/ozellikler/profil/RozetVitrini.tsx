@@ -12,17 +12,18 @@ import Animated, {
   withTiming,
   interpolate,
 } from "react-native-reanimated";
-import { renkler, yazi, bosluk, yaricap, isima, golge } from "../../tasarim";
+import { renkler, yazi, bosluk, yaricap, isima, golge, fontlar } from "../../tasarim";
+import { Ikon, type IkonAdi } from "../../bilesenler/Ikon";
 import { Basilabilir } from "../../bilesenler/Basilabilir";
 import type { Rozet } from "../../api/tipler";
 
 /** Rozet anahtarına göre simge — backend yalnızca ad/açıklama gönderiyor. */
-const ROZET_SIMGELERI: Record<string, string> = {
-  ilkAdim: "👣",
-  kahveGurmesi: "☕",
-  geceKusu: "🦉",
-  ustaKasif: "🧭",
-  mudavim: "🏅",
+const ROZET_SIMGELERI: Record<string, IkonAdi> = {
+  ilkAdim: "ayakIzi",
+  kahveGurmesi: "kahve",
+  geceKusu: "ay",
+  ustaKasif: "pusula",
+  mudavim: "rozet",
 };
 
 /**
@@ -114,7 +115,7 @@ function RozetKarti({ rozet, sira }: { rozet: Rozet; sira: number }) {
           <>
             {/* Kartın kendi zemini: amberden sıcak koyuya inen gradyan. */}
             <LinearGradient
-              colors={["rgba(245,165,36,0.28)", "rgba(245,165,36,0.06)"]}
+              colors={[renkler.odulSoluk, renkler.katman]}
               start={{ x: 0.2, y: 0 }}
               end={{ x: 0.8, y: 1 }}
               style={StyleSheet.absoluteFill}
@@ -124,9 +125,14 @@ function RozetKarti({ rozet, sira }: { rozet: Rozet; sira: number }) {
           </>
         ) : null}
 
-        <Text style={[stiller.simge, !kazanildi && stiller.simgeKilitli]}>
-          {ROZET_SIMGELERI[rozet.anahtar] ?? "🏅"}
-        </Text>
+        <View style={[stiller.simge, !kazanildi && stiller.simgeKilitli]}>
+          <Ikon
+            ad={ROZET_SIMGELERI[rozet.anahtar] ?? "rozet"}
+            boyut={28}
+            renk={kazanildi ? renkler.odul : renkler.metin.soluk}
+            kalinlik={1.8}
+          />
+        </View>
 
         <Text
           style={[stiller.rozetAdi, !kazanildi && { color: renkler.metin.soluk }]}
@@ -139,7 +145,7 @@ function RozetKarti({ rozet, sira }: { rozet: Rozet; sira: number }) {
           <Text style={stiller.puanMetni}>+{rozet.puan}</Text>
         ) : (
           <View style={stiller.kilitRozeti}>
-            <Text style={stiller.kilitSimgesi}>🔒</Text>
+            <Ikon ad="kilit" boyut={10} renk={renkler.metin.soluk} kalinlik={2.4} />
           </View>
         )}
       </Basilabilir>
@@ -191,15 +197,15 @@ const stiller = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: yaricap.tam,
-    backgroundColor: "rgba(245,165,36,0.35)",
+    backgroundColor: renkler.odulSoluk,
   },
-  simge: { fontSize: 30, lineHeight: 36 },
-  simgeKilitli: { opacity: 0.32 },
+  simge: { height: 36, justifyContent: "center" },
+  simgeKilitli: { opacity: 0.5 },
   rozetAdi: {
     ...yazi.kucuk,
     color: renkler.metin.ana,
     textAlign: "center",
-    fontWeight: "600",
+    fontFamily: fontlar.yariKalin,
   },
   puanMetni: {
     ...yazi.kucuk,
@@ -214,5 +220,4 @@ const stiller = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  kilitSimgesi: { fontSize: 9, lineHeight: 12 },
 });

@@ -43,8 +43,29 @@ function yayinAdresiniDogrula() {
   }
 }
 
+/**
+ * YAYIN DERLEMESİNDE ANAHTARLI HARİTA KAROSU ZORUNLU.
+ *
+ * Geliştirmede harita OpenStreetMap'in kendi sunucusundan geliyor; OSM'nin
+ * kullanım politikası uygulamalardan gelen yoğun kullanımı yasaklıyor ve
+ * kimliksiz istekleri engelliyor. Yayında bu, mağazadan indirilen
+ * uygulamada boş bir harita demek (bkz. src/ozellikler/harita/haritaHtml.ts).
+ */
+function haritaKatmaniniDogrula() {
+  if (process.env.APP_ORTAMI !== "yayin") return;
+  const katman = process.env.EXPO_PUBLIC_HARITA_KATMANI?.trim() ?? "";
+  if (!katman.startsWith("https://") || katman.includes("tile.openstreetmap.org")) {
+    throw new Error(
+      "Yayın derlemesi için EXPO_PUBLIC_HARITA_KATMANI anahtarlı bir karo adresi olmalı " +
+        '(ör. "https://api.maptiler.com/maps/dataviz-dark/{z}/{x}/{y}.png?key=..."). ' +
+        "OpenStreetMap'in kendi sunucusu uygulamalarda kullanılamaz.",
+    );
+  }
+}
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   yayinAdresiniDogrula();
+  haritaKatmaniniDogrula();
   const temel = config as ExpoConfig;
   if (!ALAN_ADI) return temel;
 

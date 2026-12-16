@@ -1,6 +1,6 @@
 import { Activity } from "lucide-react";
 import { APP_VERSION } from "@/lib/cekirdek/constants";
-import { requireSuperadmin } from "@/lib/kimlik/auth";
+import { requirePlatformSayfasi } from "@/lib/kimlik/auth";
 import { DURUM_METNI, isSorunluMu, type IsDurumu } from "@/lib/altyapi/isler";
 import { isSatirlari } from "@/lib/rapor/platform-uyarilari";
 import {
@@ -40,7 +40,7 @@ const CRON_SATIRI =
  * yedeklemeYonetiliyorMu).
  */
 export default async function SistemPage() {
-  await requireSuperadmin();
+  await requirePlatformSayfasi();
 
   const satirlar = await isSatirlari();
   const sorunlu = satirlar.filter((s) => isSorunluMu(s.durum));

@@ -11,10 +11,12 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
+import { Ikon, type IkonAdi } from "../../bilesenler/Ikon";
 import { Basilabilir } from "../../bilesenler/Basilabilir";
 import { Konfeti } from "../../bilesenler/Konfeti";
-import { renkler, yazi, bosluk, yaricap, isima, golge, fontlar } from "../../tasarim";
+import { renkler, yazi, bosluk, yaricap, golge, fontlar } from "../../tasarim";
 import type { ZiyaretYaniti } from "../../api/tipler";
+import { t, iki } from "../../dil";
 
 /**
  * Ziyaret doğrulandıktan sonraki ödül ekranı.
@@ -33,10 +35,13 @@ export function OdulSayfasi({
   sonuc,
   onKapat,
   onCuzdan,
+  onDegerlendir,
 }: {
   sonuc: ZiyaretYaniti;
   onKapat: () => void;
   onCuzdan: () => void;
+  /** "Nasıldı?" — doğrulanmış ziyaretin puan/yorum ekranı. */
+  onDegerlendir: () => void;
 }) {
   const rozet = sonuc.yeniRozetler[0] ?? null;
   // `sadakat` sunucudan HİÇ GELMEYEBİLİR: kupon/sadakat özelliği kapalıyken
@@ -69,7 +74,7 @@ export function OdulSayfasi({
         showsVerticalScrollIndicator={false}
       >
         <Animated.View entering={FadeInDown.duration(420).springify()} style={{ alignItems: "center", gap: bosluk.s }}>
-          <Animated.View style={[stiller.puanRozeti, isima(renkler.odul, "guclu"), puanStili]}>
+          <Animated.View style={[stiller.puanRozeti, golge("l", renkler.odul), puanStili]}>
             <LinearGradient
               colors={[renkler.odulParlak, renkler.odul]}
               start={{ x: 0, y: 0 }}
@@ -77,10 +82,10 @@ export function OdulSayfasi({
               style={StyleSheet.absoluteFill}
             />
             <Text style={stiller.puanSayisi}>+{sonuc.kazanilanPuan}</Text>
-            <Text style={stiller.puanEtiketi}>PUAN</Text>
+            <Text style={stiller.puanEtiketi}>{iki("PUAN", "POINTS")}</Text>
           </Animated.View>
 
-          <Text style={stiller.baslik}>Ziyaretin doğrulandı</Text>
+          <Text style={stiller.baslik}>{iki("Ziyaretin doğrulandı", "Visit verified")}</Text>
           <Text style={stiller.mekan}>{sonuc.ziyaret.mekanAdi}</Text>
           <Text style={yazi.kucuk}>
             Toplam {sonuc.toplamPuan} puan · Seviye {sonuc.seviye}
@@ -91,7 +96,7 @@ export function OdulSayfasi({
           {rozet ? (
             <OdulSatiri
               gecikme={140}
-              simge="🏅"
+              simge="rozet"
               vurgulu
               baslik={`Yeni rozet: ${rozet.ad}`}
               aciklama={`${rozet.aciklama} (+${rozet.puan} puan)`}
@@ -101,45 +106,49 @@ export function OdulSayfasi({
           {kupon ? (
             <OdulSatiri
               gecikme={220}
-              simge="🎟️"
+              simge="bilet"
               vurgulu
-              baslik="Sadakat kartın doldu!"
-              aciklama={`${kupon.indirim} — kuponun cüzdanında.`}
+              baslik={iki("Sadakat kartın doldu!", "Loyalty card complete!")}
+              aciklama={iki(`${kupon.indirim} — kuponun cüzdanında.`, `${kupon.indirim} — it's in your wallet.`)}
             />
           ) : sadakat ? (
             <OdulSatiri
               gecikme={220}
-              simge="☕"
-              baslik={`Sadakat kartı ${sadakat.damgaSayisi}/${sadakat.esik}`}
-              aciklama={`${sadakat.kalanZiyaret} ziyaret sonra ücretsiz kahve.`}
+              simge="kahve"
+              baslik={iki(`Sadakat kartı ${sadakat.damgaSayisi}/${sadakat.esik}`, `Loyalty card ${sadakat.damgaSayisi}/${sadakat.esik}`)}
+              aciklama={iki(`${sadakat.kalanZiyaret} ziyaret sonra: ${sadakat.odul ?? "ücretsiz kahve"}.`, `${sadakat.kalanZiyaret} more visits: ${sadakat.odul ?? "free coffee"}.`)}
             />
           ) : null}
 
           {rota ? (
             <OdulSatiri
               gecikme={300}
-              simge="🗺️"
+              simge="rota"
               vurgulu
-              baslik={`Rota tamamlandı: ${rota.ad}`}
+              baslik={iki(`Rota tamamlandı: ${rota.ad}`, `Route completed: ${rota.ad}`)}
               aciklama={`+${sonuc.rotaTamamlamaPuani} bonus puan.`}
             />
           ) : null}
         </View>
 
         <View style={{ gap: bosluk.s, width: "100%" }}>
+          {/* Değerlendirme ziyaretin hemen ardından en kolay: kullanıcı hâlâ
+              masada ve deneyim taze. Doğrulanmış yorumların kaynağı burası. */}
+          <Basilabilir
+            style={stiller.birincilButon}
+            onPress={onDegerlendir}
+            titresim="orta"
+            accessibilityRole="button"
+          >
+            <Text style={yazi.buton}>{t("degerlendir.dugme")}</Text>
+          </Basilabilir>
           {kupon ? (
-            <Basilabilir
-              style={[stiller.birincilButon, isima(renkler.vurgu)]}
-              onPress={onCuzdan}
-              titresim="orta"
-            >
-              <Text style={yazi.buton}>Kuponu gör</Text>
+            <Basilabilir style={stiller.ikincilButon} onPress={onCuzdan} titresim="hafif">
+              <Text style={yazi.butonIkincil}>{iki("Kuponu gör", "View coupon")}</Text>
             </Basilabilir>
           ) : null}
           <Basilabilir style={stiller.ikincilButon} onPress={onKapat} titresim="hafif">
-            <Text style={[yazi.buton, !kupon && { color: renkler.metin.ana }]}>
-              {kupon ? "Kapat" : "Harika, devam"}
-            </Text>
+            <Text style={yazi.butonIkincil}>{t("genel.sonra")}</Text>
           </Basilabilir>
         </View>
       </ScrollView>
@@ -154,7 +163,7 @@ function OdulSatiri({
   gecikme,
   vurgulu = false,
 }: {
-  simge: string;
+  simge: IkonAdi;
   baslik: string;
   aciklama: string;
   gecikme: number;
@@ -173,9 +182,11 @@ function OdulSatiri({
 
   return (
     <Animated.View
-      style={[stiller.odulSatiri, vurgulu && stiller.odulSatiriVurgulu, golge("s"), animasyon]}
+      style={[stiller.odulSatiri, vurgulu && stiller.odulSatiriVurgulu, animasyon]}
     >
-      <Text style={stiller.odulSimgesi}>{simge}</Text>
+      <View style={[stiller.odulSimgesi, vurgulu && stiller.odulSimgesiVurgulu]}>
+        <Ikon ad={simge} boyut={22} renk={vurgulu ? renkler.metin.ters : renkler.vurgu} />
+      </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={stiller.odulBasligi}>{baslik}</Text>
         <Text style={yazi.kucuk}>{aciklama}</Text>
@@ -202,7 +213,7 @@ const stiller = StyleSheet.create({
     overflow: "hidden",
   },
   puanSayisi: {
-    fontFamily: fontlar.kalin,
+    fontFamily: fontlar.baslikKalin,
     fontSize: 40,
     lineHeight: 46,
     letterSpacing: -1.5,
@@ -213,10 +224,10 @@ const stiller = StyleSheet.create({
     fontFamily: fontlar.yariKalin,
     fontSize: 11,
     letterSpacing: 2,
-    color: "rgba(18,18,20,0.65)",
+    color: renkler.metin.ters, opacity: 0.8,
   },
   baslik: { ...yazi.ekranBasligi, fontSize: 24, textAlign: "center" },
-  mekan: { ...yazi.bolumBasligi, fontSize: 16, color: renkler.vurguParlak, textAlign: "center" },
+  mekan: { ...yazi.bolumBasligi, fontSize: 16, color: renkler.vurgu, textAlign: "center" },
   odulSatiri: {
     flexDirection: "row",
     alignItems: "center",
@@ -224,29 +235,34 @@ const stiller = StyleSheet.create({
     padding: bosluk.l,
     borderRadius: yaricap.l,
     backgroundColor: renkler.katman,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: renkler.cizgi,
   },
   odulSatiriVurgulu: {
     backgroundColor: renkler.odulSoluk,
-    borderColor: "rgba(245,165,36,0.4)",
   },
-  odulSimgesi: { fontSize: 24 },
+  odulSimgesi: {
+    width: 44,
+    height: 44,
+    borderRadius: yaricap.m,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: renkler.vurguSoluk,
+  },
+  odulSimgesiVurgulu: { backgroundColor: renkler.odul },
   odulBasligi: { ...yazi.kartBasligi },
   birincilButon: {
     backgroundColor: renkler.vurgu,
-    borderRadius: yaricap.m,
+    borderRadius: yaricap.tam,
     minHeight: 52,
     alignItems: "center",
     justifyContent: "center",
   },
   ikincilButon: {
     backgroundColor: renkler.katman,
-    borderRadius: yaricap.m,
+    borderRadius: yaricap.tam,
     minHeight: 52,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: renkler.cizgiBelirgin,
+    borderColor: renkler.cizgi,
   },
 });

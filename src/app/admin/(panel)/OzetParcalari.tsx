@@ -156,12 +156,25 @@ export type Fis = {
   zayif: string;
 };
 
-export function ServisFisleri({ fisler, eylem }: { fisler: Fis[]; eylem: ReactNode }) {
+/**
+ * `toplam`: KPI kartıyla AYNI sayı (getBusinessStats.openComplaints).
+ * Önceden başlık listedeki fiş sayısını (en fazla 5) gösteriyordu; aynı
+ * sayfada "23" ve "5" yan yana duruyordu (QA #2).
+ */
+export function ServisFisleri({
+  fisler,
+  toplam,
+  eylem,
+}: {
+  fisler: Fis[];
+  toplam: number;
+  eylem: ReactNode;
+}) {
   return (
     <DefterBolumu
       baslik="Yanıt bekleyen"
-      sayi={fisler.length}
-      sayiTonu={fisler.length ? "dikkat" : "notr"}
+      sayi={toplam}
+      sayiTonu={toplam ? "dikkat" : "notr"}
       eylem={eylem}
     >
       {fisler.length === 0 ? (

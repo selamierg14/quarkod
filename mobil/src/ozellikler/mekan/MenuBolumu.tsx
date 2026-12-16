@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { View, Text, ScrollView, StyleSheet } from "react-native";
+import { View, Text, ScrollView, StyleSheet, TextInput } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { Cip } from "../../bilesenler/Cip";
 import { Gorsel } from "../../bilesenler/Gorsel";
 import type { MekanDetay, MekanUrunu } from "../../api/tipler";
 import { renkler, yazi, bosluk, yaricap, fontlar } from "../../tasarim";
+import { aramaAnahtari } from "./arama";
+import { t, yerelAyar } from "../../dil";
 
 /** Kuruşu okunur fiyata çevirir: 14000 → "₺140". */
 function fiyat(kurus: number): string {
@@ -25,24 +27,66 @@ function fiyat(kurus: number): string {
  * müşteri menüde gördüğü bir şeyin bugün olmadığını bilmek istiyor;
  * ürünün sessizce kaybolması "menüde yok muydu?" sorusunu doğuruyor.
  */
+/** Bu kadar üründen kısa menüde arama kutusu gürültü olur. */
+const ARAMA_ESIGI = 10;
+
 export function MenuBolumu({ menu }: { menu: MekanDetay["menu"] }) {
   const [seciliId, setSeciliId] = useState<string | null>(null);
+  const [arama, setArama] = useState("");
   const bolumler = menu.bolumler;
 
   if (bolumler.length === 0) return null;
 
   const secili = bolumler.find((b) => b.id === seciliId) ?? bolumler[0];
+  const toplamUrun = bolumler.reduce((t, b) => t + b.urunler.length, 0);
+
+  // Arama BÜTÜN bölümlerde: "latte hangi bölümdeydi" diye çip çip gezmek
+  // tam da aramanın çözmesi gereken şey.
+  const anahtar = aramaAnahtari(arama.trim());
+  const bulunanlar = anahtar
+    ? bolumler.flatMap((b) =>
+        b.urunler.filter(
+          (u) =>
+            aramaAnahtari(u.ad).includes(anahtar) ||
+            (u.aciklama ? aramaAnahtari(u.aciklama).includes(anahtar) : false),
+        ),
+      )
+    : null;
 
   return (
     <View style={{ gap: bosluk.m }}>
       <View style={stiller.baslikSatiri}>
-        <Text style={yazi.bolumBasligi}>Menü</Text>
+        <Text style={yazi.bolumBasligi}>{t("mekan.menu")}</Text>
         {menu.fiyatGuncelleme ? (
-          <Text style={yazi.kucuk}>Fiyatlar {tarihMetni(menu.fiyatGuncelleme)} güncellendi</Text>
+          <Text style={yazi.kucuk}>{t("mekan.fiyatGuncel", { tarih: tarihMetni(menu.fiyatGuncelleme) })}</Text>
         ) : null}
       </View>
 
-      {bolumler.length > 1 ? (
+      {toplamUrun >= ARAMA_ESIGI ? (
+        <TextInput
+          value={arama}
+          onChangeText={setArama}
+          placeholder={t("mekan.menuAra", { sayi: toplamUrun })}
+          placeholderTextColor={renkler.metin.soluk}
+          style={stiller.arama}
+          autoCorrect={false}
+          clearButtonMode="while-editing"
+          returnKeyType="search"
+          accessibilityLabel={t("mekan.menu")}
+        />
+      ) : null}
+
+      {bulunanlar ? (
+        <View style={{ gap: bosluk.s }}>
+          {bulunanlar.length === 0 ? (
+            <Text style={yazi.govde}>{t("mekan.menuSonucYok", { arama: arama.trim() })}</Text>
+          ) : (
+            bulunanlar.map((urun) => <UrunSatiri key={urun.id} urun={urun} />)
+          )}
+        </View>
+      ) : null}
+
+      {!bulunanlar && bolumler.length > 1 ? (
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -59,11 +103,13 @@ export function MenuBolumu({ menu }: { menu: MekanDetay["menu"] }) {
         </ScrollView>
       ) : null}
 
-      <Animated.View key={secili.id} entering={FadeIn.duration(220)} style={{ gap: bosluk.s }}>
-        {secili.urunler.map((urun) => (
-          <UrunSatiri key={urun.id} urun={urun} />
-        ))}
-      </Animated.View>
+      {!bulunanlar ? (
+        <Animated.View key={secili.id} entering={FadeIn.duration(220)} style={{ gap: bosluk.s }}>
+          {secili.urunler.map((urun) => (
+            <UrunSatiri key={urun.id} urun={urun} />
+          ))}
+        </Animated.View>
+      ) : null}
     </View>
   );
 }
@@ -80,7 +126,7 @@ function UrunSatiri({ urun }: { urun: MekanUrunu }) {
           <Text style={stiller.urunAdi} numberOfLines={1}>
             {urun.ad}
           </Text>
-          {urun.tukendi ? <Text style={stiller.tukendi}>TÜKENDİ</Text> : null}
+          {urun.tukendi ? <Text style={stiller.tukendi}>{t("mekan.tukendi")}</Text> : null}
         </View>
         {urun.aciklama ? (
           <Text style={yazi.kucuk} numberOfLines={2}>
@@ -91,7 +137,7 @@ function UrunSatiri({ urun }: { urun: MekanUrunu }) {
           <Text style={stiller.detay}>
             {urun.kaloriKcal !== null ? `${urun.kaloriKcal} kcal` : ""}
             {urun.kaloriKcal !== null && urun.alerjenler.length > 0 ? "  ·  " : ""}
-            {urun.alerjenler.length > 0 ? `⚠︎ ${urun.alerjenler.join(", ")}` : ""}
+            {urun.alerjenler.length > 0 ? `Alerjen: ${urun.alerjenler.join(", ")}` : ""}
           </Text>
         ) : null}
       </View>
@@ -102,9 +148,9 @@ function UrunSatiri({ urun }: { urun: MekanUrunu }) {
 }
 
 function tarihMetni(iso: string): string {
-  const t = new Date(iso);
-  if (Number.isNaN(t.getTime())) return "";
-  return t.toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
+  const tarih = new Date(iso);
+  if (Number.isNaN(tarih.getTime())) return "";
+  return tarih.toLocaleDateString(yerelAyar, { day: "numeric", month: "long" });
 }
 
 const stiller = StyleSheet.create({
@@ -125,6 +171,17 @@ const stiller = StyleSheet.create({
     borderColor: renkler.cizgi,
   },
   urunTukendi: { opacity: 0.45 },
+  arama: {
+    height: 42,
+    paddingHorizontal: bosluk.l,
+    borderRadius: yaricap.tam,
+    backgroundColor: renkler.katman,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: renkler.cizgi,
+    fontFamily: fontlar.normal,
+    fontSize: 14,
+    color: renkler.metin.ana,
+  },
   urunGorseli: { width: 52, height: 52, borderRadius: yaricap.s },
   urunBaslikSatiri: { flexDirection: "row", alignItems: "center", gap: bosluk.s },
   urunAdi: {

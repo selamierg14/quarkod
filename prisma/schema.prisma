@@ -232,6 +232,22 @@ model Business {
   /// kendisi açıyor.
   rezervasyonAcik Boolean @default(false)
 
+  /// Biyerlere sadakat damga kartı — İŞLETME KENDİSİ AÇIYOR.
+  ///
+  /// Varsayılan KAPALI: kupon kasada personelin karşılaması gereken bir
+  /// iş ve bunu üstlenmeyen bir işletmeye "10. kahve bedava" sözü
+  /// verdirmek, müşteriyi kapıda hayal kırıklığına uğratırdı.
+  sadakatAktif     Boolean   @default(false)
+  /// Kaç doğrulanmış ziyarette bir ödül (3–30).
+  sadakatEsik      Int       @default(10)
+  /// Ödülün adı ("Ücretsiz kahve"). Boşsa genel bir ad kullanılıyor.
+  sadakatOdul      String?
+  /// Sadakatin AÇILDIĞI an. Damgalar yalnızca bundan sonraki ziyaretlerden
+  /// sayılıyor: açılmadan önceki ziyaretler geriye dönük sayılsaydı
+  /// sadakati açan işletme ertesi gün onlarca kuponla karşılaşırdı.
+  /// Kapatıp yeniden açmak kartları sıfırlıyor.
+  sadakatBaslangic DateTime?
+
   createdAt DateTime @default(now())
 
   account               Account               @relation(fields: [accountId], references: [id], onDelete: Cascade)
@@ -260,6 +276,7 @@ model Business {
   rotaDuraklari         RotaDurak[]
   kullaniciEtkinlikleri AppEtkinlik[]
   etkilesimler          MekanEtkilesim[]
+  fotograflar           MekanFotografi[]
 
   @@index([accountId])
   @@map("businesses")
@@ -307,6 +324,24 @@ model Duyuru {
 
   @@index([businessId, aktif])
   @@map("duyurular")
+}
+
+/// Biyerlere mekan sayfasındaki fotoğraf galerisi.
+///
+/// Logo/kapakla aynı gerekçeyle data URI (dış depolama yok); tarayıcıda
+/// küçültülüp yükleniyor ve /g/foto/[id] üzerinden önbellekli sunuluyor —
+/// liste yanıtlarına GÖMÜLMÜYOR.
+model MekanFotografi {
+  id         String   @id @default(cuid())
+  businessId String
+  veri       String
+  sira       Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, sira])
+  @@map("mekan_fotograflari")
 }
 
 /// Bir personelin belirli bir güne ve vardiyaya atanması.

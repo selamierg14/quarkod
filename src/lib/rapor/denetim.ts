@@ -26,6 +26,20 @@ export type DenetimEylemi =
   | "business.flasIndirim"
   /** Kullanıcının açtığı buluşma çağrısı moderasyonla kaldırıldı. */
   | "biyerlere.etkinlik.kaldir"
+  /** Biyerlere kullanıcısının bir yorumu şikayet etmesi (bkz. lib/biyerlere/sikayet.ts). */
+  | "biyerlere.sikayet"
+  /** Platform şikayet edilen yorumu yayından kaldırdı. */
+  | "biyerlere.yorum.kaldir"
+  /** Platform şikayeti yersiz buldu; yorum yayında kalıyor. */
+  | "biyerlere.sikayet.reddet"
+  /** Platform bir Biyerlere kullanıcısının hesabını kapattı. */
+  | "biyerlere.kullanici.kapat"
+  /** İşletme sadakat damga kartını açtı/kapattı ya da ayarını değiştirdi. */
+  | "biyerlere.sadakat"
+  /** Kasada bir Biyerlere kuponu kullanıldı (yakıldı). */
+  | "biyerlere.kupon.kullan"
+  /** Mekan galerisine fotoğraf eklendi, silindi ya da sırası değişti. */
+  | "biyerlere.galeri"
   | "rezervasyon.bolgeEkle"
   | "rezervasyon.bolgeSil"
   | "rezervasyon.planKaydet"
@@ -44,6 +58,8 @@ export type DenetimEylemi =
   | "user.password"
   | "account.create"
   | "account.toggle"
+  | "account.askiya"
+  | "account.aktif"
   | "account.subscription"
   | "account.payment"
   | "account.enter"
@@ -77,6 +93,13 @@ export const EYLEM_METNI: Record<DenetimEylemi, string> = {
   "mesai.duzelt": "Mesai kaydı düzeltildi",
   "business.flasIndirim": "Flaş indirim",
   "biyerlere.etkinlik.kaldir": "Buluşma kaldırıldı",
+  "biyerlere.sikayet": "Yorum şikayeti",
+  "biyerlere.yorum.kaldir": "Yorum yayından kaldırıldı",
+  "biyerlere.sikayet.reddet": "Şikayet reddedildi",
+  "biyerlere.kullanici.kapat": "Biyerlere kullanıcısı kapatıldı",
+  "biyerlere.sadakat": "Sadakat ayarı",
+  "biyerlere.kupon.kullan": "Kupon kullanıldı",
+  "biyerlere.galeri": "Mekan galerisi",
   "business.vardiya": "Vardiya çizelgesi",
   "business.izin": "Personel izni",
   "user.create": "Kullanıcı açıldı",
@@ -84,7 +107,10 @@ export const EYLEM_METNI: Record<DenetimEylemi, string> = {
   "user.toggle": "Kullanıcı aktifliği",
   "user.password": "Şifre değişimi",
   "account.create": "Hesap açıldı",
-  "account.toggle": "Hesap askıya alma",
+  // Eski kayıtlar: hem askıya alma hem geri açma bu tek eylemle yazılıyordu.
+  "account.toggle": "Hesap durumu",
+  "account.askiya": "Hesap askıya alındı",
+  "account.aktif": "Hesap aktifleştirildi",
   "account.subscription": "Abonelik/geçerlilik",
   "account.payment": "Ödeme kaydı",
   "account.enter": "Hesaba giriş (platform)",

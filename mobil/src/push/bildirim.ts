@@ -42,7 +42,7 @@ async function androidKanaliniKur() {
     name: "Bildirimler",
     importance: Notifications.AndroidImportance.DEFAULT,
     vibrationPattern: [0, 250, 250, 250],
-    lightColor: "#7C6BFF",
+    lightColor: "#0E5A45",
   });
 }
 

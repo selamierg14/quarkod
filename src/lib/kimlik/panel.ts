@@ -49,7 +49,8 @@ export type IkonAdi =
   | "biyerlere"
   | "rota"
   | "telefon"
-  | "saat";
+  | "saat"
+  | "bayrak";
 
 export type AltNavLink = {
   href: string;
@@ -189,6 +190,7 @@ export function panelMenusu(
           { href: "/admin/rotalar", label: "Rotalar", ikon: "rota" },
           { href: "/admin/sponsorlar", label: "Sponsorlar ve kredi", ikon: "sponsor" },
           { href: "/admin/plus", label: "Biyerlere Plus", ikon: "tac" },
+          { href: "/admin/sikayetler", label: "Şikayetler", ikon: "bayrak" },
         ],
       },
       {

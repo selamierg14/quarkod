@@ -401,6 +401,12 @@ function Ikon({ ad }: { ad: IkonAdi }) {
           <path d="M4 10v4a1 1 0 001 1h2l5 4V5L7 9H5a1 1 0 00-1 1zM16 9a4 4 0 010 6M19 6.5a8 8 0 010 11" />
         </svg>
       );
+    case "bayrak":
+      return (
+        <svg viewBox="0 0 24 24" className={ortak} {...p}>
+          <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+        </svg>
+      );
     case "tac":
       return (
         <svg viewBox="0 0 24 24" className={ortak} {...p}>

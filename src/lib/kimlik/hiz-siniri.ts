@@ -108,6 +108,12 @@ export const SINIRLAR = {
   /** Buluşma açma — kullanıcı başına. */
   etkinlikAc: { kanal: "etkinlik-ac", adet: 10, dakika: 60 },
   /**
+   * İçerik şikayeti — kullanıcı ya da IP başına. Girişsiz de şikayet
+   * edilebiliyor (mağaza kuralı), sınır tek kişinin şikayetle yorum
+   * gizletmesini zorlaştırıyor (bkz. lib/biyerlere/sikayet.ts).
+   */
+  sikayet: { kanal: "sikayet", adet: 20, dakika: 60 },
+  /**
    * Oturumlu KÜÇÜK yazmalar (favori, ilgi, push aboneliği, konum).
    *
    * Tek tek zararsızlar ama sınırsızdılar: bir betik saniyede yüzlerce

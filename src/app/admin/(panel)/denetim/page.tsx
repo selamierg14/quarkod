@@ -137,9 +137,10 @@ export default async function DenetimPage({
                     <TD className="whitespace-nowrap text-ink-muted">
                       {formatDateTime(k.createdAt)}
                     </TD>
-                    <TD>
+                    {/* Ad + rol rozeti tek satır (QA: sütun 3 satıra kırılıyordu). */}
+                    <TD className="whitespace-nowrap">
                       <span className="font-medium text-ink">{k.actorName}</span>
-                      <span className="ml-2 text-caption text-ink-faint">
+                      <span className="ml-2 rounded-chip bg-sunken px-1.5 py-0.5 text-caption text-ink-muted">
                         {ROL_ADLARI[k.actorRole] ?? k.actorRole}
                       </span>
                     </TD>

@@ -17,8 +17,12 @@ export default async function BusinessSettingsPage({
 }) {
   const { id } = await params;
   const { user, business } = await isletmeyiYukle(id);
+  // Yalnızca AYNI hesabın şubeleri: platform yöneticisi bütün işletmeleri
+  // görüyor ve liste 56 başka müşterinin işletmesini içeriyordu — bir
+  // müşterinin logosu/Wi-Fi şifresi başka bir müşteriye kopyalanabilirdi
+  // (QA #11). Sunucu tarafı da aynı kuralı uyguluyor (ayarlariKopyala).
   const kardesler = (await visibleBusinesses(user))
-    .filter((b) => b.id !== business.id)
+    .filter((b) => b.id !== business.id && b.accountId === business.accountId)
     .map((b) => ({ id: b.id, name: b.name }));
 
   return (

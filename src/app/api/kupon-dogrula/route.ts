@@ -4,6 +4,7 @@ import { canAccessBusiness, getSession, yazmaEngeli } from "@/lib/kimlik/auth";
 import { kuponKoduGecerliMi } from "@/lib/biyerlere/kupon-kod";
 import { SINIRLAR, hizSiniriIsaretle, hizSiniriKontrol, hizSiniriMesaji } from "@/lib/kimlik/hiz-siniri";
 import { KUPON_AKTIF } from "@/lib/biyerlere/kupon";
+import { kuponGorunurMu } from "@/lib/biyerlere/sadakat-ayar";
 import { govdeOku } from "@/lib/kimlik/app-api";
 
 export const dynamic = "force-dynamic";
@@ -20,13 +21,6 @@ export const dynamic = "force-dynamic";
  * ekran görüntüsü en fazla 15-30 dakika yaşıyor.
  */
 export async function POST(request: Request) {
-  // Özellik kapalıyken uç hiç yokmuş gibi davranıyor (bkz.
-  // lib/biyerlere/kupon.ts). 404 bilinçli: "kapalı" demek, var olan ama
-  // şu an çalışmayan bir uç olduğunu duyurmak olurdu.
-  if (!KUPON_AKTIF) {
-    return NextResponse.json({ hata: "Uç bulunamadı." }, { status: 404 });
-  }
-
   const user = await getSession();
   if (!user) {
     return NextResponse.json({ hata: "Oturum gerekli." }, { status: 401 });
@@ -69,10 +63,13 @@ export async function POST(request: Request) {
       discount: true,
       used: true,
       expiresAt: true,
+      code: true,
       appUser: { select: { name: true } },
     },
   });
-  if (!kupon) {
+  // Global kupon bayrağı kapalıyken yalnızca sadakat kuponları kullanılabiliyor
+  // (bkz. lib/biyerlere/sadakat-ayar.ts); diğerleri yokmuş gibi davranıyor.
+  if (!kupon || !kuponGorunurMu(kupon.code, KUPON_AKTIF)) {
     return NextResponse.json({ hata: "Kupon bulunamadı." }, { status: 404 });
   }
 

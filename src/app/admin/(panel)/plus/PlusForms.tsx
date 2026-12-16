@@ -7,7 +7,7 @@ import { GonderDugmesi, buttonClass } from "@/components/ui";
 const INPUT =
   "rounded-chip border border-line bg-surface px-2.5 py-1.5 text-caption outline-none focus:border-accent-500 focus:ring-2 focus:ring-accent-100";
 
-export function PlusYapForm({ appUserId }: { appUserId: string }) {
+export function PlusYapForm({ appUserId, uye = false }: { appUserId: string; uye?: boolean }) {
   const [state, formAction, pending] = useActionState<PlusFormState, FormData>(plusYap, {});
 
   return (
@@ -27,7 +27,7 @@ export function PlusYapForm({ appUserId }: { appUserId: string }) {
         disabled={pending}
         className={buttonClass({ size: "sm" })}
       >
-        {pending ? "..." : "Plus yap"}
+        {pending ? "..." : uye ? "Uzat" : "Plus yap"}
       </button>
       {state.error ? <span className="text-caption text-danger" role="alert">{state.error}</span> : null}
     </form>

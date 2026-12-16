@@ -63,7 +63,7 @@ export function Iskelet({
       ]}
     >
       <AnimasyonluGradyan
-        colors={["transparent", "rgba(255,255,255,0.07)", "transparent"]}
+        colors={["transparent", renkler.parilti, "transparent"]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         style={[{ width: 220, height: "100%" }, animasyon]}

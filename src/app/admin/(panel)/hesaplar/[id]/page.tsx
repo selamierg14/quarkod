@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { FolderOpen, Store, Users } from "lucide-react";
-import { requireSuperadmin } from "@/lib/kimlik/auth";
+import { requirePlatformSayfasi } from "@/lib/kimlik/auth";
 import { prisma } from "@/lib/cekirdek/db";
 import { getActiveAccountId } from "@/lib/kimlik/impersonation";
 import { BUSINESS_TYPES, type BusinessType, ROL_ADLARI } from "@/lib/cekirdek/constants";
@@ -31,7 +31,7 @@ function dateInputValue(tarih: Date | null): string {
  * ve işletme ağacı burada.
  */
 export default async function HesapDetayPage({ params }: { params: Promise<{ id: string }> }) {
-  const user = await requireSuperadmin();
+  const user = await requirePlatformSayfasi();
   const { id } = await params;
 
   const [account, aktifHesap] = await Promise.all([
@@ -42,7 +42,9 @@ export default async function HesapDetayPage({ params }: { params: Promise<{ id:
           orderBy: { createdAt: "asc" },
           include: {
             users: { select: { id: true, name: true, username: true, active: true } },
-            _count: { select: { feedbacks: true, tables: true } },
+            // Yalnızca açık QR'lar — İşletmeler listesiyle aynı tanım; önceden
+            // kapatılmışlar da sayılıyordu ("1 QR noktası" / "22 QR", QA #6).
+            _count: { select: { feedbacks: true, tables: { where: { active: true } } } },
           },
         },
         users: {
@@ -85,7 +87,7 @@ export default async function HesapDetayPage({ params }: { params: Promise<{ id:
             ) : (
               <EnterAccountButton accountId={account.id} active={calisiyor} etiket="Bu hesabı görüntüle" />
             )}
-            <ToggleAccountButton accountId={account.id} active={account.active} />
+            <ToggleAccountButton accountId={account.id} accountName={account.name} active={account.active} />
           </div>
         }
       />
@@ -146,7 +148,7 @@ export default async function HesapDetayPage({ params }: { params: Promise<{ id:
                   </span>
                   <p className="mt-0.5 text-caption text-ink-faint">
                     {BUSINESS_TYPES[business.type as BusinessType] ?? business.type} ·{" "}
-                    {business._count.tables} QR · {business._count.feedbacks} geri bildirim
+                    {business._count.tables} açık QR · {business._count.feedbacks} geri bildirim
                   </p>
                   <SorumluListesi
                     kisiler={business.users.map((u) => ({

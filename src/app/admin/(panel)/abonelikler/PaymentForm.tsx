@@ -58,6 +58,11 @@ export function PaymentForm({ accountId, hesapAdi }: { accountId: string; hesapA
                 name="amount"
                 inputMode="decimal"
                 required
+                // Tarayıcıda anında kontrol: 0 TL hatası önceden sunucu
+                // turundan sonra 8-10 sn'de geliyordu (QA #20). Sunucu
+                // doğrulaması aynen duruyor.
+                pattern="0*[1-9][0-9]{0,6}([.,][0-9]{1,2})?"
+                title="1 TL veya üstü bir tutar girin (ör. 1290 ya da 1290,50)."
                 placeholder="ör. 1290"
                 className={INPUT}
               />

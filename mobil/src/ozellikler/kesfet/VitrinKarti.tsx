@@ -1,3 +1,4 @@
+import { iki } from "../../dil";
 import { View, Text, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeIn } from "react-native-reanimated";
@@ -5,7 +6,9 @@ import { Basilabilir } from "../../bilesenler/Basilabilir";
 import { Gorsel } from "../../bilesenler/Gorsel";
 import type { MekanOzet } from "../../api/tipler";
 import { renkler, yazi, bosluk, yaricap, golge, fontlar } from "../../tasarim";
-import { mesafeMetni, puanMetni, turAdi } from "../mekan/etiketler";
+import { mesafeMetni, puanMetni, turAdi, turKisaAdi } from "../mekan/etiketler";
+import { Ikon } from "../../bilesenler/Ikon";
+import { BiletKesigi } from "../../bilesenler/BiletKesigi";
 
 /**
  * Ekranın en üstündeki tam genişlikte vitrin kartı.
@@ -18,6 +21,10 @@ import { mesafeMetni, puanMetni, turAdi } from "../mekan/etiketler";
  * İçerik seçimi öncelik sırasıyla: sponsorlu mekan, sonra bu hafta
  * etkinliği olan, sonra en yakın/ilk mekan. Sponsorluk zaten ücretli bir
  * yerleşim; en görünür alanı ona ayırmak ürünün gelir modeliyle tutarlı.
+ *
+ * "Vapur" düzeni: fotoğrafta yalnızca vitrin başlığı (etkinlik ya da
+ * mekan), bilet kesiğinin altındaki beyaz koçanda mekan adı, semt/mesafe
+ * satırı ve puan. Bilet kesiği tasarımın imzası; ilk bakılan yer burası.
  */
 export function VitrinKarti({
   mekan,
@@ -31,10 +38,10 @@ export function VitrinKarti({
   const mesafe = mesafeMetni(mekan.mesafeMetre);
 
   const ustEtiket = mekan.sponsorluMu
-    ? "ÖNE ÇIKAN"
+    ? iki("ÖNE ÇIKAN", "FEATURED")
     : etkinlik
-      ? "BU HAFTA"
-      : "BUGÜN NEREYE?";
+      ? iki("BU HAFTA", "THIS WEEK")
+      : iki("BUGÜN NEREYE?", "WHERE TO TODAY?");
 
   return (
     <Animated.View entering={FadeIn.duration(420)} style={{ paddingHorizontal: bosluk.xl }}>
@@ -45,39 +52,45 @@ export function VitrinKarti({
         accessibilityRole="button"
         accessibilityLabel={`${ustEtiket}: ${mekan.ad}`}
       >
-        <Gorsel
-          kaynak={mekan.kapakUrl}
-          markaRengi={mekan.markaRengi}
-          oncelik="high"
-          stil={StyleSheet.absoluteFill}
-        />
-        {/* Başlık 22 punto ve beyaz; altındaki perdenin erken başlaması
-            şart, aksi halde açık renkli bir fotoğrafta yazı fotoğrafın
-            içinde kayboluyor. */}
-        <LinearGradient
-          colors={[
-            "rgba(18,18,20,0.6)",
-            "transparent",
-            "rgba(18,18,20,0.55)",
-            "rgba(18,18,20,0.97)",
-          ]}
-          locations={[0, 0.32, 0.62, 1]}
-          style={StyleSheet.absoluteFill}
-        />
-
-        <View style={stiller.etiket}>
-          <Text style={stiller.etiketMetni}>{ustEtiket}</Text>
-        </View>
-
-        <View style={stiller.govde}>
+        <View style={stiller.foto}>
+          <Gorsel
+            kaynak={mekan.kapakUrl}
+            markaRengi={mekan.markaRengi}
+            oncelik="high"
+            stil={StyleSheet.absoluteFill}
+          />
+          {/* Perde yalnızca başlığın arkasında: açık renkli fotoğrafta
+              beyaz başlık kaybolmasın. */}
+          <LinearGradient
+            colors={["rgba(14,21,18,0.45)", "transparent", "rgba(14,21,18,0.85)"]}
+            locations={[0, 0.35, 1]}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={stiller.etiket}>
+            <Text style={stiller.etiketMetni}>{ustEtiket}</Text>
+          </View>
           <Text style={stiller.baslik} numberOfLines={2}>
             {etkinlik ? etkinlik.baslik : mekan.ad}
           </Text>
-          <Text style={stiller.altBaslik} numberOfLines={1}>
-            {etkinlik ? mekan.ad : turAdi(mekan.tur)}
-            {puan ? `  ·  ⭐ ${puan}` : ""}
-            {mesafe ? `  ·  ${mesafe}` : ""}
-          </Text>
+        </View>
+
+        <BiletKesigi zemin={renkler.zemin} />
+
+        <View style={stiller.kocan}>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Text style={yazi.kartBasligi} numberOfLines={1}>
+              {etkinlik ? mekan.ad : turAdi(mekan.tur)}
+            </Text>
+            <Text style={yazi.etiket} numberOfLines={1}>
+              {[turKisaAdi(mekan.tur), mesafe].filter(Boolean).join(" · ")}
+            </Text>
+          </View>
+          {puan ? (
+            <View style={stiller.puan}>
+              <Ikon ad="yildiz" boyut={15} renk={renkler.odul} dolu />
+              <Text style={stiller.puanMetni}>{puan}</Text>
+            </View>
+          ) : null}
         </View>
       </Basilabilir>
     </Animated.View>
@@ -86,11 +99,14 @@ export function VitrinKarti({
 
 const stiller = StyleSheet.create({
   kart: {
-    height: 228,
     borderRadius: yaricap.xl,
     overflow: "hidden",
     backgroundColor: renkler.katman,
+  },
+  foto: {
+    height: 176,
     justifyContent: "flex-end",
+    backgroundColor: renkler.katmanYuksek,
   },
   etiket: {
     position: "absolute",
@@ -99,26 +115,28 @@ const stiller = StyleSheet.create({
     paddingHorizontal: bosluk.s,
     paddingVertical: 5,
     borderRadius: yaricap.tam,
-    backgroundColor: renkler.camKoyu,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: renkler.cizgiBelirgin,
+    backgroundColor: renkler.fotoUstu.rozet,
   },
   etiketMetni: {
     ...yazi.etiket,
-    color: renkler.metin.ana,
-    fontSize: 10,
+    color: renkler.fotoUstu.ana,
   },
-  govde: { padding: bosluk.l, gap: 4 },
   baslik: {
-    fontFamily: fontlar.kalin,
-    fontSize: 22,
-    lineHeight: 27,
-    letterSpacing: -0.4,
-    color: renkler.metin.ana,
+    padding: bosluk.l,
+    fontFamily: fontlar.baslik,
+    fontSize: 24,
+    lineHeight: 28,
+    letterSpacing: -0.5,
+    color: renkler.fotoUstu.ana,
   },
-  altBaslik: {
-    fontFamily: fontlar.orta,
-    fontSize: 13,
-    color: renkler.metin.govde,
+  kocan: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: bosluk.m,
+    paddingHorizontal: bosluk.l,
+    paddingTop: 2,
+    paddingBottom: bosluk.l,
   },
+  puan: { flexDirection: "row", alignItems: "center", gap: 4 },
+  puanMetni: { fontFamily: fontlar.kalin, fontSize: 15, color: renkler.metin.ana },
 });

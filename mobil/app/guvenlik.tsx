@@ -1,12 +1,27 @@
+import { iki } from "../src/dil";
 import { useEffect, useState } from "react";
-import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Alert } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Alert,
+} from "react-native";
 import { useRouter } from "expo-router";
+import { useSmsAktif } from "../src/ozellikler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { renkler, yazi, bosluk } from "../src/tasarim";
+import { renkler, yazi, bosluk, fontlar } from "../src/tasarim";
 import { api } from "../src/api/istemci";
 import { useOturum } from "../src/store/oturum";
 import { Basilabilir } from "../src/bilesenler/Basilabilir";
-import { AnaDugme, EkranBasligi, FormAlani, HataMetni } from "../src/bilesenler/Form";
+import {
+  AnaDugme,
+  EkranBasligi,
+  FormAlani,
+  HataMetni,
+} from "../src/bilesenler/Form";
 import { kanitHazirla, sifreIleMi } from "../src/kimlik/kanit";
 import { onayIste } from "../src/bilesenler/onay";
 
@@ -24,19 +39,32 @@ import { onayIste } from "../src/bilesenler/onay";
  */
 export default function GuvenlikEkrani() {
   const router = useRouter();
+  const smsAktif = useSmsAktif();
   const guvenliAlan = useSafeAreaInsets();
   const oturumDurumu = useOturum((s) => s.durum);
   const cikisYap = useOturum((s) => s.cikisYap);
 
-  const geri = () => (router.canGoBack() ? router.back() : router.replace("/profil"));
+  const geri = () =>
+    router.canGoBack() ? router.back() : router.replace("/profil");
 
   if (oturumDurumu === "cikisli") {
     return (
       <View style={[stiller.kap, { paddingTop: guvenliAlan.top + bosluk.s }]}>
-        <EkranBasligi baslik="Hesap güvenliği" onGeri={geri} />
+        <EkranBasligi
+          baslik={iki("Hesap güvenliği", "Account security")}
+          onGeri={geri}
+        />
         <View style={{ padding: bosluk.xl, gap: bosluk.m }}>
-          <Text style={yazi.govde}>Bu sayfa için giriş yapmalısın.</Text>
-          <AnaDugme metin="Giriş yap" onPress={() => router.replace("/giris")} />
+          <Text style={yazi.govde}>
+            {iki(
+              "Bu sayfa için giriş yapmalısın.",
+              "Sign in to view this page.",
+            )}
+          </Text>
+          <AnaDugme
+            metin={iki("Giriş yap", "Sign in")}
+            onPress={() => router.replace("/giris")}
+          />
         </View>
       </View>
     );
@@ -48,7 +76,10 @@ export default function GuvenlikEkrani() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={{ paddingTop: guvenliAlan.top + bosluk.s }}>
-        <EkranBasligi baslik="Hesap güvenliği" onGeri={geri} />
+        <EkranBasligi
+          baslik={iki("Hesap güvenliği", "Account security")}
+          onGeri={geri}
+        />
       </View>
       <ScrollView
         contentContainerStyle={{
@@ -64,11 +95,17 @@ export default function GuvenlikEkrani() {
             // Şifre değişince bu jeton da geçersiz; sessizce 401'e düşmek
             // yerine temiz bir çıkış.
             await cikisYap();
-            Alert.alert("Şifren değişti", "Güvenlik için yeniden giriş yap.");
+            Alert.alert(
+              iki("Şifren değişti", "Password changed"),
+              iki(
+                "Güvenlik için yeniden giriş yap.",
+                "Please sign in again for security.",
+              ),
+            );
             router.replace("/giris");
           }}
         />
-        <KurtarmaNumarasi />
+        {smsAktif ? <KurtarmaNumarasi /> : null}
         <HesabiSil
           onSilindi={async () => {
             await cikisYap();
@@ -80,7 +117,13 @@ export default function GuvenlikEkrani() {
   );
 }
 
-function Bolum({ baslik, children }: { baslik: string; children: React.ReactNode }) {
+function Bolum({
+  baslik,
+  children,
+}: {
+  baslik: string;
+  children: React.ReactNode;
+}) {
   return (
     <View style={{ gap: bosluk.m }}>
       <Text style={yazi.bolumBasligi}>{baslik}</Text>
@@ -108,7 +151,10 @@ function SifreDegistir({ onDegisti }: { onDegisti: () => void }) {
 
   async function gonder() {
     setHata(null);
-    if (yeni !== tekrar) return setHata("Şifreler birbiriyle uyuşmuyor.");
+    if (yeni !== tekrar)
+      return setHata(
+        iki("Şifreler birbiriyle uyuşmuyor.", "Passwords don't match."),
+      );
     setBekliyor(true);
 
     const kanit = await kanitHazirla(kullanici, mevcut);
@@ -130,10 +176,16 @@ function SifreDegistir({ onDegisti }: { onDegisti: () => void }) {
   }
 
   return (
-    <Bolum baslik={sifreli ? "Şifre değiştir" : "Şifre belirle"}>
+    <Bolum
+      baslik={
+        sifreli
+          ? iki("Şifre değiştir", "Change password")
+          : iki("Şifre belirle", "Set a password")
+      }
+    >
       {sifreli ? (
         <FormAlani
-          etiket="Mevcut şifren"
+          etiket={iki("Mevcut şifren", "Current password")}
           value={mevcut}
           onChangeText={setMevcut}
           secureTextEntry
@@ -144,23 +196,25 @@ function SifreDegistir({ onDegisti }: { onDegisti: () => void }) {
         />
       ) : (
         <Text style={yazi.kucuk}>
-          Hesabını Apple ile açtığın için şifren yok. Şifre belirlerken kimliğini
-          Apple ile bir kez daha doğrulayacağız.
+          {iki(
+            "Hesabını Apple ile açtığın için şifren yok. Şifre belirlerken kimliğini Apple ile bir kez daha doğrulayacağız.",
+            "You signed up with Apple, so you don't have a password. We'll confirm it's you with Apple once more when you set one.",
+          )}
         </Text>
       )}
       <FormAlani
-        etiket="Yeni şifre"
+        etiket={iki("Yeni şifre", "New password")}
         value={yeni}
         onChangeText={setYeni}
         secureTextEntry
         autoComplete="new-password"
         textContentType="newPassword"
         maxLength={128}
-        ipucu="En az 8 karakter."
+        ipucu={iki("En az 8 karakter.", "At least 8 characters.")}
         editable={!bekliyor}
       />
       <FormAlani
-        etiket="Yeni şifre (tekrar)"
+        etiket={iki("Yeni şifre (tekrar)", "New password (again)")}
         value={tekrar}
         onChangeText={setTekrar}
         secureTextEntry
@@ -168,13 +222,28 @@ function SifreDegistir({ onDegisti }: { onDegisti: () => void }) {
         textContentType="newPassword"
         maxLength={128}
         hataVar={uyusmazlik}
-        ipucu={uyusmazlik ? "İki şifre birbiriyle uyuşmuyor." : undefined}
+        ipucu={
+          uyusmazlik
+            ? iki(
+                "İki şifre birbiriyle uyuşmuyor.",
+                "The two passwords don't match.",
+              )
+            : undefined
+        }
         editable={!bekliyor}
       />
       <HataMetni mesaj={hata} />
       <AnaDugme
-        metin={sifreli ? "Şifreyi değiştir" : "Şifreyi belirle"}
-        bekleyenMetin={sifreli ? "Değiştiriliyor…" : "Belirleniyor…"}
+        metin={
+          sifreli
+            ? iki("Şifreyi değiştir", "Change password")
+            : iki("Şifreyi belirle", "Set password")
+        }
+        bekleyenMetin={
+          sifreli
+            ? iki("Değiştiriliyor…", "Changing…")
+            : iki("Belirleniyor…", "Saving…")
+        }
         bekliyor={bekliyor}
         devreDisi={uyusmazlik || (sifreli && !mevcut) || !yeni}
         onPress={gonder}
@@ -237,7 +306,10 @@ function KurtarmaNumarasi() {
   async function dogrula() {
     setHata(null);
     setBekliyor(true);
-    const sonuc = await api.put<{ telefon: string }>("/api/app/telefon", { telefon, kod });
+    const sonuc = await api.put<{ telefon: string }>("/api/app/telefon", {
+      telefon,
+      kod,
+    });
     setBekliyor(false);
     if (!sonuc.ok) return setHata(sonuc.hata);
     setKayitli(sonuc.veri.telefon);
@@ -253,26 +325,34 @@ function KurtarmaNumarasi() {
   const formGoster = !kayitli || duzenle;
 
   return (
-    <Bolum baslik="Kurtarma numarası">
+    <Bolum baslik={iki("Kurtarma numarası", "Recovery number")}>
       {!formGoster ? (
         <>
           <Text style={yazi.govde}>
-            Şifreni unutursan hesabını <Text style={{ color: renkler.metin.ana }}>{kayitli}</Text>{" "}
-            numarasıyla geri alabilirsin.
+            {iki(
+              "Şifreni unutursan hesabını ",
+              "If you forget your password, you can recover your account with ",
+            )}
+            <Text style={{ color: renkler.metin.ana }}>{kayitli}</Text>
+            {iki(" numarasıyla geri alabilirsin.", ".")}
           </Text>
           <Basilabilir
             onPress={() => setDuzenle(true)}
             style={stiller.metinBaglanti}
             accessibilityRole="button"
           >
-            <Text style={stiller.baglantiMetni}>Numarayı değiştir</Text>
+            <Text style={stiller.baglantiMetni}>
+              {iki("Numarayı değiştir", "Change number")}
+            </Text>
           </Basilabilir>
         </>
       ) : adim === "kod" ? (
         <>
-          <Text style={yazi.govde}>{maskeli} numarasına 6 haneli kod gönderdik. 3 dakika geçerli.</Text>
+          <Text style={yazi.govde}>
+            {maskeli} numarasına 6 haneli kod gönderdik. 3 dakika geçerli.
+          </Text>
           <FormAlani
-            etiket="SMS kodu"
+            etiket={iki("SMS kodu", "SMS code")}
             value={kod}
             onChangeText={(d) => setKod(d.replace(/\D/g, "").slice(0, 6))}
             keyboardType="number-pad"
@@ -283,8 +363,8 @@ function KurtarmaNumarasi() {
           />
           <HataMetni mesaj={hata} />
           <AnaDugme
-            metin="Numaramı doğrula"
-            bekleyenMetin="Doğrulanıyor…"
+            metin={iki("Numaramı doğrula", "Verify my number")}
+            bekleyenMetin={iki("Doğrulanıyor…", "Verifying…")}
             bekliyor={bekliyor}
             devreDisi={kod.length !== 6}
             onPress={dogrula}
@@ -294,12 +374,14 @@ function KurtarmaNumarasi() {
         <>
           {!kayitli ? (
             <Text style={yazi.govde}>
-              Hesabında kurtarma numarası yok. Şifreni unutursan hesabını geri almanın başka yolu
-              olmayacak.
+              {iki(
+                "Hesabında kurtarma numarası yok. Şifreni unutursan hesabını geri almanın başka yolu olmayacak.",
+                "Your account has no recovery number. If you forget your password, there's no other way to recover it.",
+              )}
             </Text>
           ) : null}
           <FormAlani
-            etiket="Cep telefonun"
+            etiket={iki("Cep telefonun", "Mobile number")}
             value={telefon}
             onChangeText={setTelefon}
             keyboardType="phone-pad"
@@ -307,12 +389,15 @@ function KurtarmaNumarasi() {
             textContentType="telephoneNumber"
             placeholder="0532 123 45 67"
             maxLength={20}
-            ipucu="Yalnızca hesap kurtarma için kullanılır."
+            ipucu={iki(
+              "Yalnızca hesap kurtarma için kullanılır.",
+              "Used only for account recovery.",
+            )}
             editable={!bekliyor}
           />
           {sifreli ? (
             <FormAlani
-              etiket="Mevcut şifren"
+              etiket={iki("Mevcut şifren", "Current password")}
               value={mevcut}
               onChangeText={setMevcut}
               secureTextEntry
@@ -322,13 +407,16 @@ function KurtarmaNumarasi() {
             />
           ) : (
             <Text style={yazi.kucuk}>
-              Numarayı kaydetmeden önce kimliğini Apple ile doğrulayacağız.
+              {iki(
+                "Numarayı kaydetmeden önce kimliğini Apple ile doğrulayacağız.",
+                "We'll confirm it's you with Apple before saving the number.",
+              )}
             </Text>
           )}
           <HataMetni mesaj={hata} />
           <AnaDugme
-            metin="Kod gönder"
-            bekleyenMetin="Gönderiliyor…"
+            metin={iki("Kod gönder", "Send code")}
+            bekleyenMetin={iki("Gönderiliyor…", "Sending…")}
             bekliyor={bekliyor}
             devreDisi={!telefon || (sifreli && !mevcut)}
             onPress={kodIste}
@@ -352,9 +440,15 @@ function HesabiSil({ onSilindi }: { onSilindi: () => void }) {
     // Şifre alanına ek olarak sistem onayı: geri alınamayan tek işlem bu ve
     // mobilde yanlışlıkla dokunmak masaüstüne göre çok daha kolay.
     const onay = await onayIste(
-      "Hesabın kalıcı olarak silinsin mi?",
-      "Puanların, rozetlerin, ziyaret geçmişin ve favorilerin geri gelmez.",
-      "Kalıcı olarak sil",
+      iki(
+        "Hesabın kalıcı olarak silinsin mi?",
+        "Permanently delete your account?",
+      ),
+      iki(
+        "Puanların, rozetlerin, ziyaret geçmişin ve favorilerin geri gelmez.",
+        "Your points, badges, visit history and favourites can't be restored.",
+      ),
+      iki("Kalıcı olarak sil", "Delete permanently"),
     );
     if (onay) await sil();
   }
@@ -381,10 +475,12 @@ function HesabiSil({ onSilindi }: { onSilindi: () => void }) {
   }
 
   return (
-    <Bolum baslik="Hesabı sil">
+    <Bolum baslik={iki("Hesabı sil", "Delete account")}>
       <Text style={yazi.govde}>
-        Puanların, rozetlerin, ziyaret geçmişin, favorilerin ve açtığın buluşmalar kalıcı olarak
-        silinir. Bu işlem geri alınamaz.
+        {iki(
+          "Puanların, rozetlerin, ziyaret geçmişin, favorilerin ve açtığın buluşmalar kalıcı olarak silinir. Bu işlem geri alınamaz.",
+          "Your points, badges, visit history, favourites and meetups are permanently deleted. This can't be undone.",
+        )}
       </Text>
       {!acik ? (
         <Basilabilir
@@ -392,13 +488,18 @@ function HesabiSil({ onSilindi }: { onSilindi: () => void }) {
           style={stiller.tehlikeCerceve}
           accessibilityRole="button"
         >
-          <Text style={stiller.tehlikeMetni}>Hesabımı silmek istiyorum</Text>
+          <Text style={stiller.tehlikeMetni}>
+            {iki("Hesabımı silmek istiyorum", "I want to delete my account")}
+          </Text>
         </Basilabilir>
       ) : (
         <>
           {sifreli ? (
             <FormAlani
-              etiket="Onaylamak için şifreni yaz"
+              etiket={iki(
+                "Onaylamak için şifreni yaz",
+                "Enter your password to confirm",
+              )}
               value={sifre}
               onChangeText={setSifre}
               secureTextEntry
@@ -408,13 +509,16 @@ function HesabiSil({ onSilindi }: { onSilindi: () => void }) {
             />
           ) : (
             <Text style={yazi.kucuk}>
-              Silmeden önce kimliğini Apple ile doğrulayacağız.
+              {iki(
+                "Silmeden önce kimliğini Apple ile doğrulayacağız.",
+                "We'll confirm it's you with Apple before deleting.",
+              )}
             </Text>
           )}
           <HataMetni mesaj={hata} />
           <AnaDugme
-            metin="Kalıcı olarak sil"
-            bekleyenMetin="Siliniyor…"
+            metin={iki("Kalıcı olarak sil", "Delete permanently")}
+            bekleyenMetin={iki("Siliniyor…", "Deleting…")}
             bekliyor={bekliyor}
             devreDisi={sifreli && !sifre}
             tehlikeli
@@ -428,15 +532,27 @@ function HesabiSil({ onSilindi }: { onSilindi: () => void }) {
 
 const stiller = StyleSheet.create({
   kap: { flex: 1, backgroundColor: renkler.zemin },
-  metinBaglanti: { minHeight: 36, alignSelf: "flex-start", justifyContent: "center" },
-  baglantiMetni: { ...yazi.govde, color: renkler.vurguParlak, fontWeight: "600" },
+  metinBaglanti: {
+    minHeight: 36,
+    alignSelf: "flex-start",
+    justifyContent: "center",
+  },
+  baglantiMetni: {
+    ...yazi.govde,
+    color: renkler.vurguParlak,
+    fontFamily: fontlar.yariKalin,
+  },
   tehlikeCerceve: {
     minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "rgba(255,107,74,0.45)",
+    borderColor: renkler.uyari,
   },
-  tehlikeMetni: { ...yazi.govde, color: renkler.uyari, fontWeight: "600" },
+  tehlikeMetni: {
+    ...yazi.govde,
+    color: renkler.uyari,
+    fontFamily: fontlar.yariKalin,
+  },
 });

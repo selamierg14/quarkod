@@ -81,6 +81,9 @@ export function Footer() {
             <Link href="/gizlilik" className="text-ink-muted hover:text-ink">
               Gizlilik politikası
             </Link>
+            <Link href="/kullanim-kosullari" className="text-ink-muted hover:text-ink">
+              Kullanım koşulları
+            </Link>
           </div>
 
           <div className="flex flex-col gap-2">

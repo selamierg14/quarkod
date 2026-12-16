@@ -52,8 +52,8 @@ export default async function CepPage({
   const simdi = new Date();
   const bugun = gunBaslangici(simdi);
 
-  const [isletme, dusukPuanlar, talepler, vardiyalar, gorevSayilari] = await Promise.all([
-    prisma.business.findUnique({
+  // Eşik işletmeye özel ve "yanıt bekleyen" tanımı ona bağlı; önce o okunuyor.
+  const isletme = await prisma.business.findUnique({
       where: { id: secili.id },
       select: {
         name: true,
@@ -69,7 +69,18 @@ export default async function CepPage({
         vardiyaGeceAktif: true,
         vardiyaGeceSaat: true,
       },
-    }),
+    });
+  const esik = isletme?.notifyThreshold ?? 3;
+  // Özet'teki KPI ile AYNI tanım: çözülmemiş + eşiğin altında (QA #2).
+  // Önceden yalnızca status "yeni" süzülüyordu ve 5 yıldızlı kayıtlar da
+  // "yanıt bekleyen" listesinde çıkıyordu.
+  const bekleyenKosulu = {
+    businessId: secili.id,
+    status: { not: "cozuldu" as const },
+    overallRating: { lte: esik },
+  };
+
+  const [dusukPuanlar, bekleyenSayisi, talepler, vardiyalar, gorevSayilari] = await Promise.all([
     /**
      * Açık kalmış düşük puanlar. Tarih sınırı YOK, durum sınırı var:
      * "üç gün önce gelmiş ama kimse dokunmamış" tam da görülmesi gereken
@@ -77,7 +88,7 @@ export default async function CepPage({
      * hatırlatma.
      */
     prisma.feedback.findMany({
-      where: { businessId: secili.id, status: "yeni" },
+      where: bekleyenKosulu,
       orderBy: { createdAt: "desc" },
       take: 7,
       select: {
@@ -88,6 +99,7 @@ export default async function CepPage({
         contactInfo: true,
       },
     }),
+    prisma.feedback.count({ where: bekleyenKosulu }),
     prisma.rezervasyon.findMany({
       where: {
         businessId: secili.id,
@@ -114,7 +126,6 @@ export default async function CepPage({
     prisma.checklistItem.count({ where: { businessId: secili.id, active: true } }),
   ]);
 
-  const esik = isletme?.notifyThreshold ?? 3;
   const bekleyenTalepler: BekleyenTalep[] = talepler.map((t) => ({
     id: t.id,
     misafirAdi: t.misafirAdi,
@@ -144,7 +155,7 @@ export default async function CepPage({
 
       {anketVar ? (
       <SectionCard
-        title={`Yanıt bekleyen geri bildirimler (${dusukPuanlar.length})`}
+        title={`Yanıt bekleyen geri bildirimler (${bekleyenSayisi})`}
         description="Müşteri hâlâ oradayken dönmek, ertesi gün dönmekten kıyas kabul etmez şekilde değerli."
       >
         {dusukPuanlar.length === 0 ? (

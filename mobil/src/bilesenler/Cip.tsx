@@ -1,12 +1,13 @@
 import { Text, StyleSheet, type StyleProp, type ViewStyle } from "react-native";
 import { Basilabilir } from "./Basilabilir";
+import { Ikon, type IkonAdi } from "./Ikon";
 import { renkler, bosluk, yaricap, fontlar } from "../tasarim";
 
 /**
  * Küçük etiket/filtre düğmesi.
  *
  * İki işi var: seçilebilir filtre (Keşfet'in kategori çubuğu) ve salt
- * okunur rozet (kartın üstündeki "🌿 Bahçe"). Aynı bileşen olmaları
+ * okunur rozet (kartın üstündeki "Bahçe"). Aynı bileşen olmaları
  * bilinçli — ikisi de aynı yükseklik ve yarıçapta olmalı, ayrı yazılınca
  * ilk gözden kaçan şey bu oluyor.
  *
@@ -20,9 +21,12 @@ export function Cip({
   secili = false,
   onPress,
   stil,
+  erisimEtiketi,
 }: {
   metin: string;
-  simge?: string;
+  /** Ekran okuyucu için metinden farklı ad ("₺₺" yerine "Orta fiyatlı"). */
+  erisimEtiketi?: string;
+  simge?: IkonAdi;
   secili?: boolean;
   /** Verilmezse çip basılamaz bir rozet olur. */
   onPress?: () => void;
@@ -30,7 +34,14 @@ export function Cip({
 }) {
   const govde = (
     <>
-      {simge ? <Text style={stiller.simge}>{simge}</Text> : null}
+      {simge ? (
+        <Ikon
+          ad={simge}
+          boyut={onPress ? 14 : 12}
+          renk={secili ? renkler.metin.dugme : onPress ? renkler.metin.govde : renkler.vurgu}
+          kalinlik={2.2}
+        />
+      ) : null}
       <Text
         style={[stiller.metin, secili && stiller.metinSecili]}
         numberOfLines={1}
@@ -57,6 +68,7 @@ export function Cip({
       onPress={onPress}
       olcek={0.93}
       accessibilityRole="button"
+      accessibilityLabel={erisimEtiketi}
       accessibilityState={{ selected: secili }}
       style={[stiller.kap, secili ? stiller.secili : stiller.bos, stil]}
     >
@@ -80,17 +92,18 @@ const stiller = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: renkler.cizgi,
   },
+  // Seçili filtre mürekkep rengi: çınar yeşili "bas, git" düğmelerine
+  // ayrıldı; filtrede de yeşil kullanmak ekranı yeşile boğuyordu.
   secili: {
-    backgroundColor: renkler.vurgu,
+    backgroundColor: renkler.metin.ana,
   },
   /** Salt okunur rozet: kart üstünde durduğu için daha alçak ve sessiz. */
   rozet: {
     height: 26,
     paddingHorizontal: bosluk.s,
-    backgroundColor: renkler.katmanYuksek,
+    backgroundColor: renkler.vurguSoluk,
     opacity: 1,
   },
-  simge: { fontSize: 12 },
   metin: {
     fontFamily: fontlar.orta,
     fontSize: 13,
@@ -98,6 +111,6 @@ const stiller = StyleSheet.create({
   },
   metinSecili: {
     fontFamily: fontlar.yariKalin,
-    color: "#FFFFFF",
+    color: renkler.zemin,
   },
 });

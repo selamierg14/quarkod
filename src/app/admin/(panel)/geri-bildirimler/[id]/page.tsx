@@ -329,7 +329,14 @@ export default async function FeedbackDetailPage({
           >
             {feedback.notifications.length === 0 ? (
               <p className="text-small text-ink-faint">
-                Bu kayıt için bildirim gönderilmedi (puan eşiğin üstünde).
+                {/* Sebep tahmin edilmiyor, hesaplanıyor: önceden her durumda
+                    "eşiğin üstünde" yazıyordu ve eşik 3 iken 2 puanlık kayıtta
+                    da bu çıkıyordu (QA #3). Eşik altındaysa gönderilmeme
+                    sebebi alıcı yokluğu (bildirim tercihi kapalı) ya da
+                    posta servisinin kapalı olması. */}
+                {feedback.overallRating > feedback.business.notifyThreshold
+                  ? `Bu kayıt için bildirim gönderilmedi: puan (${feedback.overallRating}) bildirim eşiğinin (${feedback.business.notifyThreshold}) üstünde.`
+                  : `Puan bildirim eşiğinin (${feedback.business.notifyThreshold}) altında ama gönderim kaydı yok — bildirim almayı açmış bir kullanıcı olmayabilir ya da e-posta servisi o sırada kapalıydı.`}
               </p>
             ) : (
               <ul className="space-y-2 text-small">

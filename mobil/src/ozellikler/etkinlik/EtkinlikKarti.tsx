@@ -3,7 +3,8 @@ import { View, Text, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { Gorsel } from "../../bilesenler/Gorsel";
 import { Basilabilir } from "../../bilesenler/Basilabilir";
-import { renkler, yazi, bosluk, yaricap } from "../../tasarim";
+import { renkler, yazi, bosluk, yaricap, fontlar } from "../../tasarim";
+import { Ikon } from "../../bilesenler/Ikon";
 import type { KullaniciEtkinligi } from "../../api/tipler";
 
 /**
@@ -106,10 +107,16 @@ export function EtkinlikKarti({
                 : `İlgileniyorum, ${etkinlik.ilgiSayisi} kişi ilgileniyor`
             }
           >
+            <Ikon
+              ad="yildiz"
+              boyut={14}
+              renk={etkinlik.ilgilendimMi ? renkler.vurgu : renkler.metin.govde}
+              dolu={etkinlik.ilgilendimMi}
+            />
             <Text
               style={[stiller.ilgiMetni, etkinlik.ilgilendimMi && stiller.ilgiMetniSecili]}
             >
-              {etkinlik.ilgilendimMi ? "★" : "☆"} {etkinlik.ilgiSayisi}
+              {etkinlik.ilgiSayisi}
             </Text>
           </Basilabilir>
         )}
@@ -166,6 +173,9 @@ const stiller = StyleSheet.create({
   acan: { ...yazi.kucuk, fontSize: 11, flex: 1, color: renkler.metin.soluk },
   ilgi: {
     minHeight: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
     paddingHorizontal: bosluk.m,
     paddingVertical: 6,
     borderRadius: yaricap.tam,
@@ -178,13 +188,13 @@ const stiller = StyleSheet.create({
     color: renkler.metin.govde,
     fontVariant: ["tabular-nums"],
   },
-  ilgiMetniSecili: { color: renkler.vurguParlak, fontWeight: "700" },
+  ilgiMetniSecili: { color: renkler.vurgu, fontFamily: fontlar.kalin },
   iptal: {
     minHeight: 0,
     paddingHorizontal: bosluk.m,
     paddingVertical: 6,
     borderRadius: yaricap.tam,
-    backgroundColor: "rgba(255,107,74,0.14)",
+    backgroundColor: renkler.odulSoluk,
   },
-  iptalMetni: { ...yazi.kucuk, fontSize: 12, color: renkler.uyari, fontWeight: "600" },
+  iptalMetni: { ...yazi.kucuk, fontSize: 12, color: renkler.uyari, fontFamily: fontlar.yariKalin },
 });

@@ -2,6 +2,7 @@ import { Store } from "lucide-react";
 import Link from "next/link";
 import { TabLink } from "@/components/ui";
 import { BUSINESS_TYPES, type BusinessType } from "@/lib/cekirdek/constants";
+import { getSession, visibleBusinesses } from "@/lib/kimlik/auth";
 
 /**
  * İşletme ekranlarının ortak başlığı ve sekmeleri.
@@ -13,7 +14,7 @@ import { BUSINESS_TYPES, type BusinessType } from "@/lib/cekirdek/constants";
  */
 export type IsletmeSekmesi = "ayarlar" | "kategoriler" | "masalar" | "qr";
 
-export function IsletmeUst({
+export async function IsletmeUst({
   business,
   aktif,
 }: {
@@ -21,6 +22,11 @@ export function IsletmeUst({
   aktif: IsletmeSekmesi;
 }) {
   const taban = `/admin/isletmeler/${business.id}`;
+  // Tek işletmesi olan kullanıcıda (işletme sorumlusu) "İşletmeler" listesi
+  // tek satırlık ve anlamsız bir ara durak; bağlantı gizleniyor (QA #24).
+  // İkisi de istek başına önbellekli (cache), sayfa zaten çağırıyor.
+  const oturum = await getSession();
+  const listeVar = oturum ? (await visibleBusinesses(oturum)).length > 1 : false;
 
   return (
     <div className="flex flex-col gap-4">
@@ -34,12 +40,14 @@ export function IsletmeUst({
             <Store className="h-5 w-5" />
           </span>
           <div>
-            <Link
-              href="/admin/isletmeler"
-              className="text-caption font-medium text-ink-muted hover:text-ink"
-            >
-              ← İşletmeler
-            </Link>
+            {listeVar ? (
+              <Link
+                href="/admin/isletmeler"
+                className="text-caption font-medium text-ink-muted hover:text-ink"
+              >
+                ← İşletmeler
+              </Link>
+            ) : null}
             <h1 className="mt-0.5 text-title font-semibold text-ink">{business.name}</h1>
             <p className="text-small text-ink-muted">
               {BUSINESS_TYPES[business.type as BusinessType] ?? business.type} ·{" "}

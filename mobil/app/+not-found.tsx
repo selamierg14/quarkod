@@ -1,3 +1,5 @@
+import { iki } from "../src/dil";
+import { Ikon } from "../src/bilesenler/Ikon";
 import { View, Text, StyleSheet } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { renkler, yazi, bosluk } from "../src/tasarim";
@@ -15,15 +17,15 @@ export default function BulunamadiEkrani() {
   const router = useRouter();
   return (
     <>
-      <Stack.Screen options={{ title: "Bulunamadı" }} />
+      <Stack.Screen options={{ title: iki("Bulunamadı", "Not found") }} />
       <View style={stiller.kap}>
-        <Text style={{ fontSize: 44 }}>🧭</Text>
-        <Text style={[yazi.ekranBasligi, { textAlign: "center" }]}>Burası boş çıktı</Text>
+        <Ikon ad="pusula" boyut={48} renk={renkler.vurgu} kalinlik={1.6} />
+        <Text style={[yazi.ekranBasligi, { textAlign: "center" }]}>{iki("Burası boş çıktı", "Nothing here")}</Text>
         <Text style={[yazi.govde, { textAlign: "center" }]}>
-          Aradığın sayfa taşınmış ya da hiç olmamış olabilir.
+          {iki("Aradığın sayfa taşınmış ya da hiç olmamış olabilir.", "The page you're looking for may have moved or never existed.")}
         </Text>
         <View style={{ alignSelf: "stretch" }}>
-          <AnaDugme metin="Keşfet'e dön" onPress={() => router.replace("/kesfet")} />
+          <AnaDugme metin={iki("Keşfet'e dön", "Back to Explore")} onPress={() => router.replace("/kesfet")} />
         </View>
       </View>
     </>

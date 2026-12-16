@@ -1,5 +1,6 @@
 import { Crown } from "lucide-react";
-import { requireSuperadmin } from "@/lib/kimlik/auth";
+import { trIcerir } from "@/lib/cekirdek/text";
+import { requirePlatformSayfasi } from "@/lib/kimlik/auth";
 import { prisma } from "@/lib/cekirdek/db";
 import { PageHeader, Pagination, SectionCard, buttonClass } from "@/components/ui";
 import { aralikMetni, cubukGosterilsinMi, sayfaDurumu, toplamSayfa } from "@/lib/cekirdek/sayfalama";
@@ -19,18 +20,23 @@ export default async function PlusPage({
 }: {
   searchParams: Promise<{ ara?: string; sayfa?: string; boyut?: string }>;
 }) {
-  await requireSuperadmin();
+  await requirePlatformSayfasi();
   const sorgu = await searchParams;
   const arama = (sorgu.ara ?? "").trim();
 
   const kosul = arama
     ? {
         OR: [
-          { username: { contains: arama, mode: "insensitive" as const } },
-          { name: { contains: arama, mode: "insensitive" as const } },
+          ...trIcerir("username", arama),
+          ...trIcerir("name", arama),
         ],
       }
-    : { plusUyeMi: true };
+    : // Yalnızca GEÇERLİ üyeler: bitişi geçmiş kullanıcılar "üye" listesinde
+      // ve "Kaldır" düğmesiyle görünüyordu (QA #15).
+      {
+        plusUyeMi: true,
+        OR: [{ plusBitis: null }, { plusBitis: { gt: new Date() } }],
+      };
 
   // Eskiden sabit 30 kayıt: 31. Plus üyesi hiçbir ekranda görünmüyordu.
   const toplam = await prisma.appUser.count({ where: kosul });
@@ -105,8 +111,13 @@ export default async function PlusPage({
                         Plus üyesi
                       </span>
                     ) : null}
-                    <PlusYapForm appUserId={k.id} />
-                    {k.plusUyeMi ? <PlusKaldirButonu appUserId={k.id} /> : null}
+                    {!gecerli && k.plusUyeMi ? (
+                      <span className="rounded-chip bg-sunken px-2.5 py-1 text-caption font-medium text-ink-muted">
+                        Süresi doldu
+                      </span>
+                    ) : null}
+                    <PlusYapForm appUserId={k.id} uye={gecerli} />
+                    {gecerli ? <PlusKaldirButonu appUserId={k.id} /> : null}
                   </div>
                 </li>
               );

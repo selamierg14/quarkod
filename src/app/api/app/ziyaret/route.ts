@@ -10,26 +10,17 @@ import {
 } from "@/lib/biyerlere/ziyaret";
 import { rozetleriDegerlendir } from "@/lib/biyerlere/rozet-verme";
 import { seviye } from "@/lib/biyerlere/rozet";
+import { acilmasiGerekenKuponVarMi, sadakatDurumuHesapla } from "@/lib/biyerlere/sadakat";
 import {
-  SADAKAT_ESIGI,
-  acilmasiGerekenKuponVarMi,
-  sadakatDurumuHesapla,
-} from "@/lib/biyerlere/sadakat";
+  SADAKAT_KUPON_ONEKI,
+  SADAKAT_SECIMI,
+  sadakatAyari,
+} from "@/lib/biyerlere/sadakat-ayar";
 import { ROTA_TAMAMLAMA_PUANI, rotalariDegerlendir } from "@/lib/biyerlere/rota-tamamlama";
 import { apiHata, appKullaniciGerekli, govdeOku, metin } from "@/lib/kimlik/app-api";
 import { SINIRLAR, hizSiniriMesaji, hizSiniriUygula } from "@/lib/kimlik/hiz-siniri";
-import { KUPON_AKTIF } from "@/lib/biyerlere/kupon";
-
 /** Sadakat hediyesi kuponunun geçerlilik süresi. */
 const SADAKAT_KUPON_GECERLILIK_GUN = 30;
-
-/**
- * Sadakat kuponlarının kod öneki.
- *
- * Hem üretimde hem "kaç kupon açılmış" sorgusunda kullanılıyor; iki yerde
- * ayrı yazılsaydı biri değişince sayım sessizce sıfıra düşerdi.
- */
-const SADAKAT_KUPON_ONEKI = "SADAKAT-";
 
 /** İşlemi geri almak için kullanılan iç sinyal — dışarı sızmıyor. */
 class BeklemeSuresiHatasi extends Error {}
@@ -81,7 +72,7 @@ export async function POST(request: Request) {
         OR: [{ expiresAt: null }, { expiresAt: { gt: simdi } }],
       },
     },
-    select: { id: true, name: true, latitude: true, longitude: true },
+    select: { id: true, name: true, latitude: true, longitude: true, ...SADAKAT_SECIMI },
   });
   if (!mekan) return apiHata("Mekan bulunamadı.", 404);
 
@@ -213,59 +204,64 @@ export async function POST(request: Request) {
   // yeni kaydı da sayıyor (ör. ilk ziyarette "İlk Adım").
   const rozetSonucu = await rozetleriDegerlendir(oturum.kullanici.id);
 
-  // Sadakat damga kartı: bu mekandaki TOPLAM doğrulanmış ziyaret sayısı
-  // (yeni kayıt dahil) eşiği tam bu ziyarette geçtiyse bir kupon açılır.
-  // Kupon businessId taşıyor (bkz. lib/davet.ts'teki puan/kupon ayrımı) —
-  // sadakat tek bir mekana bağlı olduğu için burada kupon anlamlı.
-  const buMekandakiZiyaretSayisi = await prisma.appVisit.count({
-    where: { appUserId: oturum.kullanici.id, businessId: mekan.id },
-  });
-  const sadakat = sadakatDurumuHesapla(buMekandakiZiyaretSayisi, SADAKAT_ESIGI);
-  let sadakatKuponu: { id: string; indirim: string } | null = null;
+  // Sadakat damga kartı — YALNIZCA işletme açtıysa (bkz.
+  // lib/biyerlere/sadakat-ayar.ts). Sayılan ziyaretler sadakatin açıldığı
+  // andan sonrakiler; kupon sayımı da aynı pencerede, böylece kapatıp
+  // yeniden açmak kartı temiz bir sayfadan başlatıyor.
+  const ayar = sadakatAyari(mekan);
+  let sadakatYaniti: {
+    damgaSayisi: number;
+    esik: number;
+    kalanZiyaret: number;
+    odul: string;
+    kazanilanKupon: { id: string; indirim: string } | null;
+  } | null = null;
 
-  /**
-   * Kupon "eşiği tam bu ziyarette geçti mi" koşuluyla DEĞİL, "hak edilen
-   * kadar kupon açılmış mı" koşuluyla üretiliyor.
-   *
-   * Eski hâlde kupon yazımı ziyaret işleminin DIŞINDAydı ve tek bir anlık
-   * koşula bağlıydı: yazma herhangi bir sebeple düşerse (bağlantı kopması,
-   * zaman aşımı) kullanıcı on ziyareti tamamlamış ama kuponsuz kalıyordu —
-   * üstelik telafisi yoktu, çünkü bir sonraki ziyarette sayı 11 olup
-   * `11 % 10 = 1` veriyor ve eşik koşulu bir daha asla sağlanmıyordu.
-   *
-   * Şimdi "tamamlanan kart sayısı" ile "bu mekan için açılmış sadakat
-   * kuponu sayısı" karşılaştırılıyor: işlem hem tekrarlanabilir
-   * (idempotent) hem de kendini onarır — kaçan kupon bir sonraki
-   * ziyarette açılır.
-   */
-  // Kupon ve sadakat kapalıyken sayım sorgusu da atlanıyor — kapalı bir
-  // özellik için her ziyarette veritabanına gitmenin karşılığı yok
-  // (bkz. lib/biyerlere/kupon.ts).
-  const acilmisKupon = KUPON_AKTIF
-    ? await prisma.coupon.count({
+  if (ayar) {
+    const pencere = { gte: ayar.baslangic };
+    const [ziyaretSayisi, acilmisKupon] = await Promise.all([
+      prisma.appVisit.count({
+        where: { appUserId: oturum.kullanici.id, businessId: mekan.id, createdAt: pencere },
+      }),
+      prisma.coupon.count({
         where: {
           appUserId: oturum.kullanici.id,
           businessId: mekan.id,
           code: { startsWith: SADAKAT_KUPON_ONEKI },
+          createdAt: pencere,
         },
-      })
-    : 0;
+      }),
+    ]);
+    const durum = sadakatDurumuHesapla(ziyaretSayisi, ayar.esik);
 
-  if (
-    KUPON_AKTIF &&
-    acilmasiGerekenKuponVarMi(buMekandakiZiyaretSayisi, acilmisKupon, SADAKAT_ESIGI)
-  ) {
-    const kupon = await prisma.coupon.create({
-      data: {
-        businessId: mekan.id,
-        appUserId: oturum.kullanici.id,
-        code: `${SADAKAT_KUPON_ONEKI}${randomBytes(6).toString("hex")}`,
-        discount: "Ücretsiz kahve (sadakat ödülü)",
-        expiresAt: new Date(Date.now() + SADAKAT_KUPON_GECERLILIK_GUN * 24 * 60 * 60 * 1000),
-      },
-      select: { id: true, discount: true },
-    });
-    sadakatKuponu = { id: kupon.id, indirim: kupon.discount };
+    /**
+     * Kupon "eşiği tam bu ziyarette geçti mi" koşuluyla DEĞİL, "hak
+     * edilen kadar kupon açılmış mı" koşuluyla üretiliyor: yazma bir
+     * sebeple düşerse kaçan kupon bir sonraki ziyarette açılıyor
+     * (idempotent ve kendini onaran).
+     */
+    let kazanilanKupon: { id: string; indirim: string } | null = null;
+    if (acilmasiGerekenKuponVarMi(ziyaretSayisi, acilmisKupon, ayar.esik)) {
+      const kupon = await prisma.coupon.create({
+        data: {
+          businessId: mekan.id,
+          appUserId: oturum.kullanici.id,
+          code: `${SADAKAT_KUPON_ONEKI}${randomBytes(6).toString("hex")}`,
+          discount: `${ayar.odul} (sadakat ödülü)`,
+          expiresAt: new Date(Date.now() + SADAKAT_KUPON_GECERLILIK_GUN * 24 * 60 * 60 * 1000),
+        },
+        select: { id: true, discount: true },
+      });
+      kazanilanKupon = { id: kupon.id, indirim: kupon.discount };
+    }
+
+    sadakatYaniti = {
+      damgaSayisi: durum.damgaSayisi,
+      esik: durum.esik,
+      kalanZiyaret: durum.kalanZiyaret,
+      odul: ayar.odul,
+      kazanilanKupon,
+    };
   }
 
   return NextResponse.json(
@@ -283,21 +279,9 @@ export async function POST(request: Request) {
       yeniRozetler: rozetSonucu.yeniRozetler,
       toplamPuan: rozetSonucu.toplamPuan,
       seviye: seviye(rozetSonucu.toplamPuan),
-      // Kupon/sadakat kapalıyken alan HİÇ GÖNDERİLMİYOR (bkz.
-      // lib/biyerlere/kupon.ts). Sıfırlarla doldurulmuş bir nesne
-      // göndermek, uygulamada "0/10 damga" diye boş bir ilerleme çubuğu
-      // çizdirirdi; alanın yokluğu ise doğal olarak hiçbir şey çizmiyor.
-      ...(KUPON_AKTIF
-        ? {
-            sadakat: {
-              damgaSayisi: sadakat.damgaSayisi,
-              esik: sadakat.esik,
-              kalanZiyaret: sadakat.kalanZiyaret,
-              // Doluysa cüzdanda hemen görünsün diye kuponun kendisi de dönüyor.
-              kazanilanKupon: sadakatKuponu,
-            },
-          }
-        : {}),
+      // Sadakat kapalıysa alan HİÇ GÖNDERİLMİYOR: sıfırlarla dolu bir
+      // nesne uygulamada "0/10 damga" diye boş bir çubuk çizdirirdi.
+      ...(sadakatYaniti ? { sadakat: sadakatYaniti } : {}),
       // Bu ziyaretle tamamlanan rota(lar) — genelde 0 ya da 1 eleman, iki
       // ayrı rotanın son durağı aynı ziyaret olması nadir ama imkansız
       // değil, o yüzden liste.

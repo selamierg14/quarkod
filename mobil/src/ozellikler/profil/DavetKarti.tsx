@@ -2,10 +2,9 @@ import { useState } from "react";
 import { View, Text, StyleSheet, Share, Platform } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
-import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
-import { renkler, yazi, bosluk, yaricap, golge, isima } from "../../tasarim";
+import { renkler, yazi, bosluk, yaricap, golge, isima, fontlar } from "../../tasarim";
 import { Basilabilir } from "../../bilesenler/Basilabilir";
 import { API_TABAN } from "../../api/istemci";
 
@@ -57,15 +56,9 @@ export function DavetKarti({
 
   return (
     <Animated.View entering={FadeInDown.delay(200).duration(420).springify()}>
-      <View style={[stiller.kap, golge("l", renkler.vurgu)]}>
-        <LinearGradient
-          colors={["rgba(124,107,255,0.35)", "rgba(236,72,153,0.14)"]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
+      <View style={[stiller.kap, golge("s")]}>
 
-        <Text style={stiller.baslik}>Arkadaşını davet et, ikiniz de kazanın 🎁</Text>
+        <Text style={stiller.baslik}>Arkadaşını davet et, ikiniz de kazanın</Text>
         <Text style={stiller.aciklama}>
           Davet kodunla kaydolan arkadaşın ve sen 100&apos;er puan kazanırsınız.
           {davetEdilenSayisi > 0 ? ` Şimdiye kadar ${davetEdilenSayisi} kişi davet ettin.` : ""}
@@ -74,7 +67,7 @@ export function DavetKarti({
         <Basilabilir style={stiller.kodKutusu} onPress={kopyala} titresim="yok">
           <Text style={stiller.kod}>{davetKodu}</Text>
           <Text style={stiller.kopyalaMetni}>
-            {kopyalandi ? "Kopyalandı ✓" : "Kodu kopyala"}
+            {kopyalandi ? "Kopyalandı" : "Kodu kopyala"}
           </Text>
         </Basilabilir>
 
@@ -107,7 +100,7 @@ const stiller = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "rgba(255,255,255,0.10)",
+    backgroundColor: renkler.vurguSoluk,
     borderRadius: yaricap.m,
     paddingHorizontal: bosluk.l,
     minHeight: 48,
@@ -115,8 +108,9 @@ const stiller = StyleSheet.create({
   kod: {
     ...yazi.kartBasligi,
     fontSize: 16,
+    fontFamily: fontlar.kod,
     letterSpacing: 2,
-    fontVariant: ["tabular-nums"],
+    color: renkler.vurgu,
   },
   kopyalaMetni: { ...yazi.kucuk, color: renkler.metin.govde },
   paylasButonu: {

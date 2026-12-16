@@ -23,8 +23,6 @@ export const dynamic = "force-dynamic";
  * okuyor, 200 döndürüp gövdeye "hata" yazmak alarm üretmez.
  */
 export async function GET() {
-  const baslangic = Date.now();
-
   // En ucuz gerçek kontrol: bağlantı açılıyor ve sorgu dönüyor mu.
   // `count` yerine `SELECT 1`: tablo boyutundan bağımsız, sabit maliyet.
   let veritabani: "ok" | "hata" = "ok";
@@ -38,12 +36,10 @@ export async function GET() {
   const saglikli = veritabani === "ok" && eksikAyar === 0;
 
   return NextResponse.json(
-    {
-      durum: saglikli ? "saglikli" : "sorunlu",
-      veritabani,
-      eksikAyarSayisi: eksikAyar,
-      gecikmeMs: Date.now() - baslangic,
-    },
+    // Yalnızca "ayakta mı" — bileşen adı, eksik ayar sayısı ve gecikme
+    // herkese açık uçta gereksiz iç bilgi (QA #21). Ayrıntı girişli Sistem
+    // sağlığı ekranında; izleme servisleri zaten durum koduna bakıyor.
+    { durum: saglikli ? "saglikli" : "sorunlu" },
     {
       status: saglikli ? 200 : 503,
       // Ara katmanlar bu yanıtı önbelleğe alırsa kontrol anlamını yitirir.

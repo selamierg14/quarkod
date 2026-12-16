@@ -38,8 +38,8 @@ export default async function BusinessListPage({
   // verdiği "panel tam olarak o müşterinin gördüğü hale gelir" sözü
   // burada tutmuyordu: sysadmin bir hesabı görüntülerken işletme ekleme
   // formu hiç görünmüyordu.
-  const isletmeEklenebilir =
-    user.role === "owner" || (await actingAccountId(user)) !== null;
+  const aktifHesapId = await actingAccountId(user);
+  const isletmeEklenebilir = user.role === "owner" || aktifHesapId !== null;
 
   // İşletme başına üç ayrı sorgu yerine üç toplu sorgu: 10 işletmede
   // 31 sorgudan 4'e iner.
@@ -75,7 +75,11 @@ export default async function BusinessListPage({
         ikon={<Store className="h-4 w-4" aria-hidden="true" />}
         renk="rose"
         title="İşletmeler"
-        description="Hesabınıza bağlı şubeler; QR kodları, kategoriler ve marka ayarları her birinin kendi sayfasında."
+        description={
+          user.role === "superadmin" && !aktifHesapId
+            ? "Platformdaki bütün işletmeler; QR kodları, kategoriler ve marka ayarları her birinin kendi sayfasında."
+            : "Hesabınıza bağlı şubeler; QR kodları, kategoriler ve marka ayarları her birinin kendi sayfasında."
+        }
       />
 
       {businesses.length === 0 ? (
@@ -122,7 +126,7 @@ export default async function BusinessListPage({
 
                   <span className="mt-4 flex flex-wrap gap-1.5">
                     <span className="rounded-chip bg-indigo-50 px-2 py-1 text-caption font-semibold text-indigo-700">
-                      {tables.get(business.id) ?? 0} QR noktası
+                      {tables.get(business.id) ?? 0} açık QR noktası
                     </span>
                     <span className="rounded-chip bg-amber-50 px-2 py-1 text-caption font-semibold text-amber-700">
                       {categories.get(business.id) ?? 0} kategori
