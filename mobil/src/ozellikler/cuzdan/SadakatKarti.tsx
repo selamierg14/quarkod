@@ -1,3 +1,4 @@
+import { iki } from "../../dil";
 import { useEffect } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -56,8 +57,8 @@ export function SadakatKarti({ kart, sira = 0 }: { kart: Kart; sira?: number }) 
           </Text>
           <Text style={[yazi.kucuk, hazir && { color: renkler.odul, fontFamily: fontlar.yariKalin }]}>
             {hazir
-              ? "Kart doldu — kuponun cüzdanında"
-              : `${kart.kalanZiyaret} ziyaret sonra: ${kart.odul ?? "ücretsiz kahve"}`}
+              ? iki("Kart doldu — kuponun cüzdanında", "Card complete — your coupon is in your wallet")
+              : iki(`${kart.kalanZiyaret} ziyaret sonra: ${kart.odul ?? "ücretsiz kahve"}`, `${kart.kalanZiyaret} more visits: ${kart.odul ?? "free coffee"}`)}
           </Text>
         </View>
         <View style={stiller.sayac}>

@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import { api } from "./api/istemci";
+
 /**
  * Uygulamada açık/kapalı özellikler.
  *
@@ -28,3 +31,42 @@ export const KUPON_AKTIF = false;
  * olduğu gibi duruyor.
  */
 export const BULUSMA_AKTIF = false;
+
+/**
+ * SMS'e bağlı özellikler (şifre sıfırlama, kurtarma numarası) — sunucudan
+ * okunuyor, sabit değil.
+ *
+ * İlk sürüm SMS sağlayıcısı olmadan çıkıyor: kod hiç gelmeyeceği için bu
+ * ekranları göstermek kullanıcıyı boş yere bekletirdi. Sağlayıcı sunucuya
+ * eklendiği an yayındaki sürümlerde de görünür hâle gelsin diye bayrak
+ * `/api/app/ozellikler`'den geliyor. Cevap gelene kadar ve hata olursa
+ * kapalı sayılıyor.
+ */
+let smsOnbellek: boolean | null = null;
+let smsIstegi: Promise<boolean> | null = null;
+
+function smsSor(): Promise<boolean> {
+  smsIstegi ??= api
+    .acikGet<{ sms: boolean }>("/api/app/ozellikler")
+    .then((s) => (smsOnbellek = s.ok && s.veri.sms === true))
+    .catch(() => false)
+    .finally(() => {
+      // Başarısız istek kalıcı olarak "kapalı" kilitlenmesin.
+      if (smsOnbellek === null) smsIstegi = null;
+    });
+  return smsIstegi;
+}
+
+export function useSmsAktif(): boolean {
+  const [aktif, setAktif] = useState(smsOnbellek ?? false);
+  useEffect(() => {
+    let iptal = false;
+    void smsSor().then((v) => {
+      if (!iptal) setAktif(v);
+    });
+    return () => {
+      iptal = true;
+    };
+  }, []);
+  return aktif;
+}

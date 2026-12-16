@@ -1,3 +1,4 @@
+import { iki } from "../src/dil";
 import { useState } from "react";
 import { View, Text, StyleSheet, FlatList, RefreshControl, Linking } from "react-native";
 import { useRouter } from "expo-router";
@@ -15,7 +16,7 @@ import { onayIste } from "../src/bilesenler/onay";
 import type { RezervasyonKaydi, RezervasyonListesiYaniti } from "../src/api/tipler";
 
 /**
- * "Rezervasyonlarım" — talebin nerede olduğunu gösteren tek yer.
+ * iki("Rezervasyonlarım", "My bookings") — talebin nerede olduğunu gösteren tek yer.
  *
  * Talep mekanın onayına düştüğü için kullanıcının cevabı beklemesi
  * gerekiyor; bu ekran olmadan "onaylandı mı" sorusunun cevabı hiçbir
@@ -37,7 +38,7 @@ export default function RezervasyonlarimEkrani() {
     const onay = await onayIste(
       "Rezervasyonu iptal et",
       `${kayit.mekan.ad} · ${tarihMetni(kayit.baslangic)} rezervasyonun iptal edilecek.`,
-      "İptal et",
+      iki("İptal et", "Cancel booking"),
     );
     if (!onay) return;
 
@@ -49,7 +50,7 @@ export default function RezervasyonlarimEkrani() {
     // Sunucu son sözü söylüyor (saat geçmiş olabilir); liste tazeleniyor.
     await yenile();
     if (!sonuc.ok) {
-      await onayIste("İptal edilemedi", sonuc.hata, "Tamam");
+      await onayIste(iki("İptal edilemedi", "Couldn't cancel"), sonuc.hata, "Tamam");
     }
   }
 
@@ -57,13 +58,13 @@ export default function RezervasyonlarimEkrani() {
     return (
       <View style={stiller.kap}>
         <View style={{ paddingTop: guvenliAlan.top + bosluk.s }}>
-          <EkranBasligi baslik="Rezervasyonlarım" onGeri={() => router.back()} />
+          <EkranBasligi baslik={iki("Rezervasyonlarım", "My bookings")} onGeri={() => router.back()} />
         </View>
         <BosDurum
           cizim="cuzdan"
-          baslik="Giriş yapmalısın"
-          aciklama="Rezervasyonların hesabına bağlı."
-          butonMetni="Giriş yap"
+          baslik={iki("Giriş yapmalısın", "Please sign in")}
+          aciklama={iki("Rezervasyonların hesabına bağlı.", "Your bookings are linked to your account.")}
+          butonMetni={iki("Giriş yap", "Sign in")}
           onButon={() => router.replace("/giris")}
         />
       </View>
@@ -77,7 +78,7 @@ export default function RezervasyonlarimEkrani() {
   return (
     <View style={stiller.kap}>
       <View style={{ paddingTop: guvenliAlan.top + bosluk.s }}>
-        <EkranBasligi baslik="Rezervasyonlarım" onGeri={() => router.back()} />
+        <EkranBasligi baslik={iki("Rezervasyonlarım", "My bookings")} onGeri={() => router.back()} />
       </View>
 
       {!veri && yenileniyor ? (
@@ -88,9 +89,9 @@ export default function RezervasyonlarimEkrani() {
       ) : kayitlar.length === 0 ? (
         <BosDurum
           cizim="cuzdan"
-          baslik="Henüz rezervasyonun yok"
-          aciklama="Bir mekan sayfasında “Masa ayırt” diyerek yer ayırtabilirsin."
-          butonMetni="Keşfet'e git"
+          baslik={iki("Henüz rezervasyonun yok", "No bookings yet")}
+          aciklama={iki("Bir mekan sayfasında “Masa ayırt” diyerek yer ayırtabilirsin.", "Tap “Book a table” on a venue page to make one.")}
+          butonMetni={iki("Keşfet'e git", "Go to Explore")}
           onButon={() => router.replace("/(sekmeler)/kesfet")}
         />
       ) : (
@@ -161,7 +162,7 @@ function Kart({
             onPress={() => void Linking.openURL(`tel:${kayit.mekan.telefon}`)}
             titresim="hafif"
           >
-            <Text style={stiller.ikincilMetin}>Mekanı ara</Text>
+            <Text style={stiller.ikincilMetin}>{iki("Mekanı ara", "Call the venue")}</Text>
           </Basilabilir>
         ) : null}
         {kayit.iptalEdilebilir ? (
@@ -172,7 +173,7 @@ function Kart({
             titresim="orta"
           >
             <Text style={[stiller.ikincilMetin, { color: renkler.uyari }]}>
-              {iptalEdiliyor ? "İptal ediliyor…" : "İptal et"}
+              {iptalEdiliyor ? iki("İptal ediliyor…", "Cancelling…") : iki("İptal et", "Cancel booking")}
             </Text>
           </Basilabilir>
         ) : null}

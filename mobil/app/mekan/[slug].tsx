@@ -30,7 +30,7 @@ import {
   puanMetni,
   turAdi,
 } from "../../src/ozellikler/mekan/etiketler";
-import { t } from "../../src/dil";
+import { t, iki } from "../../src/dil";
 
 /**
  * Mekan detay ekranı.
@@ -93,7 +93,7 @@ export default function MekanEkrani() {
   };
 
   /**
-   * Hata ekranı SEBEBE GÖRE ayrılıyor. Önceden her hata "Mekan bulunamadı"
+   * Hata ekranı SEBEBE GÖRE ayrılıyor. Önceden her hata iki("Mekan bulunamadı", "Venue not found")
    * diyordu — bağlantı koptuğunda da. Kullanıcı mekanın kapandığını ya da
    * silindiğini sanıyor, oysa yapması gereken yalnızca tekrar denemekti.
    */
@@ -101,14 +101,14 @@ export default function MekanEkrani() {
     return (
       <View style={[stiller.merkez, { paddingTop: guvenliAlan.top }]}>
         <Text style={yazi.bolumBasligi}>
-          {cevrimdisi ? "Bağlantı kurulamadı" : "Mekan bulunamadı"}
+          {cevrimdisi ? iki("Bağlantı kurulamadı", "Couldn't connect") : iki("Mekan bulunamadı", "Venue not found")}
         </Text>
         <Text style={[yazi.govde, { textAlign: "center" }]}>
-          {cevrimdisi ? "İnternetini kontrol edip tekrar dene." : hata}
+          {cevrimdisi ? iki("İnternetini kontrol edip tekrar dene.", "Check your connection and try again.") : hata}
         </Text>
         {cevrimdisi ? (
           <Basilabilir style={stiller.anaButon} onPress={yenile} titresim="orta">
-            <Text style={yazi.buton}>Tekrar dene</Text>
+            <Text style={yazi.buton}>{iki("Tekrar dene", "Try again")}</Text>
           </Basilabilir>
         ) : null}
         <Basilabilir
@@ -116,7 +116,7 @@ export default function MekanEkrani() {
           onPress={geri}
           titresim="orta"
         >
-          <Text style={cevrimdisi ? yazi.butonIkincil : yazi.buton}>Geri dön</Text>
+          <Text style={cevrimdisi ? yazi.butonIkincil : yazi.buton}>{iki("Geri dön", "Go back")}</Text>
         </Basilabilir>
       </View>
     );
@@ -173,7 +173,7 @@ export default function MekanEkrani() {
 
   function paylas() {
     void Share.share({
-      message: `${mekan.ad} — Biyerlere'de keşfet: ${API_TABAN}/mekan/${mekan.slug}`,
+      message: iki(`${mekan.ad} — Biyerlere'de keşfet: ${API_TABAN}/mekan/${mekan.slug}`, `${mekan.ad} — discover it on Biyerlere: ${API_TABAN}/mekan/${mekan.slug}`),
     });
   }
 
@@ -214,7 +214,7 @@ export default function MekanEkrani() {
               {mekan.biyerlerePlusOrtagi ? (
                 <View style={stiller.plusRozeti}>
                   <Ikon ad="tac" boyut={11} renk={renkler.odul} kalinlik={2.4} />
-                  <Text style={stiller.plusMetni}>Plus ortağı</Text>
+                  <Text style={stiller.plusMetni}>{iki("Plus ortağı", "Plus partner")}</Text>
                 </View>
               ) : null}
             </View>
@@ -229,11 +229,11 @@ export default function MekanEkrani() {
                 <Text style={stiller.puan}>
                   {puan}
                   <Text style={stiller.soluk}>
-                    {"  "}({mekan.degerlendirmeSayisi} değerlendirme)
+                    {"  "}({mekan.degerlendirmeSayisi} {iki("değerlendirme", mekan.degerlendirmeSayisi === 1 ? "review" : "reviews")})
                   </Text>
                 </Text>
               ) : (
-                <Text style={stiller.soluk}>Henüz puanlanmamış</Text>
+                <Text style={stiller.soluk}>{iki("Henüz puanlanmamış", "Not rated yet")}</Text>
               )}
               {fiyat ? <Text style={stiller.soluk}>·  {fiyat}</Text> : null}
             </View>
@@ -257,7 +257,7 @@ export default function MekanEkrani() {
           <View style={stiller.aksiyonSatiri}>
             {konumVar ? (
               <AksiyonDugmesi
-                etiket="Yol tarifi"
+                etiket={iki("Yol tarifi", "Directions")}
                 ikon="yolTarifi"
                 birincil
                 onPress={yolTarifi}
@@ -265,7 +265,7 @@ export default function MekanEkrani() {
             ) : null}
             {mekan.telefon ? (
               <AksiyonDugmesi
-                etiket="Ara"
+                etiket={iki("Ara", "Call")}
                 ikon="telefon"
                 onPress={() => void Linking.openURL(`tel:${mekan.telefon}`)}
               />
@@ -283,7 +283,7 @@ export default function MekanEkrani() {
                 olan güveni bitirir. */}
             {mekan.rezervasyonAcik ? (
               <AksiyonDugmesi
-                etiket="Masa ayırt"
+                etiket={iki("Masa ayırt", "Book a table")}
                 ikon="yemek"
                 onPress={() =>
                   router.push({
@@ -299,7 +299,7 @@ export default function MekanEkrani() {
                     başlıyor: "nerede buluşalım" kararı zaten burada veriliyor,
                     formun içinde 52 mekanlık bir seçiciyle tekrar sorulmuyor. */}
                 <AksiyonDugmesi
-                  etiket="Buluşma aç"
+                  etiket={iki("Buluşma aç", "Start a meetup")}
                   ikon="kisiler"
                   onPress={() =>
                     router.push({
@@ -317,7 +317,7 @@ export default function MekanEkrani() {
               <View style={stiller.etkinlikKarti}>
                 <View style={stiller.etkinlikEtiketSatiri}>
                   <Ikon ad="alev" boyut={13} renk={renkler.odul} kalinlik={2.4} />
-                  <Text style={stiller.etkinlikEtiketi}>BU HAFTA</Text>
+                  <Text style={stiller.etkinlikEtiketi}>{iki("BU HAFTA", "THIS WEEK")}</Text>
                 </View>
                 <Text style={stiller.etkinlikBasligi}>{etkinlik.baslik}</Text>
                 {etkinlik.aciklama ? (

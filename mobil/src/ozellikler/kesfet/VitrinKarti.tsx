@@ -1,3 +1,4 @@
+import { iki } from "../../dil";
 import { View, Text, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeIn } from "react-native-reanimated";
@@ -37,10 +38,10 @@ export function VitrinKarti({
   const mesafe = mesafeMetni(mekan.mesafeMetre);
 
   const ustEtiket = mekan.sponsorluMu
-    ? "ÖNE ÇIKAN"
+    ? iki("ÖNE ÇIKAN", "FEATURED")
     : etkinlik
-      ? "BU HAFTA"
-      : "BUGÜN NEREYE?";
+      ? iki("BU HAFTA", "THIS WEEK")
+      : iki("BUGÜN NEREYE?", "WHERE TO TODAY?");
 
   return (
     <Animated.View entering={FadeIn.duration(420)} style={{ paddingHorizontal: bosluk.xl }}>

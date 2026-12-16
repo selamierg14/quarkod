@@ -1,6 +1,14 @@
 import { useState } from "react";
-import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+} from "react-native";
 import { useRouter } from "expo-router";
+import { useSmsAktif } from "../src/ozellikler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { renkler, yazi, bosluk, fontlar } from "../src/tasarim";
@@ -20,6 +28,7 @@ import { t, iki } from "../src/dil";
  */
 export default function GirisEkrani() {
   const router = useRouter();
+  const smsAktif = useSmsAktif();
   const guvenliAlan = useSafeAreaInsets();
   const girisYap = useOturum((s) => s.girisYap);
 
@@ -57,9 +66,19 @@ export default function GirisEkrani() {
         }}
         keyboardShouldPersistTaps="handled"
       >
-        <Animated.View entering={FadeInDown.duration(420).springify()} style={{ gap: bosluk.xs }}>
-          <Text style={yazi.ekranBasligi}>{iki("Tekrar hoş geldin", "Welcome back")}</Text>
-          <Text style={yazi.govde}>{iki("Şehrindeki mekanları keşfetmeye devam et.", "Keep discovering places in your city.")}</Text>
+        <Animated.View
+          entering={FadeInDown.duration(420).springify()}
+          style={{ gap: bosluk.xs }}
+        >
+          <Text style={yazi.ekranBasligi}>
+            {iki("Tekrar hoş geldin", "Welcome back")}
+          </Text>
+          <Text style={yazi.govde}>
+            {iki(
+              "Şehrindeki mekanları keşfetmeye devam et.",
+              "Keep discovering places in your city.",
+            )}
+          </Text>
         </Animated.View>
 
         <Animated.View
@@ -88,14 +107,18 @@ export default function GirisEkrani() {
 
           {/* Şifre alanının hemen altında: şifresini hatırlamadığını
               anladığı an tam burası. */}
-          <Basilabilir
-            onPress={() => router.push("/sifremi-unuttum")}
-            style={stiller.metinBaglanti}
-            olcek={0.96}
-            accessibilityRole="link"
-          >
-            <Text style={stiller.baglantiMetni}>{iki("Şifremi unuttum", "Forgot password")}</Text>
-          </Basilabilir>
+          {smsAktif ? (
+            <Basilabilir
+              onPress={() => router.push("/sifremi-unuttum")}
+              style={stiller.metinBaglanti}
+              olcek={0.96}
+              accessibilityRole="link"
+            >
+              <Text style={stiller.baglantiMetni}>
+                {iki("Şifremi unuttum", "Forgot password")}
+              </Text>
+            </Basilabilir>
+          ) : null}
 
           <HataMetni mesaj={hata} />
 
@@ -118,14 +141,18 @@ export default function GirisEkrani() {
         </Animated.View>
 
         <View style={stiller.altSatir}>
-          <Text style={yazi.govde}>{iki("Hesabın yok mu?", "No account yet?")}</Text>
+          <Text style={yazi.govde}>
+            {iki("Hesabın yok mu?", "No account yet?")}
+          </Text>
           <Basilabilir
             onPress={() => router.replace("/kayit")}
             style={stiller.metinBaglanti}
             olcek={0.96}
             accessibilityRole="link"
           >
-            <Text style={stiller.baglantiMetni}>{iki("Ücretsiz kaydol", "Sign up free")}</Text>
+            <Text style={stiller.baglantiMetni}>
+              {iki("Ücretsiz kaydol", "Sign up free")}
+            </Text>
           </Basilabilir>
         </View>
       </ScrollView>
@@ -134,8 +161,16 @@ export default function GirisEkrani() {
 }
 
 const stiller = StyleSheet.create({
-  metinBaglanti: { minHeight: 36, alignSelf: "flex-start", justifyContent: "center" },
-  baglantiMetni: { ...yazi.govde, color: renkler.vurguParlak, fontFamily: fontlar.yariKalin },
+  metinBaglanti: {
+    minHeight: 36,
+    alignSelf: "flex-start",
+    justifyContent: "center",
+  },
+  baglantiMetni: {
+    ...yazi.govde,
+    color: renkler.vurguParlak,
+    fontFamily: fontlar.yariKalin,
+  },
   altSatir: {
     flexDirection: "row",
     alignItems: "center",

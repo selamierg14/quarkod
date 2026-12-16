@@ -1,3 +1,4 @@
+import { dil, iki } from "../src/dil";
 import { useMemo, useState } from "react";
 import {
   View,
@@ -41,7 +42,10 @@ export default function RezervasyonEkrani() {
   const guvenliAlan = useSafeAreaInsets();
   const router = useRouter();
   const girisli = useOturum((s) => s.durum === "girisli");
-  const { slug, mekanAd } = useLocalSearchParams<{ slug: string; mekanAd?: string }>();
+  const { slug, mekanAd } = useLocalSearchParams<{
+    slug: string;
+    mekanAd?: string;
+  }>();
 
   const [kisi, setKisi] = useState(2);
   const [gunIndeksi, setGunIndeksi] = useState(0);
@@ -61,17 +65,20 @@ export default function RezervasyonEkrani() {
 
   async function gonder() {
     if (!secilenSaat) {
-      setHata("Bir saat seç.");
+      setHata(iki("Bir saat seç.", "Pick a time."));
       return;
     }
     setHata(null);
     setGonderiliyor(true);
-    const yanit = await api.post<{ durumMetni: string }>("/api/app/rezervasyon", {
-      mekanSlug: slug,
-      baslangic: secilenSaat,
-      kisiSayisi: kisi,
-      not: not.trim(),
-    });
+    const yanit = await api.post<{ durumMetni: string }>(
+      "/api/app/rezervasyon",
+      {
+        mekanSlug: slug,
+        baslangic: secilenSaat,
+        kisiSayisi: kisi,
+        not: not.trim(),
+      },
+    );
     setGonderiliyor(false);
 
     if (!yanit.ok) {
@@ -86,14 +93,18 @@ export default function RezervasyonEkrani() {
 
   if (!girisli) {
     return (
-      <View style={[stiller.kap, stiller.merkez, { paddingTop: guvenliAlan.top }]}>
-        <Text style={yazi.bolumBasligi}>Masa ayırtmak için giriş yap</Text>
+      <View
+        style={[stiller.kap, stiller.merkez, { paddingTop: guvenliAlan.top }]}
+      >
+        <Text style={yazi.bolumBasligi}>
+          {iki("Masa ayırtmak için giriş yap", "Sign in to book a table")}
+        </Text>
         <Basilabilir
           style={[stiller.anaButon, isima(renkler.vurgu)]}
           onPress={() => router.replace("/giris")}
           titresim="orta"
         >
-          <Text style={yazi.buton}>Giriş yap</Text>
+          <Text style={yazi.buton}>{iki("Giriş yap", "Sign in")}</Text>
         </Basilabilir>
       </View>
     );
@@ -104,20 +115,29 @@ export default function RezervasyonEkrani() {
     return (
       <View style={stiller.kap}>
         <View style={{ paddingTop: guvenliAlan.top + bosluk.s }}>
-          <EkranBasligi baslik="Rezervasyon" onGeri={() => router.back()} />
+          <EkranBasligi
+            baslik={iki("Rezervasyon", "Booking")}
+            onGeri={() => router.back()}
+          />
         </View>
         <View style={[stiller.merkez, { flex: 1 }]}>
-          <Text style={stiller.onayBasligi}>Talebin iletildi</Text>
+          <Text style={stiller.onayBasligi}>
+            {iki("Talebin iletildi", "Request sent")}
+          </Text>
           <Text style={[yazi.govde, { textAlign: "center" }]}>
-            {mekanAd ?? "Mekan"} onayladığında haber vereceğiz. Durumu
-            &quot;Rezervasyonlarım&quot; ekranından takip edebilirsin.
+            {iki(
+              `${mekanAd ?? "Mekan"} onayladığında haber vereceğiz. Durumu iki("Rezervasyonlarım", "My bookings") ekranından takip edebilirsin.`,
+              `We'll let you know when ${mekanAd ?? "the venue"} confirms. You can follow it under "My bookings".`,
+            )}
           </Text>
           <Basilabilir
             style={[stiller.anaButon, isima(renkler.vurgu)]}
             onPress={() => router.replace("/rezervasyonlarim")}
             titresim="orta"
           >
-            <Text style={yazi.buton}>Rezervasyonlarım</Text>
+            <Text style={yazi.buton}>
+              {iki("Rezervasyonlarım", "My bookings")}
+            </Text>
           </Basilabilir>
         </View>
       </View>
@@ -132,7 +152,10 @@ export default function RezervasyonEkrani() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={{ paddingTop: guvenliAlan.top + bosluk.s }}>
-        <EkranBasligi baslik="Masa ayırt" onGeri={() => router.back()} />
+        <EkranBasligi
+          baslik={iki("Masa ayırt", "Book a table")}
+          onGeri={() => router.back()}
+        />
       </View>
 
       <ScrollView
@@ -145,13 +168,18 @@ export default function RezervasyonEkrani() {
         showsVerticalScrollIndicator={false}
       >
         <Text style={yazi.govde}>
-          <Text style={{ color: renkler.metin.ana }}>{veri?.mekan.ad ?? mekanAd}</Text> için
-          yer ayırtıyorsun. Talebin mekanın onayına düşecek; adın ve varsa doğrulanmış
-          numaran mekanla paylaşılır.
+          {iki("", "You're booking a table at ")}
+          <Text style={{ color: renkler.metin.ana }}>
+            {veri?.mekan.ad ?? mekanAd}
+          </Text>
+          {iki(
+            " için yer ayırtıyorsun. Talebin mekanın onayına düşecek; adın ve varsa doğrulanmış numaran mekanla paylaşılır.",
+            ". The venue will confirm your request; your name and, if verified, your number are shared with them.",
+          )}
         </Text>
 
         <View style={{ gap: bosluk.s }}>
-          <Text style={yazi.etiket}>Kaç kişi</Text>
+          <Text style={yazi.etiket}>{iki("Kaç kişi", "Party size")}</Text>
           <View style={stiller.izgara}>
             {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((sayi) => (
               <Cip
@@ -168,7 +196,7 @@ export default function RezervasyonEkrani() {
         </View>
 
         <View style={{ gap: bosluk.s }}>
-          <Text style={yazi.etiket}>Hangi gün</Text>
+          <Text style={yazi.etiket}>{iki("Hangi gün", "Day")}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View style={[stiller.izgara, { flexWrap: "nowrap" }]}>
               {gunler.map((g, i) => (
@@ -187,22 +215,28 @@ export default function RezervasyonEkrani() {
         </View>
 
         <View style={{ gap: bosluk.s }}>
-          <Text style={yazi.etiket}>Saat</Text>
+          <Text style={yazi.etiket}>{iki("Saat", "Time")}</Text>
           {yenileniyor && saatler.length === 0 ? (
             <ActivityIndicator color={renkler.vurgu} />
           ) : saatler.length === 0 ? (
             <View style={{ gap: bosluk.s }}>
               <Text style={yazi.kucuk}>
-                Bu gün için uygun saat yok. Başka bir gün seçebilir ya da grubu
-                küçültebilirsin.
+                {iki(
+                  "Bu gün için uygun saat yok. Başka bir gün seçebilir ya da grubu küçültebilirsin.",
+                  "No times available that day. Try another day or a smaller group.",
+                )}
               </Text>
               {veri?.mekan.telefon ? (
                 <Basilabilir
                   style={stiller.ikincilButon}
-                  onPress={() => void Linking.openURL(`tel:${veri.mekan.telefon}`)}
+                  onPress={() =>
+                    void Linking.openURL(`tel:${veri.mekan.telefon}`)
+                  }
                   titresim="hafif"
                 >
-                  <Text style={stiller.ikincilMetin}>Mekanı ara</Text>
+                  <Text style={stiller.ikincilMetin}>
+                    {iki("Mekanı ara", "Call the venue")}
+                  </Text>
                 </Basilabilir>
               ) : null}
             </View>
@@ -220,17 +254,23 @@ export default function RezervasyonEkrani() {
           )}
           {veri ? (
             <Text style={yazi.kucuk}>
-              Masa yaklaşık {Math.round(veri.sureDakika / 60)} saat için ayrılır.
+              Masa yaklaşık {Math.round(veri.sureDakika / 60)} saat için
+              ayrılır.
             </Text>
           ) : null}
         </View>
 
         <View style={{ gap: bosluk.s }}>
-          <Text style={yazi.etiket}>Not (isteğe bağlı)</Text>
+          <Text style={yazi.etiket}>
+            {iki("Not (isteğe bağlı)", "Note (optional)")}
+          </Text>
           <TextInput
             value={not}
             onChangeText={setNot}
-            placeholder="Doğum günü kutlaması, bahçe tarafı olursa seviniriz."
+            placeholder={iki(
+              "Doğum günü kutlaması, bahçe tarafı olursa seviniriz.",
+              "Birthday dinner; a garden table would be lovely.",
+            )}
             placeholderTextColor={renkler.metin.soluk}
             maxLength={300}
             multiline
@@ -252,7 +292,9 @@ export default function RezervasyonEkrani() {
           titresim="orta"
         >
           <Text style={yazi.buton}>
-            {gonderiliyor ? "Gönderiliyor…" : "Rezervasyon iste"}
+            {gonderiliyor
+              ? iki("Gönderiliyor…", "Sending…")
+              : "Rezervasyon iste"}
           </Text>
         </Basilabilir>
       </ScrollView>
@@ -268,7 +310,10 @@ export default function RezervasyonEkrani() {
  * kullanıcı zaten mekanı arıyor.
  */
 function gunSeridi(): { anahtar: string; etiket: string }[] {
-  const gunAdlari = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+  const gunAdlari =
+    dil === "tr"
+      ? ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
+      : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const bugun = new Date();
   const p = (n: number) => String(n).padStart(2, "0");
 
@@ -278,9 +323,9 @@ function gunSeridi(): { anahtar: string; etiket: string }[] {
     const anahtar = `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
     const etiket =
       i === 0
-        ? "Bugün"
+        ? iki("Bugün", "Today")
         : i === 1
-          ? "Yarın"
+          ? iki("Yarın", "Tomorrow")
           : `${gunAdlari[t.getDay()]} ${t.getDate()}`;
     return { anahtar, etiket };
   });

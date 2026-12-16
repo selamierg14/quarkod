@@ -1,3 +1,4 @@
+import { iki } from "../../dil";
 import { useEffect, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import * as Clipboard from "expo-clipboard";
@@ -69,11 +70,11 @@ export function KuponBileti({ kupon }: { kupon: Kupon }) {
   return (
     <View style={[stiller.kap, golge("m")]}>
       <View style={stiller.ust}>
-        <Text style={stiller.ustEtiket}>Kupon</Text>
+        <Text style={stiller.ustEtiket}>{iki("Kupon", "Coupon")}</Text>
         <Text style={stiller.indirim}>{kupon.indirim}</Text>
         <Text style={stiller.mekan} numberOfLines={1}>
           {kupon.mekan.ad}
-          {kupon.sonKullanma ? ` · son gün ${tarihMetni(kupon.sonKullanma)}` : ""}
+          {kupon.sonKullanma ? iki(` · son gün ${tarihMetni(kupon.sonKullanma)}`, ` · ends ${tarihMetni(kupon.sonKullanma)}`) : ""}
         </Text>
       </View>
 
@@ -81,7 +82,7 @@ export function KuponBileti({ kupon }: { kupon: Kupon }) {
 
       <View style={stiller.alt}>
         <View style={{ flex: 1, gap: 4 }}>
-          <Text style={[yazi.etiket, { color: BILET.soluk }]}>Kasada göster</Text>
+          <Text style={[yazi.etiket, { color: BILET.soluk }]}>{iki("Kasada göster", "Show at the till")}</Text>
           <Basilabilir
             onPress={kopyala}
             olcek={0.95}
@@ -93,7 +94,7 @@ export function KuponBileti({ kupon }: { kupon: Kupon }) {
             <Text style={stiller.kodMetni}>{kupon.kod}</Text>
             <View style={stiller.kopyalaSatiri}>
               {kopyalandi ? <Ikon ad="tik" boyut={11} renk={BILET.soluk} kalinlik={2.6} /> : null}
-              <Text style={stiller.kopyala}>{kopyalandi ? "kopyalandı" : "kopyala"}</Text>
+              <Text style={stiller.kopyala}>{kopyalandi ? iki("kopyalandı", "copied") : iki("kopyala", "copy")}</Text>
             </View>
           </Basilabilir>
         </View>

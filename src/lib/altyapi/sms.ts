@@ -50,6 +50,20 @@ function saglayiciHatasi(kod: string): string {
   }
 }
 
+/**
+ * SMS sağlayıcısı ayarlı mı.
+ *
+ * Mobil uygulama SMS'e bağlı özellikleri (şifre sıfırlama, kurtarma
+ * numarası) buna göre gösteriyor ya da gizliyor: SMS'siz yayına çıkıldığında
+ * kullanıcı hiç gelmeyecek bir kodu beklemesin, sağlayıcı eklendiğinde de
+ * uygulama güncellemesi gerekmeden geri gelsin.
+ */
+export function smsAyarliMi(): boolean {
+  return ["SMS_API_URL", "SMS_API_USER", "SMS_API_PASS", "SMS_SENDER"].every((k) =>
+    Boolean(process.env[k]?.trim()),
+  );
+}
+
 export async function sendSms(phone: string, text: string): Promise<SmsResult> {
   const url = process.env.SMS_API_URL;
   const user = process.env.SMS_API_USER;

@@ -1,3 +1,4 @@
+import { iki } from "../../dil";
 import { useEffect } from "react";
 import { View, Text, StyleSheet, Linking, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -72,7 +73,7 @@ export function MekanSayfasi({
         stiller.kap,
         // Sekme çubuğunun ortasındaki QR düğmesi çubuğun üstüne TARA_TASMASI
         // kadar taşıyor; panel onun da üstünde durmalı — eskiden yüzen QR
-        // düğmesi bu panelin "Yol tarifi"/"Mekana git" düğmelerinin üstüne
+        // düğmesi bu panelin iki("Yol tarifi", "Directions")/"Mekana git" düğmelerinin üstüne
         // biniyordu.
         { bottom: SEKME_YUKSEKLIGI + guvenliAlan.bottom + TARA_TASMASI + bosluk.s },
         golge("l"),
@@ -95,8 +96,8 @@ export function MekanSayfasi({
           </Text>
           <Text style={yazi.kucuk} numberOfLines={1}>
             {mekan.puan !== null
-              ? `★ ${mekan.puan.toFixed(1)} · ${mekan.degerlendirmeSayisi} değerlendirme`
-              : "Henüz puan yok"}
+              ? `★ ${mekan.puan.toFixed(1)} · ${mekan.degerlendirmeSayisi} ${iki("değerlendirme", "reviews")}`
+              : iki("Henüz puan yok", "No ratings yet")}
             {mekan.mesafeMetre !== null ? `  ·  ${mesafeYazisi(mekan.mesafeMetre)}` : ""}
           </Text>
           {/* Panel haritadan ve Keşfet'ten açılıyor; kullanıcı buradan
@@ -109,7 +110,7 @@ export function MekanSayfasi({
           />
         </View>
 
-        <Basilabilir style={stiller.kapatButonu} onPress={onKapat} accessibilityLabel="Kapat">
+        <Basilabilir style={stiller.kapatButonu} onPress={onKapat} accessibilityLabel={iki("Kapat", "Close")}>
           <Ikon ad="kapat" boyut={16} renk={renkler.metin.govde} kalinlik={2.4} />
         </Basilabilir>
       </View>
@@ -140,14 +141,14 @@ export function MekanSayfasi({
             void Linking.openURL(adres);
           }}
         >
-          <Text style={yazi.butonIkincil}>Yol tarifi</Text>
+          <Text style={yazi.butonIkincil}>{iki("Yol tarifi", "Directions")}</Text>
         </Basilabilir>
 
         <Basilabilir
           style={[stiller.buton, { backgroundColor: renkler.vurgu }]}
           titresim="orta"
           onPress={() => {
-            // "Detay" düğmesi eskiden yalnızca paneli kapatıyordu — açacak
+            // iki("Detay", "Details") düğmesi eskiden yalnızca paneli kapatıyordu — açacak
             // bir detay sayfası yoktu. Panel kapanıp ardından sayfa
             // açılıyor: geri dönüldüğünde harita, panelin altında kalmış
             // eski hâliyle değil temiz hâliyle karşılıyor.
@@ -156,7 +157,7 @@ export function MekanSayfasi({
             router.push(`/mekan/${hedef}`);
           }}
         >
-          <Text style={yazi.buton}>Detay</Text>
+          <Text style={yazi.buton}>{iki("Detay", "Details")}</Text>
         </Basilabilir>
       </View>
     </Animated.View>

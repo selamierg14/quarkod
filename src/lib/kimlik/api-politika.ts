@@ -59,6 +59,8 @@ export const API_POLITIKALARI: Record<string, ApiPolitikasi> = {
    */
   "/sifre-kurtar": { erisim: "acik", metotlar: ["POST", "PUT", "PATCH"] },
   "/mekanlar": { erisim: "acik", metotlar: ["GET"] },
+  /** Hangi özelliklerin kullanılabildiği (ör. SMS) — girişsiz ekranlar da okuyor. */
+  "/ozellikler": { erisim: "acik", metotlar: ["GET"] },
   /**
    * Apple/Google ile giriş — AÇIK olmak zorunda, girişi olmayan kullanıyor.
    *

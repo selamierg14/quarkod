@@ -16,7 +16,7 @@ import { Basilabilir } from "../../bilesenler/Basilabilir";
 import { Konfeti } from "../../bilesenler/Konfeti";
 import { renkler, yazi, bosluk, yaricap, golge, fontlar } from "../../tasarim";
 import type { ZiyaretYaniti } from "../../api/tipler";
-import { t } from "../../dil";
+import { t, iki } from "../../dil";
 
 /**
  * Ziyaret doğrulandıktan sonraki ödül ekranı.
@@ -82,10 +82,10 @@ export function OdulSayfasi({
               style={StyleSheet.absoluteFill}
             />
             <Text style={stiller.puanSayisi}>+{sonuc.kazanilanPuan}</Text>
-            <Text style={stiller.puanEtiketi}>PUAN</Text>
+            <Text style={stiller.puanEtiketi}>{iki("PUAN", "POINTS")}</Text>
           </Animated.View>
 
-          <Text style={stiller.baslik}>Ziyaretin doğrulandı</Text>
+          <Text style={stiller.baslik}>{iki("Ziyaretin doğrulandı", "Visit verified")}</Text>
           <Text style={stiller.mekan}>{sonuc.ziyaret.mekanAdi}</Text>
           <Text style={yazi.kucuk}>
             Toplam {sonuc.toplamPuan} puan · Seviye {sonuc.seviye}
@@ -108,15 +108,15 @@ export function OdulSayfasi({
               gecikme={220}
               simge="bilet"
               vurgulu
-              baslik="Sadakat kartın doldu!"
-              aciklama={`${kupon.indirim} — kuponun cüzdanında.`}
+              baslik={iki("Sadakat kartın doldu!", "Loyalty card complete!")}
+              aciklama={iki(`${kupon.indirim} — kuponun cüzdanında.`, `${kupon.indirim} — it's in your wallet.`)}
             />
           ) : sadakat ? (
             <OdulSatiri
               gecikme={220}
               simge="kahve"
-              baslik={`Sadakat kartı ${sadakat.damgaSayisi}/${sadakat.esik}`}
-              aciklama={`${sadakat.kalanZiyaret} ziyaret sonra: ${sadakat.odul ?? "ücretsiz kahve"}.`}
+              baslik={iki(`Sadakat kartı ${sadakat.damgaSayisi}/${sadakat.esik}`, `Loyalty card ${sadakat.damgaSayisi}/${sadakat.esik}`)}
+              aciklama={iki(`${sadakat.kalanZiyaret} ziyaret sonra: ${sadakat.odul ?? "ücretsiz kahve"}.`, `${sadakat.kalanZiyaret} more visits: ${sadakat.odul ?? "free coffee"}.`)}
             />
           ) : null}
 
@@ -125,7 +125,7 @@ export function OdulSayfasi({
               gecikme={300}
               simge="rota"
               vurgulu
-              baslik={`Rota tamamlandı: ${rota.ad}`}
+              baslik={iki(`Rota tamamlandı: ${rota.ad}`, `Route completed: ${rota.ad}`)}
               aciklama={`+${sonuc.rotaTamamlamaPuani} bonus puan.`}
             />
           ) : null}
@@ -144,7 +144,7 @@ export function OdulSayfasi({
           </Basilabilir>
           {kupon ? (
             <Basilabilir style={stiller.ikincilButon} onPress={onCuzdan} titresim="hafif">
-              <Text style={yazi.butonIkincil}>Kuponu gör</Text>
+              <Text style={yazi.butonIkincil}>{iki("Kuponu gör", "View coupon")}</Text>
             </Basilabilir>
           ) : null}
           <Basilabilir style={stiller.ikincilButon} onPress={onKapat} titresim="hafif">
