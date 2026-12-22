@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  SADAKAT_AKTIF,
   gecerliEsikMi,
+  gorunurKuponFiltresi,
   kuponGorunurMu,
   odulAdi,
   sadakatAyari,
@@ -33,8 +35,9 @@ describe("gecerliEsikMi", () => {
 });
 
 describe("kuponGorunurMu", () => {
-  it("sadakat kuponu global bayrak kapalıyken de görünür", () => {
-    expect(kuponGorunurMu("SADAKAT-abc", false)).toBe(true);
+  // Sadakat bayrağı sabit; testler o anki değerine göre ikisini de sınıyor.
+  it("sadakat kuponu yalnızca sadakat açıkken global bayraktan bağımsız görünür", () => {
+    expect(kuponGorunurMu("SADAKAT-abc", false)).toBe(SADAKAT_AKTIF);
     expect(kuponGorunurMu("ANKET-abc", false)).toBe(false);
     expect(kuponGorunurMu("ANKET-abc", true)).toBe(true);
   });
@@ -49,9 +52,18 @@ describe("sadakatAyari", () => {
       sadakatAyari({ sadakatAktif: true, sadakatEsik: 10, sadakatOdul: null, sadakatBaslangic: null }),
     ).toBeNull();
   });
-  it("boş ödül adına varsayılanı koyar, bozuk eşiği düzeltir", () => {
+  it("boş ödül adına varsayılanı koyar, bozuk eşiği düzeltir; özellik kapalıyken hep null", () => {
     expect(
       sadakatAyari({ sadakatAktif: true, sadakatEsik: 99, sadakatOdul: "  ", sadakatBaslangic: once }),
-    ).toEqual({ esik: 10, odul: odulAdi(null), baslangic: once });
+    ).toEqual(SADAKAT_AKTIF ? { esik: 10, odul: odulAdi(null), baslangic: once } : null);
+  });
+});
+
+describe("gorunurKuponFiltresi", () => {
+  it("kuponGorunurMu ile aynı kuralı sorguya çevirir", () => {
+    expect(gorunurKuponFiltresi(true)).toEqual({});
+    expect(gorunurKuponFiltresi(false)).toEqual(
+      SADAKAT_AKTIF ? { code: { startsWith: "SADAKAT-" } } : { id: { in: [] } },
+    );
   });
 });

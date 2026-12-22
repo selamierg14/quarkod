@@ -89,7 +89,7 @@ export function ProfilIcerik() {
   const davetLinki = `${typeof location !== "undefined" ? location.origin : ""}/kayit?ref=${kullanici.referralCode}`;
 
   async function davetPaylas() {
-    const metin = `Biyerlere'de şehrin en iyi mekanlarını keşfediyorum — sen de katıl, ikimiz de ücretsiz kahve kazanalım! ${davetLinki}`;
+    const metin = `Biyerlere'de şehrin en iyi mekanlarını keşfediyorum — sen de katıl, ikimiz de puan kazanalım! ${davetLinki}`;
     if (navigator.share) {
       try {
         await navigator.share({ text: metin });

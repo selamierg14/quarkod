@@ -11,6 +11,7 @@ import {
   EN_COK_ESIK,
   EN_UZUN_ODUL,
   SADAKAT_KUPON_ONEKI,
+  SADAKAT_AKTIF,
   gecerliEsikMi,
   yeniBaslangic,
 } from "@/lib/biyerlere/sadakat-ayar";
@@ -25,7 +26,10 @@ import {
 const YOL = "/admin/biyerlere";
 
 export type SadakatFormState = { error?: string; saved?: string };
-export type KuponFormState = { error?: string; kabul?: { indirim: string; musteri: string | null } };
+export type KuponFormState = {
+  error?: string;
+  kabul?: { indirim: string; musteri: string | null };
+};
 export type GaleriFormState = { error?: string; saved?: string };
 
 /**
@@ -42,6 +46,9 @@ export async function sadakatAyarla(
   formData: FormData,
 ): Promise<SadakatFormState> {
   const user = await requireYazma();
+  // Özellik kapalıyken eski bir sekmeden ya da elle gönderilen form da
+  // ayarı değiştiremesin (bkz. SADAKAT_AKTIF).
+  if (!SADAKAT_AKTIF) return { error: "Sadakat kartı şu an kullanılamıyor." };
   const id = String(formData.get("id") ?? "");
   if (!(await canAccessBusiness(user, id))) return { error: "Yetkiniz yok." };
 
@@ -50,13 +57,17 @@ export async function sadakatAyarla(
   const odul = String(formData.get("sadakatOdul") ?? "").trim();
 
   if (!gecerliEsikMi(esik)) {
-    return { error: `Eşik ${EN_AZ_ESIK} ile ${EN_COK_ESIK} arasında bir tam sayı olmalı.` };
+    return {
+      error: `Eşik ${EN_AZ_ESIK} ile ${EN_COK_ESIK} arasında bir tam sayı olmalı.`,
+    };
   }
   if (odul.length > EN_UZUN_ODUL) {
     return { error: `Ödül adı en fazla ${EN_UZUN_ODUL} karakter olabilir.` };
   }
   if (aktif && !odul) {
-    return { error: "Müşteriye ne vereceğinizi yazın (ör. Ücretsiz filtre kahve)." };
+    return {
+      error: "Müşteriye ne vereceğinizi yazın (ör. Ücretsiz filtre kahve).",
+    };
   }
 
   const onceki = await prisma.business.findUnique({
@@ -90,9 +101,14 @@ export async function sadakatAyarla(
 
   revalidatePath(YOL);
   if (aktif && !onceki.sadakatAktif) {
-    return { saved: "Sadakat kartı açıldı. Bugünden itibaren yapılan ziyaretler damga sayılacak." };
+    return {
+      saved:
+        "Sadakat kartı açıldı. Bugünden itibaren yapılan ziyaretler damga sayılacak.",
+    };
   }
-  return { saved: aktif ? "Sadakat ayarı kaydedildi." : "Sadakat kartı kapatıldı." };
+  return {
+    saved: aktif ? "Sadakat ayarı kaydedildi." : "Sadakat kartı kapatıldı.",
+  };
 }
 
 /**
@@ -113,7 +129,8 @@ export async function kuponKullan(
 ): Promise<KuponFormState> {
   const user = await requireYazma();
   const businessId = String(formData.get("businessId") ?? "");
-  if (!(await canAccessBusiness(user, businessId))) return { error: "Yetkiniz yok." };
+  if (!(await canAccessBusiness(user, businessId)))
+    return { error: "Yetkiniz yok." };
 
   const kod = String(formData.get("kod") ?? "")
     .replace(/[\s-]/g, "")
@@ -141,7 +158,8 @@ export async function kuponKullan(
   if (!kupon) {
     await hizSiniriIsaretle(SINIRLAR.kuponKodu, user.id);
     return {
-      error: "Kod geçersiz ya da süresi dolmuş. Müşteriden cüzdanındaki kodu yenilemesini isteyin.",
+      error:
+        "Kod geçersiz ya da süresi dolmuş. Müşteriden cüzdanındaki kodu yenilemesini isteyin.",
     };
   }
 
@@ -158,7 +176,9 @@ export async function kuponKullan(
     detail: `${kupon.discount}${kupon.appUser ? ` · ${kupon.appUser.name}` : ""}`,
   });
 
-  return { kabul: { indirim: kupon.discount, musteri: kupon.appUser?.name ?? null } };
+  return {
+    kabul: { indirim: kupon.discount, musteri: kupon.appUser?.name ?? null },
+  };
 }
 
 async function galeriYetkisi(formData: FormData) {
@@ -186,11 +206,17 @@ export async function fotografEkle(
     _max: { sira: true },
   });
   if (mevcut._count._all >= EN_FAZLA_FOTOGRAF) {
-    return { error: `En fazla ${EN_FAZLA_FOTOGRAF} fotoğraf eklenebilir. Önce birini silin.` };
+    return {
+      error: `En fazla ${EN_FAZLA_FOTOGRAF} fotoğraf eklenebilir. Önce birini silin.`,
+    };
   }
 
   await prisma.mekanFotografi.create({
-    data: { businessId: yetki.businessId, veri, sira: (mevcut._max.sira ?? -1) + 1 },
+    data: {
+      businessId: yetki.businessId,
+      veri,
+      sira: (mevcut._max.sira ?? -1) + 1,
+    },
   });
   await denetimYaz(yetki.user, "biyerlere.galeri", {
     entity: "business",

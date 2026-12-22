@@ -4,9 +4,18 @@ import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
-import { renkler, yazi, bosluk, yaricap, golge, isima, fontlar } from "../../tasarim";
+import {
+  renkler,
+  yazi,
+  bosluk,
+  yaricap,
+  golge,
+  isima,
+  fontlar,
+} from "../../tasarim";
 import { Basilabilir } from "../../bilesenler/Basilabilir";
 import { API_TABAN } from "../../api/istemci";
+import { iki } from "../../dil";
 
 /** WhatsApp logosu — marka tanınırlığı için gerçek yol verisi. */
 function WhatsAppSimgesi({ boyut = 18 }: { boyut?: number }) {
@@ -43,12 +52,17 @@ export function DavetKarti({
   }
 
   async function paylas() {
-    const metin = `Biyerlere'de şehrin en iyi mekanlarını keşfediyorum — sen de katıl, ikimiz de ücretsiz kahve kazanalım! ${davetLinki}`;
+    const metin = iki(
+      `Biyerlere'de şehrin en iyi mekanlarını keşfediyorum — sen de katıl, ikimiz de puan kazanalım! ${davetLinki}`,
+      `I'm discovering the city's best places on Biyerlere — join me and we both earn points! ${davetLinki}`,
+    );
     try {
       // Sistem paylaşım sayfası: WhatsApp'a doğrudan derin bağlantı
       // atmak, uygulama kurulu değilse boş bir ekrana düşürüyordu.
       // Paylaşım sayfası kurulu olanı gösteriyor.
-      await Share.share(Platform.OS === "ios" ? { message: metin } : { message: metin });
+      await Share.share(
+        Platform.OS === "ios" ? { message: metin } : { message: metin },
+      );
     } catch {
       // Kullanıcı vazgeçti — sessizce geç.
     }
@@ -57,11 +71,14 @@ export function DavetKarti({
   return (
     <Animated.View entering={FadeInDown.delay(200).duration(420).springify()}>
       <View style={[stiller.kap, golge("s")]}>
-
-        <Text style={stiller.baslik}>Arkadaşını davet et, ikiniz de kazanın</Text>
+        <Text style={stiller.baslik}>
+          Arkadaşını davet et, ikiniz de kazanın
+        </Text>
         <Text style={stiller.aciklama}>
           Davet kodunla kaydolan arkadaşın ve sen 100&apos;er puan kazanırsınız.
-          {davetEdilenSayisi > 0 ? ` Şimdiye kadar ${davetEdilenSayisi} kişi davet ettin.` : ""}
+          {davetEdilenSayisi > 0
+            ? ` Şimdiye kadar ${davetEdilenSayisi} kişi davet ettin.`
+            : ""}
         </Text>
 
         <Basilabilir style={stiller.kodKutusu} onPress={kopyala} titresim="yok">

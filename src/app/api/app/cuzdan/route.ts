@@ -6,7 +6,7 @@ import { sadakatDurumuHesapla } from "@/lib/biyerlere/sadakat";
 import { appKullaniciGerekli } from "@/lib/kimlik/app-api";
 import { KUPON_AKTIF } from "@/lib/biyerlere/kupon";
 import {
-  SADAKAT_KUPON_ONEKI,
+  gorunurKuponFiltresi,
   SADAKAT_SECIMI,
   sadakatAyari,
 } from "@/lib/biyerlere/sadakat-ayar";
@@ -30,7 +30,7 @@ export async function GET(request: Request) {
   // Global kupon bayrağı kapalıyken (bkz. lib/biyerlere/kupon.ts) yalnızca
   // SADAKAT kuponları listeleniyor: onları işletme kendisi açtı ve kasada
   // karşılamayı üstlendi (bkz. lib/biyerlere/sadakat-ayar.ts).
-  const kuponTuru = KUPON_AKTIF ? {} : { code: { startsWith: SADAKAT_KUPON_ONEKI } };
+  const kuponTuru = gorunurKuponFiltresi(KUPON_AKTIF);
 
   const [aktifKuponlar, gecmisKuponlar, ziyaretGruplari] = await Promise.all([
     prisma.coupon.findMany({
@@ -71,15 +71,23 @@ export async function GET(request: Request) {
     // Sadakat damga kartı: kullanıcının gittiği ve sadakati AÇIK olan
     // mekanlar. Damga sayımı aşağıda, her mekanın kendi başlangıcından.
     prisma.appVisit.findMany({
-      where: { appUserId: oturum.kullanici.id, business: { sadakatAktif: true } },
+      where: {
+        appUserId: oturum.kullanici.id,
+        business: { sadakatAktif: true },
+      },
       distinct: ["businessId"],
-      select: { business: { select: { ...MEKAN_OZETI_SECIMI, ...SADAKAT_SECIMI } } },
+      select: {
+        business: { select: { ...MEKAN_OZETI_SECIMI, ...SADAKAT_SECIMI } },
+      },
     }),
   ]);
 
   const sadakatliMekanlar = ziyaretGruplari
     .map((z) => ({ isletme: z.business, ayar: sadakatAyari(z.business) }))
-    .filter((m): m is typeof m & { ayar: NonNullable<typeof m.ayar> } => m.ayar !== null);
+    .filter(
+      (m): m is typeof m & { ayar: NonNullable<typeof m.ayar> } =>
+        m.ayar !== null,
+    );
   const damgaSayilari = await Promise.all(
     sadakatliMekanlar.map((m) =>
       prisma.appVisit.count({

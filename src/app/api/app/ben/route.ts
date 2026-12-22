@@ -2,7 +2,10 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/cekirdek/db";
 import { appKullaniciGerekli } from "@/lib/kimlik/app-api";
 import { KUPON_AKTIF } from "@/lib/biyerlere/kupon";
-import { SADAKAT_KUPON_ONEKI } from "@/lib/biyerlere/sadakat-ayar";
+import {
+  SADAKAT_AKTIF,
+  gorunurKuponFiltresi,
+} from "@/lib/biyerlere/sadakat-ayar";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +32,7 @@ export async function GET(request: Request) {
   // kapalıyken (bkz. lib/biyerlere/kupon.ts) sekme yalnızca kullanıcının
   // elinde gösterilecek bir şey varsa açılıyor: sadakati açık bir mekana
   // gitmiş ya da sadakat kuponu kazanmış (bkz. sadakat-ayar.ts).
-  const kuponTuru = KUPON_AKTIF ? {} : { code: { startsWith: SADAKAT_KUPON_ONEKI } };
+  const kuponTuru = gorunurKuponFiltresi(KUPON_AKTIF);
   const [cuzdandakiKupon, sadakatliZiyaret, sadakatKuponu] = await Promise.all([
     prisma.coupon.count({
       where: {
@@ -39,17 +42,21 @@ export async function GET(request: Request) {
         ...kuponTuru,
       },
     }),
-    KUPON_AKTIF
+    KUPON_AKTIF || !SADAKAT_AKTIF
       ? Promise.resolve(null)
       : prisma.appVisit.findFirst({
           where: { appUserId: id, business: { sadakatAktif: true } },
           select: { id: true },
         }),
-    KUPON_AKTIF
+    KUPON_AKTIF || !SADAKAT_AKTIF
       ? Promise.resolve(null)
-      : prisma.coupon.findFirst({ where: { appUserId: id, ...kuponTuru }, select: { id: true } }),
+      : prisma.coupon.findFirst({
+          where: { appUserId: id, ...kuponTuru },
+          select: { id: true },
+        }),
   ]);
-  const cuzdanVar = KUPON_AKTIF || sadakatliZiyaret !== null || sadakatKuponu !== null;
+  const cuzdanVar =
+    KUPON_AKTIF || sadakatliZiyaret !== null || sadakatKuponu !== null;
 
   return NextResponse.json({
     // Cüzdan yokken sayaç HİÇ gönderilmiyor: 0 göndermek, uygulamada

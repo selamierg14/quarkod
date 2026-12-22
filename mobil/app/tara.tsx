@@ -1,7 +1,13 @@
 import { iki } from "../src/dil";
 import { useCallback, useRef, useState } from "react";
 import { Ikon, type IkonAdi } from "../src/bilesenler/Ikon";
-import { View, Text, StyleSheet, ActivityIndicator, Platform } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+  Platform,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { CameraView, useCameraPermissions } from "expo-camera";
@@ -76,12 +82,16 @@ export default function TaraEkrani() {
       const durum = await ziyaretAkisi(data, {
         konumAl: async () => {
           try {
-            const { granted } = await Location.requestForegroundPermissionsAsync();
+            const { granted } =
+              await Location.requestForegroundPermissionsAsync();
             if (!granted) return null;
             const nokta = await Location.getCurrentPositionAsync({
               accuracy: Location.Accuracy.Balanced,
             });
-            return { enlem: nokta.coords.latitude, boylam: nokta.coords.longitude };
+            return {
+              enlem: nokta.coords.latitude,
+              boylam: nokta.coords.longitude,
+            };
           } catch {
             return null;
           }
@@ -94,7 +104,9 @@ export default function TaraEkrani() {
         // Puan başka ekranlarda da okunuyor (Keşfet'teki çip, Profil).
         void oturum.yenile();
       } else if (hedefTanindi) {
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        void Haptics.notificationAsync(
+          Haptics.NotificationFeedbackType.Warning,
+        );
       }
     },
     [oturum],
@@ -106,7 +118,10 @@ export default function TaraEkrani() {
         ustBosluk={guvenliAlan.top}
         simge="kilit"
         baslik={iki("Önce giriş yap", "Sign in first")}
-        aciklama={iki("Ziyaretlerin ve puanların hesabına işlensin diye karekod okutmak giriş gerektiriyor.", "Scanning requires an account so your visits and points are saved.")}
+        aciklama={iki(
+          "Ziyaretlerin ve puanların hesabına işlensin diye karekod okutmak giriş gerektiriyor.",
+          "Scanning requires an account so your visits and points are saved.",
+        )}
         butonMetni={iki("Giriş yap", "Sign in")}
         onButon={() => router.replace("/giris")}
         onKapat={kapat}
@@ -123,7 +138,10 @@ export default function TaraEkrani() {
         ustBosluk={guvenliAlan.top}
         simge="telefon"
         baslik={iki("Karekod okutma telefonda", "Scanning works on your phone")}
-        aciklama={iki("Bu ekran masadaki fiziksel karekodu okutmak için; uygulamayı telefonunda aç.", "This screen scans the QR code on the table; open the app on your phone.")}
+        aciklama={iki(
+          "Bu ekran masadaki fiziksel karekodu okutmak için; uygulamayı telefonunda aç.",
+          "This screen scans the QR code on the table; open the app on your phone.",
+        )}
         onKapat={kapat}
       />
     );
@@ -143,8 +161,15 @@ export default function TaraEkrani() {
         ustBosluk={guvenliAlan.top}
         simge="kamera"
         baslik={iki("Kamera izni gerekiyor", "Camera access needed")}
-        aciklama={iki("Masadaki karekodu okutabilmek için kameraya erişmemiz gerekiyor. Fotoğraf çekmiyor, kaydetmiyoruz.", "We need the camera to scan the QR code on your table. We don't take or store photos.")}
-        butonMetni={izin.canAskAgain ? iki("İzin ver", "Allow") : iki("Ayarları aç", "Open Settings")}
+        aciklama={iki(
+          "Masadaki karekodu okutabilmek için kameraya erişmemiz gerekiyor. Fotoğraf çekmiyor, kaydetmiyoruz.",
+          "We need the camera to scan the QR code on your table. We don't take or store photos.",
+        )}
+        butonMetni={
+          izin.canAskAgain
+            ? iki("İzin ver", "Allow")
+            : iki("Ayarları aç", "Open Settings")
+        }
         onButon={() => void izinIste()}
         onKapat={kapat}
       />
@@ -158,7 +183,10 @@ export default function TaraEkrani() {
         onKapat={kapat}
         onCuzdan={() => router.replace("/cuzdan")}
         onDegerlendir={() =>
-          router.replace({ pathname: "/degerlendir", params: { ziyaretId: durum.sonuc.ziyaret.id } })
+          router.replace({
+            pathname: "/degerlendir",
+            params: { ziyaretId: durum.sonuc.ziyaret.id },
+          })
         }
       />
     );
@@ -178,39 +206,77 @@ export default function TaraEkrani() {
       <Karartma />
       <Nisangah />
 
-      <View style={[stiller.ustCubuk, { paddingTop: guvenliAlan.top + bosluk.s }]}>
-        <Basilabilir style={stiller.yuvarlakDugme} onPress={kapat} accessibilityLabel={iki("Kapat", "Close")}>
+      <View
+        style={[stiller.ustCubuk, { paddingTop: guvenliAlan.top + bosluk.s }]}
+      >
+        <Basilabilir
+          style={stiller.yuvarlakDugme}
+          onPress={kapat}
+          accessibilityLabel={iki("Kapat", "Close")}
+        >
           <Ikon ad="kapat" boyut={20} renk={renkler.metin.ana} kalinlik={2.4} />
         </Basilabilir>
         <Basilabilir
           style={[stiller.yuvarlakDugme, fener && stiller.dugmeAktif]}
           onPress={() => setFener((f) => !f)}
-          accessibilityLabel={fener ? iki("Feneri kapat", "Turn off flashlight") : iki("Feneri aç", "Turn on flashlight")}
+          accessibilityLabel={
+            fener
+              ? iki("Feneri kapat", "Turn off flashlight")
+              : iki("Feneri aç", "Turn on flashlight")
+          }
         >
-          <Ikon ad={fener ? "fener" : "fenerKapali"} boyut={20} renk={renkler.metin.ana} />
+          <Ikon
+            ad={fener ? "fener" : "fenerKapali"}
+            boyut={20}
+            renk={renkler.metin.ana}
+          />
         </Basilabilir>
       </View>
 
-      <View style={[stiller.altPanel, { paddingBottom: guvenliAlan.bottom + bosluk.xl }]}>
+      <View
+        style={[
+          stiller.altPanel,
+          { paddingBottom: guvenliAlan.bottom + bosluk.xl },
+        ]}
+      >
         {durum.ad === "gonderiyor" ? (
-          <Animated.View entering={FadeIn.duration(200)} style={stiller.durumKutusu}>
+          <Animated.View
+            entering={FadeIn.duration(200)}
+            style={stiller.durumKutusu}
+          >
             <ActivityIndicator color={renkler.vurguParlak} />
-            <Text style={yazi.govde}>{iki("Ziyaretin doğrulanıyor…", "Verifying your visit…")}</Text>
+            <Text style={yazi.govde}>
+              {iki("Ziyaretin doğrulanıyor…", "Verifying your visit…")}
+            </Text>
           </Animated.View>
         ) : durum.ad === "hatali" ? (
-          <Animated.View entering={FadeIn.duration(220)} style={stiller.durumKutusu}>
+          <Animated.View
+            entering={FadeIn.duration(220)}
+            style={stiller.durumKutusu}
+          >
             <Text style={stiller.hataMetni}>{durum.mesaj}</Text>
             {durum.yenidenDenenebilir ? (
-              <Basilabilir style={stiller.birincilButon} onPress={yenidenDene} titresim="orta">
-                <Text style={yazi.buton}>{iki("Tekrar dene", "Try again")}</Text>
+              <Basilabilir
+                style={stiller.birincilButon}
+                onPress={yenidenDene}
+                titresim="orta"
+              >
+                <Text style={yazi.buton}>
+                  {iki("Tekrar dene", "Try again")}
+                </Text>
               </Basilabilir>
             ) : null}
           </Animated.View>
         ) : (
           <View style={stiller.ipucu}>
-            <Text style={stiller.ipucuBasligi}>{iki("Masadaki karekodu okut", "Scan the QR code on your table")}</Text>
+            <Text style={stiller.ipucuBasligi}>
+              {iki("Masadaki karekodu okut", "Scan the QR code on your table")}
+            </Text>
             <Text style={yazi.kucuk}>
-              {iki("Ziyaretin doğrulansın, puan ve sadakat damgan hesabına işlensin.", "Verify your visit to collect points and loyalty stamps.")}
+              {iki(
+                "Ziyaretin doğrulansın, puan ve rozetlerin hesabına işlensin.",
+                "Verify your visit to earn points and badges.",
+              )}
             </Text>
           </View>
         )}
@@ -257,7 +323,9 @@ function Bilgi({
         <Ikon ad={simge} boyut={30} renk={renkler.vurgu} />
       </View>
       <Text style={[yazi.bolumBasligi, { textAlign: "center" }]}>{baslik}</Text>
-      <Text style={[yazi.govde, { textAlign: "center", maxWidth: 300 }]}>{aciklama}</Text>
+      <Text style={[yazi.govde, { textAlign: "center", maxWidth: 300 }]}>
+        {aciklama}
+      </Text>
       <View style={{ width: "100%", gap: bosluk.s, maxWidth: 340 }}>
         {butonMetni && onButon ? (
           <Basilabilir

@@ -14,6 +14,23 @@
 
 export const SADAKAT_KUPON_ONEKI = "SADAKAT-";
 
+/**
+ * SADAKAT KARTININ AÇMA/KAPAMA ANAHTARI — şu an KAPALI.
+ *
+ * Masadaki karekod sabit ve doğrulama yalnızca GPS'e (100 m) dayanıyor.
+ * Puan ve rozet için bu yeterli; ama karşılığında ücretsiz ürün verilen bir
+ * damga kartında, kafenin önünden geçenin hiçbir şey almadan damga
+ * toplaması, sahte konum ve çoklu hesap doğrudan kafeye maliyet olarak
+ * dönüyor. Kasada değişen bir karekod gibi bir koruma gelene kadar
+ * uygulama yalnızca başarım (puan, rozet, seviye) yapısıyla çıkıyor.
+ *
+ * Kapalıyken: panelde ayar kartı çizilmiyor ve kaydetme reddediliyor,
+ * ziyaret damga/kupon üretmiyor, cüzdanda kart ve sadakat kuponu
+ * görünmüyor, kasada sadakat kuponu kabul edilmiyor. İşletmelerin kayıtlı
+ * ayarları silinmiyor; bayrak açılınca kaldığı yerden döner.
+ */
+export const SADAKAT_AKTIF = false;
+
 export const EN_AZ_ESIK = 3;
 export const EN_COK_ESIK = 30;
 export const VARSAYILAN_ESIK = 10;
@@ -41,7 +58,18 @@ export function sadakatKuponuMu(kod: string): boolean {
 
 /** Kupon kullanıcıya gösterilebilir/kasada kullanılabilir mi. */
 export function kuponGorunurMu(kod: string, kuponAktif: boolean): boolean {
-  return kuponAktif || sadakatKuponuMu(kod);
+  return kuponAktif || (SADAKAT_AKTIF && sadakatKuponuMu(kod));
+}
+
+/**
+ * Kullanıcıya gösterilecek kuponların Prisma filtresi — `kuponGorunurMu`
+ * ile aynı kural, sorgu tarafında. İkisi de kapalıyken hiçbir kupon
+ * eşleşmiyor (`in: []`).
+ */
+export function gorunurKuponFiltresi(kuponAktif: boolean) {
+  if (kuponAktif) return {};
+  if (SADAKAT_AKTIF) return { code: { startsWith: SADAKAT_KUPON_ONEKI } };
+  return { id: { in: [] as string[] } };
 }
 
 /**
@@ -72,9 +100,12 @@ export function sadakatAyari(isletme: {
   sadakatOdul: string | null;
   sadakatBaslangic: Date | null;
 }): SadakatAyari | null {
-  if (!isletme.sadakatAktif || !isletme.sadakatBaslangic) return null;
+  if (!SADAKAT_AKTIF || !isletme.sadakatAktif || !isletme.sadakatBaslangic)
+    return null;
   return {
-    esik: gecerliEsikMi(isletme.sadakatEsik) ? isletme.sadakatEsik : VARSAYILAN_ESIK,
+    esik: gecerliEsikMi(isletme.sadakatEsik)
+      ? isletme.sadakatEsik
+      : VARSAYILAN_ESIK,
     odul: odulAdi(isletme.sadakatOdul),
     baslangic: isletme.sadakatBaslangic,
   };
