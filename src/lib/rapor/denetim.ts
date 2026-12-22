@@ -16,6 +16,7 @@ export type DenetimEylemi =
   | "feedback.status"
   | "feedback.note"
   | "feedback.respond"
+  | "feedback.acikYanit"
   | "menu.category"
   | "menu.item"
   | "business.create"
@@ -74,6 +75,7 @@ export const EYLEM_METNI: Record<DenetimEylemi, string> = {
   "feedback.status": "Geri bildirim durumu",
   "feedback.note": "Dahili not",
   "feedback.respond": "Müşteriye yanıt",
+  "feedback.acikYanit": "Yoruma açık yanıt",
   "menu.category": "Menü bölümü",
   "menu.item": "Menü ürünü",
   "business.create": "İşletme açıldı",

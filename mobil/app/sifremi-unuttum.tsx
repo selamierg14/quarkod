@@ -110,7 +110,7 @@ export default function SifremiUnuttumEkrani() {
         {adim === "kimlik" ? (
           <>
             <Text style={yazi.govde}>
-              {iki("Kullanıcı adını yaz; hesabına kayıtlı numaraya bir kod gönderelim.", "Enter your username and we'll send a code to the number on your account.")}
+              {iki("Kullanıcı adını yaz; hesabına kayıtlı e-postaya ya da numaraya bir kod gönderelim.", "Enter your username and we'll send a code to the email or number on your account.")}
             </Text>
             <FormAlani
               etiket={iki("Kullanıcı adı", "Username")}
@@ -134,10 +134,10 @@ export default function SifremiUnuttumEkrani() {
         {adim === "kod" ? (
           <>
             <Text style={yazi.govde}>
-              {iki("Kullanıcı adına kayıtlı doğrulanmış bir numara varsa 6 haneli kodu o numaraya gönderdik. Kod 3 dakika geçerli.", "If a verified number is linked to this username, we've sent it a 6-digit code. The code is valid for 3 minutes.")}
+              {iki("Kullanıcı adına doğrulanmış bir e-posta ya da numara kayıtlıysa 6 haneli kodu oraya gönderdik. Kod 3 dakika geçerli; e-postada bulamazsan spam klasörüne bak.", "If a verified email or number is linked to this username, we've sent a 6-digit code there. It's valid for 3 minutes; check spam if it's not in your inbox.")}
             </Text>
             <FormAlani
-              etiket={iki("SMS kodu", "SMS code")}
+              etiket={iki("Doğrulama kodu", "Verification code")}
               value={kod}
               onChangeText={(d) => setKod(d.replace(/\D/g, "").slice(0, 6))}
               keyboardType="number-pad"
@@ -156,7 +156,10 @@ export default function SifremiUnuttumEkrani() {
               onPress={kodDogrula}
             />
             <Text style={[yazi.kucuk, { textAlign: "center" }]}>
-              Kod gelmediyse hesabında doğrulanmış bir numara olmayabilir.
+              {iki(
+                "Kod gelmediyse hesabında doğrulanmış bir e-posta ya da numara olmayabilir. Apple ya da Google ile kaydolduysan o düğmeyle giriş yap.",
+                "No code? Your account may not have a verified email or number. If you signed up with Apple or Google, sign in with that button.",
+              )}
             </Text>
           </>
         ) : null}

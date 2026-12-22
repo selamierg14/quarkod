@@ -113,6 +113,8 @@ export const SINIRLAR = {
    * gizletmesini zorlaştırıyor (bkz. lib/biyerlere/sikayet.ts).
    */
   sikayet: { kanal: "sikayet", adet: 20, dakika: 60 },
+  /** "Bu mekan Biyerlere'de yok" önerisi — kullanıcı başına, günde birkaç tane yeter. */
+  mekanOneri: { kanal: "mekan-oneri", adet: 5, dakika: 60 * 24 },
   /**
    * Oturumlu KÜÇÜK yazmalar (favori, ilgi, push aboneliği, konum).
    *

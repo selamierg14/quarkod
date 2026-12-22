@@ -20,6 +20,7 @@ import { useBildirimler, yeniBildirimSayisi } from "../../src/store/bildirimler"
 import { konumuBildir } from "../../src/push/konum";
 import { Iskelet } from "../../src/bilesenler/Iskelet";
 import { BosDurum } from "../../src/bilesenler/BosDurum";
+import { MekanOner } from "../../src/ozellikler/kesfet/MekanOner";
 import { Basilabilir } from "../../src/bilesenler/Basilabilir";
 import { MekanSayfasi } from "../../src/ozellikler/harita/MekanSayfasi";
 import { Suzgec, BOS_SUZGEC, suzgecBosMu, type SuzgecDurumu } from "../../src/ozellikler/kesfet/Suzgec";
@@ -371,13 +372,21 @@ export default function KesfetEkrani() {
           <YuklemeIskeleti />
         )
       ) : mekanlar.length === 0 ? (
-        <BosDurum
-          cizim="arama"
-          baslik={t("kesfet.sonucYok")}
-          aciklama={t("kesfet.sonucYokAciklama")}
-          butonMetni={t("kesfet.filtreleriTemizle")}
-          onButon={() => setSuzgec(BOS_SUZGEC)}
-        />
+        <View style={{ flex: 1 }}>
+          <BosDurum
+            cizim="arama"
+            baslik={t("kesfet.sonucYok")}
+            aciklama={t("kesfet.sonucYokAciklama")}
+            butonMetni={t("kesfet.filtreleriTemizle")}
+            onButon={() => setSuzgec(BOS_SUZGEC)}
+          />
+          {/* Aranan kelime değişince form da baştan başlasın (key). */}
+          {aramaGecikmeli.length >= 2 ? (
+            <View style={{ paddingBottom: bosluk.xxl }}>
+              <MekanOner key={aramaGecikmeli} arama={aramaGecikmeli} />
+            </View>
+          ) : null}
+        </View>
       ) : (
         <AnimasyonluListe
           data={mekanlar}

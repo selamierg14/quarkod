@@ -14,6 +14,8 @@ import { SectionCard, StatusBadge, formatDateTime, buttonClass } from "@/compone
 import { StatusForm } from "./StatusForm";
 import { hazirYanitlar } from "@/lib/isletme/hazir-yanit";
 import { RespondForm } from "./RespondForm";
+import { AcikYanitForm } from "./AcikYanitForm";
+import { EN_UZUN_ACIK_YANIT } from "./acik-yanit";
 
 export const dynamic = "force-dynamic";
 
@@ -149,6 +151,25 @@ export default async function FeedbackDetailPage({
                   </li>
                 ))}
               </ul>
+            </SectionCard>
+          ) : null}
+
+          {/* Biyerlere'de herkese açık yorum: işletmenin yanıtı yorumun
+              altında görünür. Anonim anket cevaplarında bu kart yok. */}
+          {feedback.appUserId && feedback.comment ? (
+            <SectionCard
+              ikon={<MessageSquare className="h-4 w-4" aria-hidden="true" />}
+              renk="emerald"
+              title="Biyerlere'de yanıtla"
+              description="Bu yorum uygulamada herkese açık. Yanıtınız yorumun altında görünür."
+            >
+              {yazabilirMi(user.role) ? (
+                <AcikYanitForm id={feedback.id} mevcut={feedback.acikYanit} enUzun={EN_UZUN_ACIK_YANIT} />
+              ) : feedback.acikYanit ? (
+                <p className="text-body text-ink-soft">{feedback.acikYanit}</p>
+              ) : (
+                <p className="text-small text-ink-faint">Henüz yanıt verilmedi.</p>
+              )}
             </SectionCard>
           ) : null}
 

@@ -8,6 +8,7 @@ import { FEEDBACK_STATUSES } from "@/lib/cekirdek/constants";
 import { sendSms } from "@/lib/altyapi/sms";
 import { sendMail } from "@/lib/altyapi/mailer";
 import { yanitEngeli } from "@/lib/cekirdek/yanit";
+import { EN_UZUN_ACIK_YANIT } from "./acik-yanit";
 
 export type UpdateState = { error?: string; saved?: boolean };
 
@@ -162,4 +163,54 @@ export async function updateFeedback(
   revalidatePath("/admin");
 
   return { saved: true };
+}
+
+export type AcikYanitState = { error?: string; saved?: string };
+
+/**
+ * Yoruma İŞLETMENİN HERKESE AÇIK YANITI — Biyerlere mekan sayfasında
+ * yorumun altında görünür.
+ *
+ * `respondToCustomer`dan bilerek ayrı: o müşteriye özel ve rıza
+ * gerektiren bir ileti, bu ise herkesin okuyacağı bir metin. Yalnızca
+ * uygulamada yazılmış ve herkese açık gösterilen yorumlara yazılabiliyor;
+ * anonim anket cevaplarının herkese açık bir yüzü yok. Boş gönderim
+ * yanıtı kaldırır.
+ */
+export async function acikYanitYaz(
+  _prev: AcikYanitState,
+  formData: FormData,
+): Promise<AcikYanitState> {
+  const user = await requireYazma();
+  const id = String(formData.get("id") ?? "");
+  const metin = String(formData.get("acikYanit") ?? "").trim();
+  if (metin.length > EN_UZUN_ACIK_YANIT) {
+    return { error: `Yanıt çok uzun (en fazla ${EN_UZUN_ACIK_YANIT} karakter).` };
+  }
+
+  const feedback = await prisma.feedback.findUnique({
+    where: { id },
+    select: { id: true, businessId: true, appUserId: true, comment: true },
+  });
+  if (!feedback) return { error: "Kayıt bulunamadı." };
+  if (!(await canAccessBusiness(user, feedback.businessId))) {
+    return { error: "Bu kayda erişim yetkiniz yok." };
+  }
+  if (!feedback.appUserId || !feedback.comment) {
+    return { error: "Yalnızca Biyerlere'de yazılmış yorumlara açık yanıt verilebilir." };
+  }
+
+  await prisma.feedback.update({
+    where: { id },
+    data: metin ? { acikYanit: metin, acikYanitAt: new Date() } : { acikYanit: null, acikYanitAt: null },
+  });
+
+  await denetimYaz(user, "feedback.acikYanit", {
+    entity: "feedback",
+    entityId: id,
+    detail: metin ? "Yoruma açık yanıt yazıldı" : "Yoruma açık yanıt kaldırıldı",
+  });
+
+  revalidatePath(`/admin/geri-bildirimler/${id}`);
+  return { saved: metin ? "Yanıt Biyerlere'de yayında." : "Yanıt kaldırıldı." };
 }

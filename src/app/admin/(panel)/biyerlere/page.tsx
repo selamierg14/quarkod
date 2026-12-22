@@ -1,4 +1,12 @@
-import { Gift, Images, MapPin, Ticket, Users, Zap } from "lucide-react";
+import {
+  BarChart3,
+  Gift,
+  Images,
+  MapPin,
+  Ticket,
+  Users,
+  Zap,
+} from "lucide-react";
 import { requireKesfetErisim, visibleBusinesses } from "@/lib/kimlik/auth";
 import { prisma } from "@/lib/cekirdek/db";
 import {
@@ -21,6 +29,8 @@ import { KullaniciEtkinlikleri } from "./KullaniciEtkinlikleri";
 import { listeAltSiniri } from "@/lib/biyerlere/etkinlik";
 import { EN_FAZLA_FOTOGRAF, galeriAdresi } from "@/lib/biyerlere/galeri";
 import { Galeri, KuponDogrula, SadakatAyari } from "./SadakatVeGaleri";
+import { DonemOzeti } from "./DonemOzeti";
+import { biyerlereDonemOzeti } from "@/lib/biyerlere/biyerlere-istatistik";
 import { SADAKAT_AKTIF } from "@/lib/biyerlere/sadakat-ayar";
 import { KUPON_AKTIF } from "@/lib/biyerlere/kupon";
 
@@ -86,7 +96,10 @@ export default async function BiyerlerePage({
     iptalEdildi: null,
     kaldirildi: null,
   };
-  const toplam = await prisma.appEtkinlik.count({ where: etkinlikKosulu });
+  const [toplam, donemOzeti] = await Promise.all([
+    prisma.appEtkinlik.count({ where: etkinlikKosulu }),
+    biyerlereDonemOzeti(business.id),
+  ]);
   const durum = sayfaDurumu(query, toplam);
 
   const kullaniciEtkinlikleri = await prisma.appEtkinlik.findMany({
@@ -118,6 +131,15 @@ export default async function BiyerlerePage({
         seciliId={secili.id}
         taban="/admin/biyerlere"
       />
+
+      <SectionCard
+        ikon={<BarChart3 className="h-4 w-4" aria-hidden="true" />}
+        renk="indigo"
+        title="Biyerlere size ne getirdi"
+        description={`Son ${donemOzeti.gun} gün, önceki ${donemOzeti.gun} günle karşılaştırmalı.`}
+      >
+        <DonemOzeti ozet={donemOzeti} />
+      </SectionCard>
 
       {sponsorMu(business.sponsorHaftasi) ? (
         <div className="rounded-control border border-amber-300 bg-amber-50 px-4 py-2.5 text-small text-amber-900">

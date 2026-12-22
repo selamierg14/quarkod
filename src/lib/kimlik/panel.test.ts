@@ -69,6 +69,7 @@ describe("platform menüsü", () => {
       "/admin/sponsorlar",
       "/admin/plus",
       "/admin/sikayetler",
+      "/admin/mekan-onerileri",
       "/admin/denetim",
       "/admin/sistem",
     ]);

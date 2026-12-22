@@ -17,7 +17,18 @@ import { acikYontemler, kimlikJetonuAl, type Saglayici } from "../kimlik/sosyal"
  * olduğunu söylüyor (bkz. src/kimlik/sosyal.ts). Dokunulduğunda hata
  * veren bir düğme, olmayan düğmeden kötüdür.
  */
-export function SosyalGirisDugmeleri({ onBasarili }: { onBasarili: () => void }) {
+export function SosyalGirisDugmeleri({
+  onBasarili,
+  ustte = false,
+}: {
+  onBasarili: () => void;
+  /**
+   * Düğmeler formun ÜSTÜNDE mi. Kayıt ekranında üstte: Apple/Google ile
+   * açılan hesap şifre unutma derdi taşımıyor ve SMS'siz yayında en sağlam
+   * kurtarma yolu bu. Ayırıcı o zaman düğmelerin altına geçiyor.
+   */
+  ustte?: boolean;
+}) {
   const sosyalGiris = useOturum((s) => s.sosyalGiris);
   const [yontemler, setYontemler] = useState<Saglayici[]>([]);
   const [islenen, setIslenen] = useState<Saglayici | null>(null);
@@ -59,11 +70,7 @@ export function SosyalGirisDugmeleri({ onBasarili }: { onBasarili: () => void })
 
   return (
     <View style={{ gap: bosluk.m }}>
-      <View style={stiller.ayirac}>
-        <View style={stiller.cizgi} />
-        <Text style={yazi.kucuk}>{iki("veya", "or")}</Text>
-        <View style={stiller.cizgi} />
-      </View>
+      {ustte ? null : ayirac(iki("veya", "or"))}
 
       {yontemler.map((saglayici) => (
         <Basilabilir
@@ -86,6 +93,17 @@ export function SosyalGirisDugmeleri({ onBasarili }: { onBasarili: () => void })
       ))}
 
       {hata ? <Text style={stiller.hata}>{hata}</Text> : null}
+      {ustte ? ayirac(iki("veya kullanıcı adıyla", "or with a username")) : null}
+    </View>
+  );
+}
+
+function ayirac(metin: string) {
+  return (
+    <View style={stiller.ayirac}>
+      <View style={stiller.cizgi} />
+      <Text style={yazi.kucuk}>{metin}</Text>
+      <View style={stiller.cizgi} />
     </View>
   );
 }

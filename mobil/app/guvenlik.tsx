@@ -10,7 +10,7 @@ import {
   Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { useSmsAktif } from "../src/ozellikler";
+import { useSunucuOzellikleri } from "../src/ozellikler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { renkler, yazi, bosluk, fontlar } from "../src/tasarim";
 import { api } from "../src/api/istemci";
@@ -39,7 +39,7 @@ import { onayIste } from "../src/bilesenler/onay";
  */
 export default function GuvenlikEkrani() {
   const router = useRouter();
-  const smsAktif = useSmsAktif();
+  const { sms: smsAktif } = useSunucuOzellikleri();
   const guvenliAlan = useSafeAreaInsets();
   const oturumDurumu = useOturum((s) => s.durum);
   const cikisYap = useOturum((s) => s.cikisYap);
@@ -105,6 +105,7 @@ export default function GuvenlikEkrani() {
             router.replace("/giris");
           }}
         />
+        <KurtarmaEpostasi />
         {smsAktif ? <KurtarmaNumarasi /> : null}
         <HesabiSil
           onSilindi={async () => {
@@ -253,6 +254,180 @@ function SifreDegistir({ onDegisti }: { onDegisti: () => void }) {
 }
 
 /**
+ * Kurtarma e-postası — adres + kimlik kanıtı → e-postayla kod → doğrulanmış
+ * kayıt. SMS'siz yayında "şifremi unuttum"un çalışan tek kanalı.
+ *
+ * Sunucuda posta sağlayıcısı yoksa (`kullanilabilir: false`) bölüm hiç
+ * çizilmiyor: gelmeyecek bir kodu beklemek, bölümün olmamasından kötü.
+ */
+function KurtarmaEpostasi() {
+  const kullanici = useOturum((st) => st.kullanici);
+  const sifreli = sifreIleMi(kullanici);
+
+  const [durum, setDurum] = useState<
+    { kullanilabilir: boolean; maskeli: string | null } | undefined
+  >(undefined);
+  const [adim, setAdim] = useState<"adres" | "kod">("adres");
+  const [duzenle, setDuzenle] = useState(false);
+  const [eposta, setEposta] = useState("");
+  const [mevcut, setMevcut] = useState("");
+  const [kod, setKod] = useState("");
+  const [maskeli, setMaskeli] = useState("");
+  const [hata, setHata] = useState<string | null>(null);
+  const [bekliyor, setBekliyor] = useState(false);
+
+  useEffect(() => {
+    let iptal = false;
+    void api
+      .get<{ maskeli: string | null; kullanilabilir: boolean }>("/api/app/eposta")
+      .then((s) => {
+        if (!iptal) setDurum(s.ok ? s.veri : { kullanilabilir: false, maskeli: null });
+      });
+    return () => {
+      iptal = true;
+    };
+  }, []);
+
+  async function kodIste() {
+    setHata(null);
+    setBekliyor(true);
+    const kanit = await kanitHazirla(kullanici, mevcut);
+    if (!kanit.ok) {
+      setBekliyor(false);
+      return kanit.iptal ? undefined : setHata(kanit.hata);
+    }
+    const sonuc = await api.post<{ maskeli: string }>("/api/app/eposta", {
+      eposta,
+      ...kanit.govde,
+    });
+    setBekliyor(false);
+    if (!sonuc.ok) return setHata(sonuc.hata);
+    setMaskeli(sonuc.veri.maskeli);
+    setAdim("kod");
+  }
+
+  async function dogrula() {
+    setHata(null);
+    setBekliyor(true);
+    const sonuc = await api.put<{ maskeli: string }>("/api/app/eposta", { eposta, kod });
+    setBekliyor(false);
+    if (!sonuc.ok) return setHata(sonuc.hata);
+    setDurum({ kullanilabilir: true, maskeli: sonuc.veri.maskeli });
+    setAdim("adres");
+    setDuzenle(false);
+    setEposta("");
+    setMevcut("");
+    setKod("");
+  }
+
+  if (!durum?.kullanilabilir) return null;
+  const kayitli = durum.maskeli;
+  const formGoster = !kayitli || duzenle;
+
+  return (
+    <Bolum baslik={iki("Kurtarma e-postası", "Recovery email")}>
+      {!formGoster ? (
+        <>
+          <Text style={yazi.govde}>
+            {iki(
+              "Şifreni unutursan sıfırlama kodu ",
+              "If you forget your password, we'll send a reset code to ",
+            )}
+            <Text style={{ color: renkler.metin.ana }}>{kayitli}</Text>
+            {iki(" adresine gelir.", ".")}
+          </Text>
+          <Basilabilir
+            onPress={() => setDuzenle(true)}
+            style={stiller.metinBaglanti}
+            accessibilityRole="button"
+          >
+            <Text style={stiller.baglantiMetni}>{iki("Adresi değiştir", "Change email")}</Text>
+          </Basilabilir>
+        </>
+      ) : adim === "kod" ? (
+        <>
+          <Text style={yazi.govde}>
+            {iki(
+              `${maskeli} adresine 6 haneli kod gönderdik. 3 dakika geçerli; gelen kutunda yoksa spam klasörüne bak.`,
+              `We sent a 6-digit code to ${maskeli}. It's valid for 3 minutes; check your spam folder if you can't find it.`,
+            )}
+          </Text>
+          <FormAlani
+            etiket={iki("E-posta kodu", "Email code")}
+            value={kod}
+            onChangeText={(d) => setKod(d.replace(/\D/g, "").slice(0, 6))}
+            keyboardType="number-pad"
+            textContentType="oneTimeCode"
+            maxLength={6}
+            editable={!bekliyor}
+          />
+          <HataMetni mesaj={hata} />
+          <AnaDugme
+            metin={iki("Adresimi doğrula", "Verify my email")}
+            bekleyenMetin={iki("Doğrulanıyor…", "Verifying…")}
+            bekliyor={bekliyor}
+            devreDisi={kod.length !== 6}
+            onPress={dogrula}
+          />
+        </>
+      ) : (
+        <>
+          {!kayitli ? (
+            <Text style={yazi.govde}>
+              {iki(
+                "Şifreni unutursan hesabını geri alabilmen için bir e-posta adresi ekle.",
+                "Add an email address so you can recover your account if you forget your password.",
+              )}
+            </Text>
+          ) : null}
+          <FormAlani
+            etiket={iki("E-posta adresin", "Your email")}
+            value={eposta}
+            onChangeText={setEposta}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            textContentType="emailAddress"
+            maxLength={80}
+            ipucu={iki(
+              "Yalnızca hesap kurtarma için kullanılır; reklam göndermiyoruz.",
+              "Used only for account recovery; we don't send marketing.",
+            )}
+            editable={!bekliyor}
+          />
+          {sifreli ? (
+            <FormAlani
+              etiket={iki("Mevcut şifren", "Current password")}
+              value={mevcut}
+              onChangeText={setMevcut}
+              secureTextEntry
+              autoComplete="current-password"
+              maxLength={128}
+              editable={!bekliyor}
+            />
+          ) : (
+            <Text style={yazi.kucuk}>
+              {iki(
+                "Adresi kaydetmeden önce kimliğini Apple ile doğrulayacağız.",
+                "We'll confirm it's you with Apple before saving the email.",
+              )}
+            </Text>
+          )}
+          <HataMetni mesaj={hata} />
+          <AnaDugme
+            metin={iki("Kod gönder", "Send code")}
+            bekleyenMetin={iki("Gönderiliyor…", "Sending…")}
+            bekliyor={bekliyor}
+            devreDisi={!eposta.includes("@") || (sifreli && !mevcut)}
+            onPress={kodIste}
+          />
+        </>
+      )}
+    </Bolum>
+  );
+}
+
+/**
  * Kurtarma numarası — numara + mevcut şifre → SMS kodu → doğrulanmış kayıt.
  *
  * Mevcut şifre isteniyor: numarayı değiştirebilmek, şifreyi
@@ -349,7 +524,10 @@ function KurtarmaNumarasi() {
       ) : adim === "kod" ? (
         <>
           <Text style={yazi.govde}>
-            {maskeli} numarasına 6 haneli kod gönderdik. 3 dakika geçerli.
+            {iki(
+              `${maskeli} numarasına 6 haneli kod gönderdik. 3 dakika geçerli.`,
+              `We sent a 6-digit code to ${maskeli}. It's valid for 3 minutes.`,
+            )}
           </Text>
           <FormAlani
             etiket={iki("SMS kodu", "SMS code")}

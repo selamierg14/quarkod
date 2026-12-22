@@ -7,7 +7,12 @@ import { BILET_SURESI_SN, sifreBiletiCoz, sifreBiletiUret } from "@/lib/kimlik/s
 import { hashPassword } from "@/lib/kimlik/auth";
 import { jetonuTuket } from "@/lib/kimlik/jeton-iptal";
 import { SINIRLAR, hizSiniriMesaji, hizSiniriUygula } from "@/lib/kimlik/hiz-siniri";
-import { appKodDogrula, appKodGonder, kurtarmaHedefi } from "@/lib/biyerlere/app-otp";
+import {
+  appEpostaKoduGonder,
+  appKodDogrula,
+  appKodGonder,
+  kurtarmaHedefi,
+} from "@/lib/biyerlere/app-otp";
 
 export const dynamic = "force-dynamic";
 
@@ -105,9 +110,12 @@ export async function POST(request: Request) {
      * `await` edilen hâlde de yapabileceğimiz tek şey buydu: sonucu
      * istemciye söylemek sızıntının ta kendisi olurdu.
      */
-    const { appUserId, telefon } = hedef;
     after(async () => {
-      await appKodGonder(appUserId, "sifre", telefon);
+      if (hedef.kanal === "eposta") {
+        await appEpostaKoduGonder(hedef.appUserId, "sifre", hedef.eposta);
+      } else {
+        await appKodGonder(hedef.appUserId, "sifre", hedef.telefon);
+      }
     });
   }
 
@@ -130,7 +138,7 @@ export async function POST(request: Request) {
    */
   return NextResponse.json({
     gonderildi: true,
-    bilgi: "Kullanıcı adına kayıtlı doğrulanmış bir numara varsa kod gönderildi.",
+    bilgi: "Kullanıcı adına doğrulanmış bir e-posta ya da numara kayıtlıysa kod gönderildi.",
   });
 }
 

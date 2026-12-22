@@ -360,6 +360,8 @@ export type MekanDetay = MekanOzet & {
     puan: number;
     tarih: Date;
     rozetler: string[];
+    /** İşletmenin herkese açık yanıtı (panel → geri bildirim detayı). */
+    isletmeYaniti: { metin: string; tarih: Date } | null;
   }[];
 };
 
@@ -496,6 +498,8 @@ export async function mekanDetayGetir(slug: string): Promise<MekanDetay | null> 
         comment: true,
         overallRating: true,
         createdAt: true,
+        acikYanit: true,
+        acikYanitAt: true,
         appUser: {
           select: { name: true, rozetler: { select: { rozet: true }, take: 3 } },
         },
@@ -604,6 +608,8 @@ export async function mekanDetayGetir(slug: string): Promise<MekanDetay | null> 
       puan: f.overallRating,
       tarih: f.createdAt,
       rozetler: f.appUser!.rozetler.map((r) => r.rozet),
+      isletmeYaniti:
+        f.acikYanit && f.acikYanitAt ? { metin: f.acikYanit, tarih: f.acikYanitAt } : null,
     })),
   };
 }

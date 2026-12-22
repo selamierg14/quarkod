@@ -132,7 +132,7 @@ export async function PUT(request: Request) {
   const sinir = await hizSiniriUygula(SINIRLAR.otpDeneme, oturum.kullanici.id);
   if (!sinir.izin) return apiHata(hizSiniriMesaji(sinir), 429);
 
-  const dogrulama = await appKodDogrula(oturum.kullanici.id, "telefon", kod.deger);
+  const dogrulama = await appKodDogrula(oturum.kullanici.id, "telefon", kod.deger, numara);
   if (!dogrulama.ok) return apiHata(dogrulama.error, 400);
 
   try {

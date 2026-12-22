@@ -263,6 +263,8 @@ export type MekanDetay = MekanOzet & {
     puan: number | null;
     tarih: string;
     rozetler: string[];
+    /** İşletmenin herkese açık yanıtı; eski sunucularda alan hiç yok. */
+    isletmeYaniti?: { metin: string; tarih: string } | null;
   }[];
 };
 

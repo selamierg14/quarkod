@@ -1,3 +1,4 @@
+import { hataIzlemeyleSar } from "../src/hata-izleme";
 import { useEffect } from "react";
 import { View } from "react-native";
 import { Stack } from "expo-router";
@@ -26,7 +27,7 @@ import { useBildirimYonlendirme } from "../src/push/yonlendirme";
 // gözle görülür şekilde kayıyor.
 void SplashScreen.preventAutoHideAsync();
 
-export default function KokLayout() {
+function KokLayout() {
   // "Vapur" tasarımı: gövde Figtree, başlık Bricolage Grotesque, kupon
   // kodu JetBrains Mono (bkz. src/tasarim/tipografi.ts).
   const [fontlarHazir] = useFonts({
@@ -80,3 +81,5 @@ export default function KokLayout() {
     </GestureHandlerRootView>
   );
 }
+
+export default hataIzlemeyleSar(KokLayout);

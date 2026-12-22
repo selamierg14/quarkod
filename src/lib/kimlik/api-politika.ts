@@ -127,6 +127,8 @@ export const API_POLITIKALARI: Record<string, ApiPolitikasi> = {
   "/rezervasyon": { erisim: "jetonlu", metotlar: ["GET", "POST", "DELETE"] },
   /** Kurtarma numarası ekleme/doğrulama/kaldırma — oturum şart. */
   "/telefon": { erisim: "jetonlu", metotlar: ["GET", "POST", "PUT", "DELETE"] },
+  "/eposta": { erisim: "jetonlu", metotlar: ["GET", "POST", "PUT", "DELETE"] },
+  "/mekan-oneri": { erisim: "jetonlu", metotlar: ["POST"] },
   /**
    * Oturum İÇİNDE şifre değiştirme. Jetonu olan biri bile mevcut şifresini
    * vermeden değiştiremiyor: açık bırakılmış bir telefon, tek dokunuşla

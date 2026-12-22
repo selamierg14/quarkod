@@ -87,6 +87,8 @@ export default function KayitEkrani() {
           <Text style={yazi.govde}>{iki("Ücretsiz kaydol, puan biriktir, rozet kazan.", "Sign up free, collect points, earn badges.")}</Text>
         </Animated.View>
 
+        <SosyalGirisDugmeleri ustte onBasarili={() => router.replace("/kesfet")} />
+
         <View style={{ gap: bosluk.m }}>
           <FormAlani
             etiket={iki("Adın", "Your name")}
@@ -154,7 +156,6 @@ export default function KayitEkrani() {
             onPress={gonder}
           />
 
-          <SosyalGirisDugmeleri onBasarili={() => router.replace("/kesfet")} />
         </View>
 
         <View style={stiller.altSatir}>

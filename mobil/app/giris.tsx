@@ -8,7 +8,7 @@ import {
   ScrollView,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { useSmsAktif } from "../src/ozellikler";
+import { useSunucuOzellikleri } from "../src/ozellikler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { renkler, yazi, bosluk, fontlar } from "../src/tasarim";
@@ -28,7 +28,7 @@ import { t, iki } from "../src/dil";
  */
 export default function GirisEkrani() {
   const router = useRouter();
-  const smsAktif = useSmsAktif();
+  const { sifreKurtarma } = useSunucuOzellikleri();
   const guvenliAlan = useSafeAreaInsets();
   const girisYap = useOturum((s) => s.girisYap);
 
@@ -107,7 +107,7 @@ export default function GirisEkrani() {
 
           {/* Şifre alanının hemen altında: şifresini hatırlamadığını
               anladığı an tam burası. */}
-          {smsAktif ? (
+          {sifreKurtarma ? (
             <Basilabilir
               onPress={() => router.push("/sifremi-unuttum")}
               style={stiller.metinBaglanti}

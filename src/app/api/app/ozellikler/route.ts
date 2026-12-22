@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { smsAyarliMi } from "@/lib/altyapi/sms";
+import { postaAktifMi } from "@/lib/altyapi/mailer";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,12 @@ export const dynamic = "force-dynamic";
  */
 export async function GET() {
   return NextResponse.json(
-    { sms: smsAyarliMi() },
+    {
+      sms: smsAyarliMi(),
+      eposta: postaAktifMi(),
+      // "Şifremi unuttum" iki kanaldan biri varsa anlamlı.
+      sifreKurtarma: smsAyarliMi() || postaAktifMi(),
+    },
     // Ayar değişince uygulamalar en geç birkaç dakikada görsün.
     { headers: { "Cache-Control": "public, max-age=300" } },
   );

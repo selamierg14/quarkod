@@ -269,6 +269,14 @@ export default async function MekanDetayPage({
                     </span>
                   </div>
                   <p className="mt-1.5 text-small text-gray-300">{yorum.yorum}</p>
+                  {yorum.isletmeYaniti ? (
+                    <div className="mt-2.5 border-l-2 border-[#F59E0B]/60 pl-3">
+                      <p className="text-[11px] font-semibold tracking-wide text-[#F59E0B] uppercase">
+                        Mekanın yanıtı
+                      </p>
+                      <p className="mt-0.5 text-small text-gray-300">{yorum.isletmeYaniti.metin}</p>
+                    </div>
+                  ) : null}
                 </li>
               ))}
             </ul>

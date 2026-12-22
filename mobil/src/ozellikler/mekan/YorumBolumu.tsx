@@ -8,7 +8,7 @@ import { Ikon } from "../../bilesenler/Ikon";
 import { Basilabilir } from "../../bilesenler/Basilabilir";
 import { onayIste } from "../../bilesenler/onay";
 import { useEngellenenler } from "../../store/engellenenler";
-import { t, yerelAyar } from "../../dil";
+import { t, iki, yerelAyar } from "../../dil";
 
 type Yorum = MekanDetay["dogrulanmisYorumlar"][number];
 
@@ -123,6 +123,14 @@ export function YorumBolumu({
             <Text style={stiller.yorum} numberOfLines={4}>
               {yorum.yorum}
             </Text>
+            {yorum.isletmeYaniti ? (
+              <View style={stiller.yanit}>
+                <Text style={stiller.yanitEtiketi}>{iki("MEKANIN YANITI", "REPLY FROM THE VENUE")}</Text>
+                <Text style={stiller.yanitMetni} numberOfLines={3}>
+                  {yorum.isletmeYaniti.metin}
+                </Text>
+              </View>
+            ) : null}
           </View>
         ))}
       </ScrollView>
@@ -216,6 +224,15 @@ const stiller = StyleSheet.create({
   },
   menuSimgesi: { fontSize: 18, lineHeight: 20, color: renkler.metin.soluk },
   yorum: { ...yazi.govde, fontSize: 13, lineHeight: 19 },
+  yanit: {
+    marginTop: bosluk.s,
+    paddingLeft: bosluk.m,
+    borderLeftWidth: 2,
+    borderLeftColor: renkler.vurgu,
+    gap: 2,
+  },
+  yanitEtiketi: { ...yazi.etiket, fontSize: 10, color: renkler.vurgu },
+  yanitMetni: { ...yazi.kucuk, color: renkler.metin.govde },
   bosKart: {
     padding: bosluk.l,
     borderRadius: yaricap.l,

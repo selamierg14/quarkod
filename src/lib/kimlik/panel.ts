@@ -191,6 +191,7 @@ export function panelMenusu(
           { href: "/admin/sponsorlar", label: "Sponsorlar ve kredi", ikon: "sponsor" },
           { href: "/admin/plus", label: "Biyerlere Plus", ikon: "tac" },
           { href: "/admin/sikayetler", label: "Şikayetler", ikon: "bayrak" },
+          { href: "/admin/mekan-onerileri", label: "Mekan önerileri", ikon: "biyerlere" },
         ],
       },
       {
