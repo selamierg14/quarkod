@@ -336,7 +336,7 @@ export const DESENLER = {
     desen: "[0-9]{3,12}",
     enAz: 3,
     enCok: 12,
-    ipucu: "İYS marka kodu yalnızca rakamlardan oluşur.",
+    ipucu: "Yalnızca rakam girin (3–12 hane).",
     klavye: "numeric",
   },
 } as const satisfies Record<string, AlanKurali>;

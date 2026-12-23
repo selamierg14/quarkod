@@ -5,6 +5,11 @@ import { guncelKupon } from "@/lib/biyerlere/kupon-kod";
 import { sadakatDurumuHesapla } from "@/lib/biyerlere/sadakat";
 import { appKullaniciGerekli } from "@/lib/kimlik/app-api";
 import { KUPON_AKTIF } from "@/lib/biyerlere/kupon";
+import {
+  gorunurKuponFiltresi,
+  SADAKAT_SECIMI,
+  sadakatAyari,
+} from "@/lib/biyerlere/sadakat-ayar";
 
 export const dynamic = "force-dynamic";
 
@@ -20,15 +25,12 @@ export async function GET(request: Request) {
   const oturum = await appKullaniciGerekli(request);
   if ("yanit" in oturum) return oturum.yanit;
 
-  // Kupon ve sadakat kapalı (bkz. lib/biyerlere/kupon.ts). Uç kaldırılmadı,
-  // BOŞ dönüyor: mobil uygulamanın yayındaki sürümleri bu ucu çağırmaya
-  // devam ediyor ve 404 almak onlarda hata ekranı açardı. Boş liste ise
-  // "henüz bir şey yok" olarak zaten doğru çiziliyor.
-  if (!KUPON_AKTIF) {
-    return NextResponse.json({ kuponlar: [], gecmisKuponlar: [], sadakatKartlari: [] });
-  }
-
   const simdi = new Date();
+
+  // Global kupon bayrağı kapalıyken (bkz. lib/biyerlere/kupon.ts) yalnızca
+  // SADAKAT kuponları listeleniyor: onları işletme kendisi açtı ve kasada
+  // karşılamayı üstlendi (bkz. lib/biyerlere/sadakat-ayar.ts).
+  const kuponTuru = gorunurKuponFiltresi(KUPON_AKTIF);
 
   const [aktifKuponlar, gecmisKuponlar, ziyaretGruplari] = await Promise.all([
     prisma.coupon.findMany({
@@ -36,6 +38,7 @@ export async function GET(request: Request) {
         appUserId: oturum.kullanici.id,
         used: false,
         OR: [{ expiresAt: null }, { expiresAt: { gt: simdi } }],
+        ...kuponTuru,
       },
       orderBy: { createdAt: "desc" },
       select: {
@@ -52,6 +55,7 @@ export async function GET(request: Request) {
       where: {
         appUserId: oturum.kullanici.id,
         OR: [{ used: true }, { expiresAt: { lte: simdi } }],
+        ...kuponTuru,
       },
       orderBy: { createdAt: "desc" },
       take: 20,
@@ -64,22 +68,37 @@ export async function GET(request: Request) {
         business: { select: MEKAN_OZETI_SECIMI },
       },
     }),
-    // Sadakat damga kartı: her mekan için doğrulanmış ziyaret sayısı.
-    prisma.appVisit.groupBy({
-      by: ["businessId"],
-      where: { appUserId: oturum.kullanici.id },
-      _count: { _all: true },
+    // Sadakat damga kartı: kullanıcının gittiği ve sadakati AÇIK olan
+    // mekanlar. Damga sayımı aşağıda, her mekanın kendi başlangıcından.
+    prisma.appVisit.findMany({
+      where: {
+        appUserId: oturum.kullanici.id,
+        business: { sadakatAktif: true },
+      },
+      distinct: ["businessId"],
+      select: {
+        business: { select: { ...MEKAN_OZETI_SECIMI, ...SADAKAT_SECIMI } },
+      },
     }),
   ]);
 
-  const isletmeIdleri = ziyaretGruplari.map((g) => g.businessId);
-  const isletmeler = isletmeIdleri.length
-    ? await prisma.business.findMany({
-        where: { id: { in: isletmeIdleri } },
-        select: MEKAN_OZETI_SECIMI,
-      })
-    : [];
-  const isletmeHaritasi = new Map(isletmeler.map((b) => [b.id, b]));
+  const sadakatliMekanlar = ziyaretGruplari
+    .map((z) => ({ isletme: z.business, ayar: sadakatAyari(z.business) }))
+    .filter(
+      (m): m is typeof m & { ayar: NonNullable<typeof m.ayar> } =>
+        m.ayar !== null,
+    );
+  const damgaSayilari = await Promise.all(
+    sadakatliMekanlar.map((m) =>
+      prisma.appVisit.count({
+        where: {
+          appUserId: oturum.kullanici.id,
+          businessId: m.isletme.id,
+          createdAt: { gte: m.ayar.baslangic },
+        },
+      }),
+    ),
+  );
 
   return NextResponse.json({
     kuponlar: aktifKuponlar.map((k) => {
@@ -103,15 +122,10 @@ export async function GET(request: Request) {
       sonKullanma: k.expiresAt,
       mekan: mekanOzeti(k.business),
     })),
-    sadakatKartlari: ziyaretGruplari
-      .map((g) => {
-        const isletme = isletmeHaritasi.get(g.businessId);
-        if (!isletme) return null;
-        return {
-          mekan: mekanOzeti(isletme),
-          ...sadakatDurumuHesapla(g._count._all),
-        };
-      })
-      .filter((k): k is NonNullable<typeof k> => k !== null),
+    sadakatKartlari: sadakatliMekanlar.map((m, i) => ({
+      mekan: mekanOzeti(m.isletme),
+      odul: m.ayar.odul,
+      ...sadakatDurumuHesapla(damgaSayilari[i], m.ayar.esik),
+    })),
   });
 }

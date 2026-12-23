@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  dengeliPuan,
+  listeyiSirala,
   EN_BUYUK_YARICAP_METRE,
   VARSAYILAN_YARICAP_METRE,
   mekanlariSuz,
@@ -41,6 +43,7 @@ function mekan(
 }
 
 const BOS_SORGU: KesfetSorgusu = {
+  siralama: "onerilen",
   konum: null,
   yaricapMetre: VARSAYILAN_YARICAP_METRE,
   ozellikler: [],
@@ -253,5 +256,46 @@ describe("şimdi açık süzgeci sorgudan doğru okunuyor", () => {
     expect(sorguCoz(new URLSearchParams("acik=0")).yalnizcaAcik).toBe(false);
     expect(sorguCoz(new URLSearchParams("acik=false")).yalnizcaAcik).toBe(false);
     expect(sorguCoz(new URLSearchParams("acik=")).yalnizcaAcik).toBe(false);
+  });
+});
+
+describe("listeyiSirala", () => {
+  const m = (ad: string, ekler: Partial<{ mesafe: number | null; puan: number | null; sayi: number; gun: number }> = {}) => ({
+    ad,
+    mesafeMetre: ekler.mesafe ?? null,
+    puan: ekler.puan ?? null,
+    degerlendirmeSayisi: ekler.sayi ?? 0,
+    eklenme: new Date(Date.UTC(2026, 0, ekler.gun ?? 1)),
+  });
+
+  it("puanda az değerlendirmeli 5.0'ı çok değerlendirmeli 4.6'nın önüne koymaz", () => {
+    const sonuc = listeyiSirala([m("Tek", { puan: 5, sayi: 1 }), m("Kalabalık", { puan: 4.6, sayi: 80 })], "puan");
+    expect(sonuc.map((x) => x.ad)).toEqual(["Kalabalık", "Tek"]);
+  });
+
+  it("puansız mekanı sona koyar", () => {
+    const sonuc = listeyiSirala([m("Yok"), m("Var", { puan: 3, sayi: 3 })], "puan");
+    expect(sonuc.map((x) => x.ad)).toEqual(["Var", "Yok"]);
+  });
+
+  it("yeni sıralamasında en son ekleneni öne alır", () => {
+    const sonuc = listeyiSirala([m("Eski", { gun: 1 }), m("Yeni", { gun: 9 })], "yeni");
+    expect(sonuc[0].ad).toBe("Yeni");
+  });
+
+  it("yakın sıralamasında mesafesizleri sona koyar", () => {
+    const sonuc = listeyiSirala([m("Bilinmeyen"), m("Uzak", { mesafe: 900 }), m("Yakın", { mesafe: 100 })], "yakin");
+    expect(sonuc.map((x) => x.ad)).toEqual(["Yakın", "Uzak", "Bilinmeyen"]);
+  });
+
+  it("önerilen sırayı değiştirmez", () => {
+    const liste = [m("B"), m("A")];
+    expect(listeyiSirala(liste, "onerilen").map((x) => x.ad)).toEqual(["B", "A"]);
+  });
+});
+
+describe("dengeliPuan", () => {
+  it("değerlendirmesi olmayan mekana 0 verir", () => {
+    expect(dengeliPuan(null, 0)).toBe(0);
   });
 });

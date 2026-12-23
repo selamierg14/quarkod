@@ -1,3 +1,4 @@
+import { iki } from "../dil";
 import { View, Text, StyleSheet } from "react-native";
 import { renkler, yazi, bosluk, yaricap } from "../tasarim";
 import type { MekanOzet } from "../api/tipler";
@@ -47,7 +48,7 @@ export function AcikRozeti({
         style={[stiller.metin, kucuk && { fontSize: 11 }, { color: renk }]}
         numberOfLines={1}
       >
-        {acik ? "Şu an açık" : sonrakiAcilis ? `Kapalı · ${sonrakiAcilis}` : "Şu an kapalı"}
+        {acik ? iki("Şu an açık", "Open now") : sonrakiAcilis ? iki(`Kapalı · ${sonrakiAcilis}`, `Closed · ${sonrakiAcilis}`) : iki("Şu an kapalı", "Closed now")}
       </Text>
     </View>
   );
@@ -62,6 +63,8 @@ const stiller = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: yaricap.tam,
     backgroundColor: renkler.katmanYuksek,
+    // Sütun içinde (kart koçanı) tüm genişliğe yayılmasın.
+    alignSelf: "flex-start",
     // Uzun "Kapalı · Pazartesi 09:00" metni satırı taşırmasın.
     flexShrink: 1,
   },

@@ -76,7 +76,10 @@ export default async function EditUserPage({
               bolgeIsletmeleri: target.businesses.map((b) => b.businessId),
               moduller: target.moduller,
             }}
-            businesses={businesses.map((b) => ({ id: b.id, name: b.name }))}
+            // Yalnızca kullanıcının kendi hesabının işletmeleri (QA #11).
+            businesses={businesses
+              .filter((b) => b.accountId === target.accountId)
+              .map((b) => ({ id: b.id, name: b.name }))}
             roller={acilabilirRoller(owner.role)}
             verilebilirModuller={verilebilirModuller(owner.role, owner.moduller)}
           />

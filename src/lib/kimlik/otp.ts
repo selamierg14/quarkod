@@ -102,7 +102,43 @@ export async function issueOtpFor(
 ): Promise<IssueResult> {
   const hedef = normalizePhone(phone);
   if (!hedef) return { ok: false, error: "Telefon numarası geçersiz." };
+  const sonuc = await kodUretVeGonder(depo, sahip, hedef, purpose, metinUret, (h, m) =>
+    sendSms(deliveryPhone(h), m),
+  );
+  return sonuc.ok ? { ok: true, maskedPhone: maskPhone(hedef) } : sonuc;
+}
 
+/**
+ * Aynı kod mantığı, teslim kanalı e-posta.
+ *
+ * Bekleme süresi, tek geçerli kod ve deneme sayacı SMS'le BİREBİR aynı —
+ * hepsi `kodUretVeGonder`'de tek yerde. Hedef adres `phone` sütununda
+ * tutuluyor: sütunun işi "kod nereye gitti" bilgisini taşımak, bekleme
+ * süresi de o bilgiye göre işliyor.
+ */
+export async function issueOtpEposta(
+  depo: OtpDeposu,
+  sahip: OtpSahibi,
+  eposta: string,
+  purpose: string,
+  metinUret: (kod: string, purpose: string) => string,
+  gonder: (adres: string, metin: string) => Promise<{ sent: boolean; error?: string }>,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const hedef = eposta.trim().toLowerCase();
+  if (!hedef.includes("@")) return { ok: false, error: "E-posta adresi geçersiz." };
+  const sonuc = await kodUretVeGonder(depo, sahip, hedef, purpose, metinUret, gonder);
+  return sonuc.ok ? { ok: true } : sonuc;
+}
+
+/** Kod üretimi + bekleme + teslim — kanaldan bağımsız ortak çekirdek. */
+async function kodUretVeGonder(
+  depo: OtpDeposu,
+  sahip: OtpSahibi,
+  hedef: string,
+  purpose: string,
+  metinUret: (kod: string, purpose: string) => string,
+  gonder: (hedef: string, metin: string) => Promise<{ sent: boolean; error?: string }>,
+): Promise<{ ok: true; hedef: string } | { ok: false; error: string }> {
   // Bekleme süresi AYNI NUMARAYA yapılan art arda isteklere uygulanıyor.
   //
   // Başka bir numaraya kod istemek meşru bir eylem: kullanıcı birincil
@@ -127,7 +163,7 @@ export async function issueOtpFor(
   if (recent) {
     return {
       ok: false,
-      error: `Bu numaraya az önce bir kod gönderildi. Yeni kod istemek için ${RESEND_COOLDOWN_SECONDS} saniye bekleyin.`,
+      error: `Bu adrese az önce bir kod gönderildi. Yeni kod istemek için ${RESEND_COOLDOWN_SECONDS} saniye bekleyin.`,
     };
   }
 
@@ -152,13 +188,13 @@ export async function issueOtpFor(
 
   // Test aşamasında yönlendirme yapılır; maskeleme yine kullanıcının kendi
   // numarasını gösterir ki ekranda tutarsızlık olmasın.
-  const sonuc = await sendSms(deliveryPhone(hedef), metin);
+  const sonuc = await gonder(hedef, metin);
   if (!sonuc.sent) {
     await depo.delete({ where: { id: record.id } });
     return { ok: false, error: sonuc.error ?? "Kod gönderilemedi." };
   }
 
-  return { ok: true, maskedPhone: maskPhone(hedef) };
+  return { ok: true, hedef };
 }
 
 export type VerifyResult = { ok: true } | { ok: false; error: string };
@@ -169,9 +205,16 @@ export async function verifyOtpFor(
   sahip: OtpSahibi,
   purpose: string,
   code: string,
+  /**
+   * Kodun GÖNDERİLDİĞİ hedef (numara/adres). Verildiğinde yalnızca o
+   * hedefe giden kod kabul ediliyor. Yoksa kişi kodu kendi adresine alıp
+   * doğrulama adımında BAŞKA bir adres yazarak onu "doğrulanmış" diye
+   * hesabına bağlayabilirdi.
+   */
+  hedef?: string,
 ): Promise<VerifyResult> {
   const record = await depo.findFirst({
-    where: { ...sahip, purpose, usedAt: null },
+    where: { ...sahip, purpose, usedAt: null, ...(hedef ? { phone: hedef } : {}) },
     orderBy: { createdAt: "desc" },
   });
 
@@ -241,7 +284,7 @@ export async function verifyOtpFor(
 /** Panel akışlarının SMS metni. */
 function varsayilanMetin(code: string, purpose: string): string {
   return purpose === "giris"
-    ? `Quarkod giris kodunuz: ${code}. ${OTP_TTL_MINUTES} dakika gecerlidir.`
+    ? `Biyerlere giris kodunuz: ${code}. ${OTP_TTL_MINUTES} dakika gecerlidir.`
     : `Sifre sifirlama kodunuz: ${code}. ${OTP_TTL_MINUTES} dakika gecerlidir.`;
 }
 

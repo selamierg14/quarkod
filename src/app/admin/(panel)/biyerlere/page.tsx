@@ -1,14 +1,38 @@
-import { MapPin, Users, Zap } from "lucide-react";
+import {
+  BarChart3,
+  Gift,
+  Images,
+  MapPin,
+  Ticket,
+  Users,
+  Zap,
+} from "lucide-react";
 import { requireKesfetErisim, visibleBusinesses } from "@/lib/kimlik/auth";
 import { prisma } from "@/lib/cekirdek/db";
-import { EmptyState, PageHeader, Pagination, SectionCard } from "@/components/ui";
-import { aralikMetni, cubukGosterilsinMi, sayfaDurumu, toplamSayfa } from "@/lib/cekirdek/sayfalama";
+import {
+  EmptyState,
+  PageHeader,
+  Pagination,
+  SectionCard,
+} from "@/components/ui";
+import {
+  aralikMetni,
+  cubukGosterilsinMi,
+  sayfaDurumu,
+  toplamSayfa,
+} from "@/lib/cekirdek/sayfalama";
 import { sponsorMu } from "@/lib/biyerlere/sponsorluk";
 import { IsletmeSecici } from "../menu/MenuUst";
 import { BiyerlereForm } from "./BiyerlereForm";
 import { FlasIndirim } from "./FlasIndirim";
 import { KullaniciEtkinlikleri } from "./KullaniciEtkinlikleri";
 import { listeAltSiniri } from "@/lib/biyerlere/etkinlik";
+import { EN_FAZLA_FOTOGRAF, galeriAdresi } from "@/lib/biyerlere/galeri";
+import { Galeri, KuponDogrula, SadakatAyari } from "./SadakatVeGaleri";
+import { DonemOzeti } from "./DonemOzeti";
+import { biyerlereDonemOzeti } from "@/lib/biyerlere/biyerlere-istatistik";
+import { SADAKAT_AKTIF } from "@/lib/biyerlere/sadakat-ayar";
+import { KUPON_AKTIF } from "@/lib/biyerlere/kupon";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +58,8 @@ export default async function BiyerlerePage({
     return <EmptyState>Önce bir işletme ekleyin.</EmptyState>;
   }
 
-  const secili = businesses.find((b) => b.id === query.isletme) ?? businesses[0];
+  const secili =
+    businesses.find((b) => b.id === query.isletme) ?? businesses[0];
 
   const business = await prisma.business.findUniqueOrThrow({
     where: { id: secili.id },
@@ -48,6 +73,14 @@ export default async function BiyerlerePage({
       biyerlerePlusOrtagi: true,
       pushKredisi: true,
       sponsorHaftasi: true,
+      sadakatAktif: true,
+      sadakatEsik: true,
+      sadakatOdul: true,
+      sadakatBaslangic: true,
+      fotograflar: {
+        orderBy: [{ sira: "asc" }, { createdAt: "asc" }],
+        select: { id: true },
+      },
     },
   });
 
@@ -63,7 +96,10 @@ export default async function BiyerlerePage({
     iptalEdildi: null,
     kaldirildi: null,
   };
-  const toplam = await prisma.appEtkinlik.count({ where: etkinlikKosulu });
+  const [toplam, donemOzeti] = await Promise.all([
+    prisma.appEtkinlik.count({ where: etkinlikKosulu }),
+    biyerlereDonemOzeti(business.id),
+  ]);
   const durum = sayfaDurumu(query, toplam);
 
   const kullaniciEtkinlikleri = await prisma.appEtkinlik.findMany({
@@ -90,11 +126,25 @@ export default async function BiyerlerePage({
         description="Tüketici uygulamasında bu işletmenin göründüğü, katıldığı ve yönettiği her şey."
       />
 
-      <IsletmeSecici businesses={businesses} seciliId={secili.id} taban="/admin/biyerlere" />
+      <IsletmeSecici
+        businesses={businesses}
+        seciliId={secili.id}
+        taban="/admin/biyerlere"
+      />
+
+      <SectionCard
+        ikon={<BarChart3 className="h-4 w-4" aria-hidden="true" />}
+        renk="indigo"
+        title="Biyerlere size ne getirdi"
+        description={`Son ${donemOzeti.gun} gün, önceki ${donemOzeti.gun} günle karşılaştırmalı.`}
+      >
+        <DonemOzeti ozet={donemOzeti} />
+      </SectionCard>
 
       {sponsorMu(business.sponsorHaftasi) ? (
         <div className="rounded-control border border-amber-300 bg-amber-50 px-4 py-2.5 text-small text-amber-900">
-          ✨ Bu hafta Keşfet&apos;in hero bannerında sponsor olarak öne çıkıyorsunuz.
+          ✨ Bu hafta Keşfet&apos;in hero bannerında sponsor olarak öne
+          çıkıyorsunuz.
         </div>
       ) : null}
 
@@ -108,12 +158,62 @@ export default async function BiyerlerePage({
       </SectionCard>
 
       <SectionCard
+        ikon={<Images className="h-4 w-4" aria-hidden="true" />}
+        renk="sky"
+        title="Fotoğraf galerisi"
+        description={`Uygulamadaki mekan sayfasında kaydırmalı galeri — en fazla ${EN_FAZLA_FOTOGRAF} fotoğraf.`}
+      >
+        <Galeri
+          businessId={business.id}
+          enFazla={EN_FAZLA_FOTOGRAF}
+          fotograflar={business.fotograflar.map((f) => ({
+            id: f.id,
+            adres: galeriAdresi(f.id),
+          }))}
+        />
+      </SectionCard>
+
+      {SADAKAT_AKTIF ? (
+        <SectionCard
+          ikon={<Gift className="h-4 w-4" aria-hidden="true" />}
+          renk="amber"
+          title="Sadakat kartı"
+          description="İsterseniz açın: belirlediğiniz sayıda ziyarette bir ödül."
+        >
+          <SadakatAyari
+            business={{
+              id: business.id,
+              sadakatAktif: business.sadakatAktif,
+              sadakatEsik: business.sadakatEsik,
+              sadakatOdul: business.sadakatOdul,
+              sadakatBaslangic:
+                business.sadakatBaslangic?.toISOString() ?? null,
+            }}
+          />
+        </SectionCard>
+      ) : null}
+
+      {KUPON_AKTIF || SADAKAT_AKTIF ? (
+        <SectionCard
+          ikon={<Ticket className="h-4 w-4" aria-hidden="true" />}
+          renk="emerald"
+          title="Kupon doğrula"
+          description="Kasada müşterinin uygulamada gösterdiği kuponu kullanın."
+        >
+          <KuponDogrula businessId={business.id} />
+        </SectionCard>
+      ) : null}
+
+      <SectionCard
         ikon={<Zap className="h-4 w-4" aria-hidden="true" />}
         renk="amber"
         title="Flaş indirim başlat"
         description="Kısa süreli, öne çıkan bir kampanya duyurusu — bkz. aşağıdaki not."
       >
-        <FlasIndirim businessId={business.id} pushKredisi={business.pushKredisi} />
+        <FlasIndirim
+          businessId={business.id}
+          pushKredisi={business.pushKredisi}
+        />
       </SectionCard>
 
       <SectionCard
@@ -133,22 +233,22 @@ export default async function BiyerlerePage({
           }))}
         />
 
-      {cubukGosterilsinMi(toplam, durum.boyut) ? (
-        <Pagination
-          sayfa={durum.sayfa}
-          toplamSayfa={toplamSayfa(toplam, durum.boyut)}
-          toplamKayit={toplam}
-          boyut={durum.boyut}
-          aralik={aralikMetni(durum, toplam)}
-          href={(s) =>
-            `/admin/biyerlere?${new URLSearchParams({
-              ...(query.isletme ? { isletme: query.isletme } : {}),
-              ...(durum.boyut !== 10 ? { boyut: String(durum.boyut) } : {}),
-              sayfa: String(s),
-            }).toString()}`
-          }
-        />
-      ) : null}
+        {cubukGosterilsinMi(toplam, durum.boyut) ? (
+          <Pagination
+            sayfa={durum.sayfa}
+            toplamSayfa={toplamSayfa(toplam, durum.boyut)}
+            toplamKayit={toplam}
+            boyut={durum.boyut}
+            aralik={aralikMetni(durum, toplam)}
+            href={(s) =>
+              `/admin/biyerlere?${new URLSearchParams({
+                ...(query.isletme ? { isletme: query.isletme } : {}),
+                ...(durum.boyut !== 10 ? { boyut: String(durum.boyut) } : {}),
+                sayfa: String(s),
+              }).toString()}`
+            }
+          />
+        ) : null}
       </SectionCard>
     </div>
   );

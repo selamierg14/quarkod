@@ -2,7 +2,15 @@
 
 import { MODULLER, MODUL_ANAHTARLARI } from "@/lib/kimlik/moduller";
 import { useActionState, useState } from "react";
-import { TarihGirdisi, GonderDugmesi, SilDugmesi, buttonClass } from "@/components/ui";
+import {
+  Dialog,
+  GonderDugmesi,
+  KorunanForm,
+  SifreAlani,
+  SilDugmesi,
+  TarihGirdisi,
+  buttonClass,
+} from "@/components/ui";
 import {
   createAccount,
   enterAccount,
@@ -35,8 +43,10 @@ export function NewAccountForm({ acikBasla = false }: { acikBasla?: boolean }) {
   }
 
   return (
-    <form
+    <KorunanForm
       action={formAction}
+      sonuc={state}
+      sifirla
       className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-line"
     >
       <h2 className="text-body font-semibold text-ink">Yeni hesap</h2>
@@ -87,27 +97,29 @@ export function NewAccountForm({ acikBasla = false }: { acikBasla?: boolean }) {
 
         <label className="flex flex-col gap-1">
           <span className="text-caption text-ink-muted">Başlangıç şifresi</span>
-          <input
-            name="password"
-            {...alanOzellikleri("sifre")}
-            type="text"
-            required
-            minLength={8}
-            placeholder="en az 8 karakter"
-            className={INPUT}
-          />
+          {/* Gizli + göster/üret (QA: şifre ekranda açık duruyordu). */}
+          <SifreAlani className={INPUT} />
         </label>
 
         <GecerlilikAlani ad="yeni-hesap" />
 
-        <label className="flex items-center gap-2 pb-1 text-small sm:pt-6">
-          <input
-            type="checkbox"
-            name="menuEnabled"
-            className="h-4 w-4 accent-[var(--color-ink)]"
-          />
-          QR menü modülü satıldı
-        </label>
+        <fieldset className="flex flex-col gap-1 sm:col-span-2">
+          <legend className="text-caption text-ink-muted">Satılan modüller</legend>
+          <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+            {MODUL_ANAHTARLARI.map((modul) => (
+              <label key={modul} className="flex items-center gap-1.5 text-small">
+                <input
+                  type="checkbox"
+                  name="moduller"
+                  value={modul}
+                  defaultChecked={modul === "anket"}
+                  className="h-4 w-4 accent-[var(--color-ink)]"
+                />
+                {MODULLER[modul]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
       </div>
 
       {state.error ? (
@@ -137,7 +149,7 @@ export function NewAccountForm({ acikBasla = false }: { acikBasla?: boolean }) {
           Kapat
         </button>
       </div>
-    </form>
+    </KorunanForm>
   );
 }
 
@@ -169,45 +181,104 @@ export function EnterAccountButton({
 
 export function ToggleAccountButton({
   accountId,
+  accountName,
   active,
 }: {
   accountId: string;
+  accountName: string;
   active: boolean;
 }) {
-  return (
-    <form action={toggleAccount}>
-      <input type="hidden" name="accountId" value={accountId} />
-      {active ? (
-        // Askıya almak müşterinin bütün kullanıcılarını dışarıda bırakıp
-        // QR'larını durduruyor: kırmızı ve iki adımlı (UI incelemesi —
-        // "riskli ama nötr görünüyor").
-        <SilDugmesi
-          title="Askıya alınınca kullanıcılar giremez ve QR'lar çalışmaz; veri silinmez."
-          className={buttonClass({ variant: "secondary", size: "sm", className: "text-danger-ink" })}
-          onayClassName="bg-danger! text-white! ring-danger!"
-          onayMetni="Askıya alınsın mı? Kullanıcılar giremez."
-        >
-          Askıya al
-        </SilDugmesi>
-      ) : (
+  const [acik, setAcik] = useState(false);
+  const [state, formAction, pending] = useActionState<AccountFormState, FormData>(
+    toggleAccount,
+    {},
+  );
+
+  if (!active) {
+    return (
+      <form action={formAction} className="flex items-center gap-2">
+        <input type="hidden" name="accountId" value={accountId} />
+        <input type="hidden" name="hedef" value="aktif" />
         <GonderDugmesi
           title="Hesabı yeniden aktif et"
           className={buttonClass({ variant: "secondary", size: "sm" })}
         >
           Aktifleştir
         </GonderDugmesi>
-      )}
-    </form>
+        {state.error ? <span className="text-caption text-danger">{state.error}</span> : null}
+      </form>
+    );
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setAcik(true)}
+        title="Askıya alınınca kullanıcılar giremez ve QR'lar çalışmaz; veri silinmez."
+        className={buttonClass({ variant: "secondary", size: "sm", className: "text-danger-ink" })}
+      >
+        Askıya al
+      </button>
+      {/* Hesabın bütün kullanıcılarını dışarıda bırakıp QR'larını durduran
+          işlem: ad yazdırılarak onaylanıyor, sebep denetim kaydına düşüyor
+          (QA #10). Satır içi iki adımlı düğme bunun için fazla hafifti. */}
+      <Dialog
+        acik={acik}
+        onClose={() => setAcik(false)}
+        baslik={`${accountName} askıya alınsın mı?`}
+        aciklama="Hesabın bütün kullanıcıları panele giremez, QR'lar ve Biyerlere görünürlüğü durur. Veri silinmez; istediğiniz an yeniden açabilirsiniz."
+      >
+        <KorunanForm
+          id="askiya-al-formu"
+          action={formAction}
+          sonuc={state}
+          className="flex flex-col gap-3"
+        >
+          <input type="hidden" name="accountId" value={accountId} />
+          <input type="hidden" name="hedef" value="askiya" />
+          <label className="flex flex-col gap-1 text-small">
+            <span className="font-medium text-ink">Sebep</span>
+            <textarea
+              name="sebep"
+              required
+              minLength={3}
+              maxLength={300}
+              rows={2}
+              placeholder="Örn. ödeme 30 gündür gecikmede"
+              className={INPUT}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-small">
+            <span className="font-medium text-ink">
+              Onaylamak için hesap adını yazın: <strong>{accountName}</strong>
+            </span>
+            <input name="onayAdi" required autoComplete="off" className={INPUT} />
+          </label>
+          {state.error ? <p className="text-small text-danger">{state.error}</p> : null}
+        </KorunanForm>
+        <div className="mt-4 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setAcik(false)}
+            className={buttonClass({ variant: "secondary", size: "sm" })}
+          >
+            Vazgeç
+          </button>
+          <button
+            type="submit"
+            form="askiya-al-formu"
+            disabled={pending}
+            className={buttonClass({ variant: "destructive", size: "sm" })}
+          >
+            {pending ? "Askıya alınıyor…" : "Askıya al"}
+          </button>
+        </div>
+      </Dialog>
+    </>
   );
 }
 
-/**
- * Abonelik süresi ve satılan modüller.
- *
- * Tarih girilmezse süresiz. Süre dolduğunda hesap kendiliğinden kapanır;
- * bu yüzden "askıya al" düğmesinden ayrı duruyor — biri ödeme takvimi,
- * diğeri elle müdahale.
- */
 export function SubscriptionForm({
   accountId,
   expiresAt,
@@ -227,8 +298,9 @@ export function SubscriptionForm({
   );
 
   return (
-    <form
+    <KorunanForm
       action={formAction}
+      sonuc={state}
       className="flex flex-wrap items-end gap-3 border-t border-line bg-canvas/60 px-4 py-3"
     >
       <input type="hidden" name="accountId" value={accountId} />
@@ -269,6 +341,13 @@ export function SubscriptionForm({
         />
       </label>
 
+      {state.gecmisOnayGerek ? (
+        <label className="flex items-center gap-1.5 pb-2 text-small font-medium text-danger-ink">
+          <input type="checkbox" name="gecmisOnay" value="1" required className="h-4 w-4" />
+          Evet, süre hemen dolsun
+        </label>
+      ) : null}
+
       <button
         type="submit"
         disabled={pending}
@@ -286,7 +365,7 @@ export function SubscriptionForm({
           </span>
         ) : null}
       </span>
-    </form>
+    </KorunanForm>
   );
 }
 

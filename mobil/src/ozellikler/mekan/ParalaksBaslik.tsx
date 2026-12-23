@@ -96,7 +96,7 @@ export function ParalaksBaslik({
         />
         {/* Alt perde: başlık bloğu fotoğrafın üstüne oturuyor. */}
         <LinearGradient
-          colors={["rgba(18,18,20,0.45)", "transparent", "rgba(18,18,20,0.98)"]}
+          colors={[renkler.perdeUst, "transparent", renkler.perdeAlt]}
           locations={[0, 0.35, 1]}
           style={StyleSheet.absoluteFill}
         />
@@ -121,24 +121,29 @@ export function ParalaksBaslik({
       {/* Yüzen düğmeler her zaman üstte: çubuk belirse de kaybolmuyorlar. */}
       <View style={[stiller.dugmeSatiri, { top: ustBosluk + bosluk.s }]}>
         <YuzenDugme etiket="Geri" yol="M15 19l-7-7 7-7" onPress={onGeri} />
-        {onFavori ? (
-          <YuzenDugme
-            // Etiket duruma göre değişiyor: ekran okuyucu kullanan biri
-            // kalbin dolu mu boş mu olduğunu göremiyor, düğmenin adı
-            // eylemi söylemek zorunda.
-            etiket={favoriMi ? "Favorilerden çıkar" : "Favorile"}
-            yol="M12 20.5l-1.4-1.3C5.9 15 3 12.4 3 9.1 3 6.6 5 4.6 7.5 4.6c1.4 0 2.8.7 3.6 1.8l.9 1.2.9-1.2c.8-1.1 2.2-1.8 3.6-1.8C19 4.6 21 6.6 21 9.1c0 3.3-2.9 5.9-7.6 10.1L12 20.5z"
-            onPress={onFavori}
-            dolu={favoriMi}
-          />
-        ) : null}
-        {onPaylas ? (
-          <YuzenDugme
-            etiket="Paylaş"
-            yol="M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7M16 6l-4-4-4 4M12 2v14"
-            onPress={onPaylas}
-          />
-        ) : null}
+        {/* Sağdaki düğmeler TEK grupta: üçü ayrı ayrı `space-between`
+            ile dizildiğinde kalp ekranın tam ortasına düşüyor ve
+            yapışkan çubuktaki mekan adının üstüne biniyordu. */}
+        <View style={stiller.sagDugmeler}>
+          {onFavori ? (
+            <YuzenDugme
+              // Etiket duruma göre değişiyor: ekran okuyucu kullanan biri
+              // kalbin dolu mu boş mu olduğunu göremiyor, düğmenin adı
+              // eylemi söylemek zorunda.
+              etiket={favoriMi ? "Favorilerden çıkar" : "Favorile"}
+              yol="M12 20.5l-1.4-1.3C5.9 15 3 12.4 3 9.1 3 6.6 5 4.6 7.5 4.6c1.4 0 2.8.7 3.6 1.8l.9 1.2.9-1.2c.8-1.1 2.2-1.8 3.6-1.8C19 4.6 21 6.6 21 9.1c0 3.3-2.9 5.9-7.6 10.1L12 20.5z"
+              onPress={onFavori}
+              dolu={favoriMi}
+            />
+          ) : null}
+          {onPaylas ? (
+            <YuzenDugme
+              etiket="Paylaş"
+              yol="M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7M16 6l-4-4-4 4M12 2v14"
+              onPress={onPaylas}
+            />
+          ) : null}
+        </View>
       </View>
     </>
   );
@@ -200,13 +205,19 @@ const stiller = StyleSheet.create({
     zIndex: 3,
     overflow: "hidden",
   },
-  cubukIcerik: { flex: 1, alignItems: "center", justifyContent: "center" },
+  // Başlık iki yandaki düğmelerin arasına sığıyor: sağda iki düğme
+  // (2×40 + aralık) var, ortada kalsın diye iki yana da aynı pay.
+  cubukIcerik: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: bosluk.l + 40 * 2 + bosluk.s * 2,
+  },
   ortala: { alignItems: "center", justifyContent: "center" },
   cubukBasligi: {
     fontFamily: fontlar.yariKalin,
     fontSize: 16,
     color: renkler.metin.ana,
-    maxWidth: "62%",
   },
   cubukCizgisi: {
     position: "absolute",
@@ -216,6 +227,7 @@ const stiller = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
     backgroundColor: renkler.cizgi,
   },
+  sagDugmeler: { flexDirection: "row", gap: bosluk.s },
   dugmeSatiri: {
     position: "absolute",
     left: bosluk.l,

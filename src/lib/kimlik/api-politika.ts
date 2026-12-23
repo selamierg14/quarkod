@@ -59,6 +59,10 @@ export const API_POLITIKALARI: Record<string, ApiPolitikasi> = {
    */
   "/sifre-kurtar": { erisim: "acik", metotlar: ["POST", "PUT", "PATCH"] },
   "/mekanlar": { erisim: "acik", metotlar: ["GET"] },
+  /** Keşfet'in "Bugün" bölümü — indirimler ve etkinlikler, kişisel veri yok. */
+  "/bugun": { erisim: "acik", metotlar: ["GET"] },
+  /** Hangi özelliklerin kullanılabildiği (ör. SMS) — girişsiz ekranlar da okuyor. */
+  "/ozellikler": { erisim: "acik", metotlar: ["GET"] },
   /**
    * Apple/Google ile giriş — AÇIK olmak zorunda, girişi olmayan kullanıyor.
    *
@@ -92,6 +96,12 @@ export const API_POLITIKALARI: Record<string, ApiPolitikasi> = {
   "/mekanlar/": { erisim: "acik", metotlar: ["GET"], dinamik: true },
   // Anonim ölçüm: kim olduğunu bilmek gerekmiyor, yalnızca "kaç kez".
   "/mekan-etkilesim": { erisim: "acik", metotlar: ["POST"] },
+  /**
+   * Yorum şikayeti — GİRİŞSİZ de açık: App Store kuralı (1.2) içeriği
+   * gören herkesin şikayet edebilmesini istiyor. Kötüye kullanıma karşı
+   * IP/kullanıcı başına hız sınırı var (bkz. route).
+   */
+  "/sikayet": { erisim: "acik", metotlar: ["POST"] },
 
   // --- Jeton zorunlu ----------------------------------------------------
   "/ben": { erisim: "jetonlu", metotlar: ["GET"] },
@@ -102,6 +112,8 @@ export const API_POLITIKALARI: Record<string, ApiPolitikasi> = {
   "/konum": { erisim: "jetonlu", metotlar: ["POST"] },
   "/push": { erisim: "jetonlu", metotlar: ["POST", "DELETE"] },
   "/ziyaret": { erisim: "jetonlu", metotlar: ["POST"] },
+  /** Doğrulanmış ziyaretin puan/yorumu — form içeriği (GET) ve kayıt (POST). */
+  "/degerlendirme": { erisim: "jetonlu", metotlar: ["GET", "POST"] },
   "/plus-talep": { erisim: "jetonlu", metotlar: ["POST"] },
   /**
    * Bildirim tercihleri — hangi kategoriden bildirim istiyor
@@ -117,6 +129,8 @@ export const API_POLITIKALARI: Record<string, ApiPolitikasi> = {
   "/rezervasyon": { erisim: "jetonlu", metotlar: ["GET", "POST", "DELETE"] },
   /** Kurtarma numarası ekleme/doğrulama/kaldırma — oturum şart. */
   "/telefon": { erisim: "jetonlu", metotlar: ["GET", "POST", "PUT", "DELETE"] },
+  "/eposta": { erisim: "jetonlu", metotlar: ["GET", "POST", "PUT", "DELETE"] },
+  "/mekan-oneri": { erisim: "jetonlu", metotlar: ["POST"] },
   /**
    * Oturum İÇİNDE şifre değiştirme. Jetonu olan biri bile mevcut şifresini
    * vermeden değiştiremiyor: açık bırakılmış bir telefon, tek dokunuşla

@@ -1,3 +1,4 @@
+import { iki } from "../src/dil";
 import { useState } from "react";
 import { View, Text, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
@@ -65,7 +66,7 @@ export default function SifremiUnuttumEkrani() {
 
   async function sifreyiYaz() {
     setHata(null);
-    if (yeniSifre !== yeniSifreTekrar) return setHata("Şifreler birbiriyle uyuşmuyor.");
+    if (yeniSifre !== yeniSifreTekrar) return setHata(iki("Şifreler birbiriyle uyuşmuyor.", "Passwords don't match."));
     setBekliyor(true);
     const sonuc = await api.acikPatch("/api/app/sifre-kurtar", {
       bilet,
@@ -95,7 +96,7 @@ export default function SifremiUnuttumEkrani() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={{ paddingTop: guvenliAlan.top + bosluk.s }}>
-        <EkranBasligi baslik="Şifreni sıfırla" onGeri={geri} />
+        <EkranBasligi baslik={iki("Şifreni sıfırla", "Reset your password")} onGeri={geri} />
       </View>
 
       <ScrollView
@@ -109,10 +110,10 @@ export default function SifremiUnuttumEkrani() {
         {adim === "kimlik" ? (
           <>
             <Text style={yazi.govde}>
-              Kullanıcı adını yaz; hesabına kayıtlı numaraya bir kod gönderelim.
+              {iki("Kullanıcı adını yaz; hesabına kayıtlı e-postaya ya da numaraya bir kod gönderelim.", "Enter your username and we'll send a code to the email or number on your account.")}
             </Text>
             <FormAlani
-              etiket="Kullanıcı adı"
+              etiket={iki("Kullanıcı adı", "Username")}
               value={kullaniciAdi}
               onChangeText={setKullaniciAdi}
               autoComplete="username"
@@ -121,8 +122,8 @@ export default function SifremiUnuttumEkrani() {
             />
             <HataMetni mesaj={hata} />
             <AnaDugme
-              metin="Kod gönder"
-              bekleyenMetin="Gönderiliyor…"
+              metin={iki("Kod gönder", "Send code")}
+              bekleyenMetin={iki("Gönderiliyor…", "Sending…")}
               bekliyor={bekliyor}
               devreDisi={!kullaniciAdi.trim()}
               onPress={kodIste}
@@ -133,11 +134,10 @@ export default function SifremiUnuttumEkrani() {
         {adim === "kod" ? (
           <>
             <Text style={yazi.govde}>
-              Kullanıcı adına kayıtlı doğrulanmış bir numara varsa 6 haneli kodu o numaraya
-              gönderdik. Kod 3 dakika geçerli.
+              {iki("Kullanıcı adına doğrulanmış bir e-posta ya da numara kayıtlıysa 6 haneli kodu oraya gönderdik. Kod 3 dakika geçerli; e-postada bulamazsan spam klasörüne bak.", "If a verified email or number is linked to this username, we've sent a 6-digit code there. It's valid for 3 minutes; check spam if it's not in your inbox.")}
             </Text>
             <FormAlani
-              etiket="SMS kodu"
+              etiket={iki("Doğrulama kodu", "Verification code")}
               value={kod}
               onChangeText={(d) => setKod(d.replace(/\D/g, "").slice(0, 6))}
               keyboardType="number-pad"
@@ -149,34 +149,37 @@ export default function SifremiUnuttumEkrani() {
             />
             <HataMetni mesaj={hata} />
             <AnaDugme
-              metin="Kodu doğrula"
-              bekleyenMetin="Doğrulanıyor…"
+              metin={iki("Kodu doğrula", "Verify code")}
+              bekleyenMetin={iki("Doğrulanıyor…", "Verifying…")}
               bekliyor={bekliyor}
               devreDisi={kod.length !== 6}
               onPress={kodDogrula}
             />
             <Text style={[yazi.kucuk, { textAlign: "center" }]}>
-              Kod gelmediyse hesabında doğrulanmış bir numara olmayabilir.
+              {iki(
+                "Kod gelmediyse hesabında doğrulanmış bir e-posta ya da numara olmayabilir. Apple ya da Google ile kaydolduysan o düğmeyle giriş yap.",
+                "No code? Your account may not have a verified email or number. If you signed up with Apple or Google, sign in with that button.",
+              )}
             </Text>
           </>
         ) : null}
 
         {adim === "sifre" ? (
           <>
-            <Text style={yazi.govde}>Kodun doğrulandı. Yeni şifreni iki kez yaz.</Text>
+            <Text style={yazi.govde}>{iki("Kodun doğrulandı. Yeni şifreni iki kez yaz.", "Code verified. Enter your new password twice.")}</Text>
             <FormAlani
-              etiket="Yeni şifre"
+              etiket={iki("Yeni şifre", "New password")}
               value={yeniSifre}
               onChangeText={setYeniSifre}
               secureTextEntry
               autoComplete="new-password"
               textContentType="newPassword"
               maxLength={128}
-              ipucu="En az 8 karakter."
+              ipucu={iki("En az 8 karakter.", "At least 8 characters.")}
               editable={!bekliyor}
             />
             <FormAlani
-              etiket="Yeni şifre (tekrar)"
+              etiket={iki("Yeni şifre (tekrar)", "New password (again)")}
               value={yeniSifreTekrar}
               onChangeText={setYeniSifreTekrar}
               secureTextEntry
@@ -184,13 +187,13 @@ export default function SifremiUnuttumEkrani() {
               textContentType="newPassword"
               maxLength={128}
               hataVar={uyusmazlik}
-              ipucu={uyusmazlik ? "İki şifre birbiriyle uyuşmuyor." : undefined}
+              ipucu={uyusmazlik ? iki("İki şifre birbiriyle uyuşmuyor.", "The two passwords don't match.") : undefined}
               editable={!bekliyor}
             />
             <HataMetni mesaj={hata} />
             <AnaDugme
-              metin="Şifremi kaydet"
-              bekleyenMetin="Kaydediliyor…"
+              metin={iki("Şifremi kaydet", "Save password")}
+              bekleyenMetin={iki("Kaydediliyor…", "Saving…")}
               bekliyor={bekliyor}
               devreDisi={uyusmazlik || !yeniSifre}
               onPress={sifreyiYaz}
@@ -200,12 +203,11 @@ export default function SifremiUnuttumEkrani() {
 
         {adim === "bitti" ? (
           <>
-            <Text style={yazi.bolumBasligi}>Şifren değişti ✓</Text>
+            <Text style={yazi.bolumBasligi}>{iki("Şifren değişti", "Password changed")}</Text>
             <Text style={yazi.govde}>
-              Yeni şifrenle giriş yapabilirsin. Açık kalmış diğer oturumların güvenlik için
-              kapatıldı.
+              {iki("Yeni şifrenle giriş yapabilirsin. Açık kalmış diğer oturumların güvenlik için kapatıldı.", "You can now sign in with your new password. For security, your other open sessions were signed out.")}
             </Text>
-            <AnaDugme metin="Giriş yap" onPress={() => router.replace("/giris")} />
+            <AnaDugme metin={iki("Giriş yap", "Sign in")} onPress={() => router.replace("/giris")} />
           </>
         ) : null}
       </ScrollView>

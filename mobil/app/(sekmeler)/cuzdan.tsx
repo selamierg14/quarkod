@@ -1,3 +1,4 @@
+import { iki } from "../../src/dil";
 import { View, Text, ScrollView, StyleSheet, RefreshControl } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -26,12 +27,12 @@ export default function CuzdanEkrani() {
   if (durum === "cikisli") {
     return (
       <View style={[stiller.kap, { paddingTop: ustBosluk }]}>
-        <Text style={[yazi.ekranBasligi, { paddingHorizontal: bosluk.xl }]}>Cüzdanım</Text>
+        <Text style={[yazi.ekranBasligi, { paddingHorizontal: bosluk.xl }]}>{iki("Cüzdanım", "My wallet")}</Text>
         <BosDurum
           cizim="cuzdan"
-          baslik="Cüzdanın seni bekliyor"
-          aciklama="Giriş yap; kuponların, sadakat kartların ve kazandığın her şey burada toplansın."
-          butonMetni="Giriş yap"
+          baslik={iki("Cüzdanın seni bekliyor", "Your wallet is waiting")}
+          aciklama={iki("Giriş yap; kuponların, sadakat kartların ve kazandığın her şey burada toplansın.", "Sign in to keep your coupons, loyalty cards and rewards in one place.")}
+          butonMetni={iki("Giriş yap", "Sign in")}
           onButon={() => router.push("/giris")}
         />
       </View>
@@ -59,7 +60,7 @@ export default function CuzdanEkrani() {
         />
       }
     >
-      <Text style={[yazi.ekranBasligi, { paddingHorizontal: bosluk.xl }]}>Cüzdanım</Text>
+      <Text style={[yazi.ekranBasligi, { paddingHorizontal: bosluk.xl }]}>{iki("Cüzdanım", "My wallet")}</Text>
 
       {yukleniyor ? (
         <View style={{ paddingHorizontal: bosluk.xl, gap: bosluk.l }}>
@@ -69,9 +70,9 @@ export default function CuzdanEkrani() {
       ) : !kuponVar && !kartVar ? (
         <BosDurum
           cizim="cuzdan"
-          baslik="Henüz kuponun yok"
-          aciklama="Mekanları keşfet, masadaki karekodu okut; her doğrulanmış ziyaret seni ücretsiz kahveye yaklaştırır."
-          butonMetni="Hemen keşfet"
+          baslik={iki("Henüz kuponun yok", "No coupons yet")}
+          aciklama={iki("Mekanları keşfet, masadaki karekodu okut; her doğrulanmış ziyaret seni ücretsiz kahveye yaklaştırır.", "Discover places and scan the QR code on your table; every verified visit brings you closer to a free coffee.")}
+          butonMetni={iki("Hemen keşfet", "Start exploring")}
           onButon={() => router.push("/kesfet")}
         />
       ) : (
@@ -92,7 +93,7 @@ export default function CuzdanEkrani() {
 
           {kartVar ? (
             <View style={stiller.bolum}>
-              <Text style={yazi.bolumBasligi}>Sadakat kartların</Text>
+              <Text style={yazi.bolumBasligi}>{iki("Sadakat kartların", "Your loyalty cards")}</Text>
               {veri!.sadakatKartlari.map((kart, sira) => (
                 <Animated.View
                   key={kart.mekan.id}

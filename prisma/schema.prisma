@@ -48,9 +48,10 @@ model Account {
 
   createdAt DateTime @default(now())
 
-  businesses Business[]
-  users      User[]
-  payments   Payment[]
+  businesses         Business[]
+  users              User[]
+  payments           Payment[]
+  biyerlereBasvurusu BiyerlereBasvurusu?
 
   @@map("accounts")
 }
@@ -148,7 +149,7 @@ model Business {
   menuPriceUpdatedAt DateTime?
 
   // --- Keşfet (Biyerlere) alanları --------------------------------------
-  // Bu dört alanın tüketicisi Quarkod paneli değil, Biyerlere mobil
+  // Bu dört alanın tüketicisi işletme paneli değil, Biyerlere mobil
   // uygulaması: haritadaki pin ve filtre çubuğu buradan besleniyor.
   // Dördü de isteğe bağlı — doldurulmamış işletme keşfette listelenmez,
   // panelin geri kalanı etkilenmez.
@@ -232,6 +233,22 @@ model Business {
   /// kendisi açıyor.
   rezervasyonAcik Boolean @default(false)
 
+  /// Biyerlere sadakat damga kartı — İŞLETME KENDİSİ AÇIYOR.
+  ///
+  /// Varsayılan KAPALI: kupon kasada personelin karşılaması gereken bir
+  /// iş ve bunu üstlenmeyen bir işletmeye "10. kahve bedava" sözü
+  /// verdirmek, müşteriyi kapıda hayal kırıklığına uğratırdı.
+  sadakatAktif     Boolean   @default(false)
+  /// Kaç doğrulanmış ziyarette bir ödül (3–30).
+  sadakatEsik      Int       @default(10)
+  /// Ödülün adı ("Ücretsiz kahve"). Boşsa genel bir ad kullanılıyor.
+  sadakatOdul      String?
+  /// Sadakatin AÇILDIĞI an. Damgalar yalnızca bundan sonraki ziyaretlerden
+  /// sayılıyor: açılmadan önceki ziyaretler geriye dönük sayılsaydı
+  /// sadakati açan işletme ertesi gün onlarca kuponla karşılaşırdı.
+  /// Kapatıp yeniden açmak kartları sıfırlıyor.
+  sadakatBaslangic DateTime?
+
   createdAt DateTime @default(now())
 
   account               Account               @relation(fields: [accountId], references: [id], onDelete: Cascade)
@@ -260,6 +277,7 @@ model Business {
   rotaDuraklari         RotaDurak[]
   kullaniciEtkinlikleri AppEtkinlik[]
   etkilesimler          MekanEtkilesim[]
+  fotograflar           MekanFotografi[]
 
   @@index([accountId])
   @@map("businesses")
@@ -299,6 +317,11 @@ model Duyuru {
   /// Boşsa hemen başlar / hiç bitmez.
   baslangic  DateTime?
   bitis      DateTime?
+  /// "etkinlik" | "indirim". İndirim (panel → Flaş indirim) SAAT bazında
+  /// bitiyor; etkinlik/duyuru tarihleri ise GÜN olarak yorumlanıyor (bkz.
+  /// lib/isletme/duyuru.ts). Eskiden indirim yalnızca başlığın önündeki ⚡
+  /// ile ayırt ediliyordu; ne süzülebiliyor ne ayrı gösterilebiliyordu.
+  tur        String    @default("etkinlik")
   aktif      Boolean   @default(true)
   sortOrder  Int       @default(0)
   createdAt  DateTime  @default(now())
@@ -307,6 +330,24 @@ model Duyuru {
 
   @@index([businessId, aktif])
   @@map("duyurular")
+}
+
+/// Biyerlere mekan sayfasındaki fotoğraf galerisi.
+///
+/// Logo/kapakla aynı gerekçeyle data URI (dış depolama yok); tarayıcıda
+/// küçültülüp yükleniyor ve /g/foto/[id] üzerinden önbellekli sunuluyor —
+/// liste yanıtlarına GÖMÜLMÜYOR.
+model MekanFotografi {
+  id         String   @id @default(cuid())
+  businessId String
+  veri       String
+  sira       Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, sira])
+  @@map("mekan_fotograflari")
 }
 
 /// Bir personelin belirli bir güne ve vardiyaya atanması.
@@ -756,6 +797,12 @@ model Feedback {
   responseText    String?
   /// "telefon" | "eposta" — yanıtın hangi kanaldan gittiği.
   responseChannel String?
+
+  /// İŞLETMENİN HERKESE AÇIK YANITI — Biyerlere'de yorumun altında görünür.
+  /// Yukarıdaki `responseText` müşteriye ÖZEL iletiydi (SMS/e-posta) ve
+  /// iletişim bilgisi içerebilir; ikisi bilerek ayrı alan.
+  acikYanit   String?
+  acikYanitAt DateTime?
 
   /// "yeni" | "incelendi" | "cozuldu"
   status          String    @default("yeni")
@@ -1383,6 +1430,12 @@ model AppUser {
   /// farksız; üstelik "kurtarma kanalım var" diye yanlış güven veriyor.
   telefonDogrulandi DateTime?
 
+  /// KURTARMA E-POSTASI — SMS sağlayıcısı olmadan şifre sıfırlamanın yolu.
+  /// Telefon gibi DOĞRULANMADAN kurtarma için kullanılmıyor: yazım hatalı
+  /// ya da başkasına ait bir adres, hesabı o kişiye teslim etmek olurdu.
+  eposta           String?   @unique
+  epostaDogrulandi DateTime?
+
   /// Arkadaş davet kodu — kayıtta üretilir, hiç değişmez. Kullanıcı adından
   /// ayrı bir alan olmasının sebebi: kullanıcı adı değişebilir hâle
   /// gelirse (ileride) paylaşılmış eski linkler kırılmasın.
@@ -1463,6 +1516,8 @@ model AppUser {
   etkinlikleri      AppEtkinlik[]
   etkinlikIlgileri  AppEtkinlikIlgi[]
   rezervasyonlari   Rezervasyon[]
+
+  mekanOnerileri MekanOnerisi[]
 
   @@map("app_users")
 }
@@ -1730,4 +1785,53 @@ model AppBadge {
   @@unique([appUserId, rozet])
   @@index([appUserId])
   @@map("app_badges")
+}
+
+/// Kullanıcının "bu mekan Biyerlere'de yok" önerisi.
+///
+/// Aramada sonuç çıkmadığında toplanıyor; platform hangi kafelerle
+/// konuşacağını buradan görüyor. Öneren hesap silinirse öneri kalıyor ama
+/// kime ait olduğu düşüyor.
+model MekanOnerisi {
+  id        String   @id @default(cuid())
+  ad        String
+  semt      String?
+  not       String?
+  /// "yeni" | "iletisimde" | "eklendi" | "uygun_degil"
+  durum     String   @default("yeni")
+  appUserId String?
+  createdAt DateTime @default(now())
+
+  appUser AppUser? @relation(fields: [appUserId], references: [id], onDelete: SetNull)
+
+  @@index([durum, createdAt])
+  @@index([appUserId, createdAt])
+  @@map("mekan_onerileri")
+}
+
+/// İşletmenin Biyerlere'de listelenme başvurusu — hesap başına tek kayıt.
+///
+/// Panel ve müşteri uygulaması tek marka altında; işletme paneli Biyerlere'de
+/// görünmeden de kullanabiliyor. Görünmek isteyen sahip buradan başvuruyor,
+/// platform yöneticisi onaylayınca hesabın sahiplerine "kesfet" modülü
+/// veriliyor. Onay elde: sahte ya da yarım mekanlar uygulamaya düşmesin.
+model BiyerlereBasvurusu {
+  id             String    @id @default(cuid())
+  accountId      String    @unique
+  /// "bekliyor" | "onaylandi" | "reddedildi"
+  durum          String    @default("bekliyor")
+  /// Başvuranın kısa notu (semt, konsept, iletişim tercihi).
+  not            String?
+  /// Reddedilirse sahibe gösterilen gerekçe.
+  kararNotu      String?
+  basvuranUserId String?
+  kosulKabulAt   DateTime
+  kararAt        DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([durum, createdAt])
+  @@map("biyerlere_basvurulari")
 }

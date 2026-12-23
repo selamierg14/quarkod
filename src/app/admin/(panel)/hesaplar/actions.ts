@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { hashPassword, requireSuperadmin } from "@/lib/kimlik/auth";
 import { denetimYaz } from "@/lib/rapor/denetim";
 import { prisma } from "@/lib/cekirdek/db";
-import { istenenModulleriSuz } from "@/lib/kimlik/moduller";
+import { MODUL_ANAHTARLARI, istenenModulleriSuz } from "@/lib/kimlik/moduller";
 import { clearActiveAccount, setActiveAccount } from "@/lib/kimlik/impersonation";
 import { normalizePhone, toUsername, usernameProblem } from "@/lib/kimlik/username";
 import { uniqueConstraintMessage } from "@/lib/cekirdek/unique-error";
@@ -15,7 +15,12 @@ import { parsePrice, formatPrice } from "@/lib/isletme/menu";
 import { alanDogrula } from "@/lib/cekirdek/desenler";
 import { ilkHata } from "@/lib/cekirdek/girdi";
 
-export type AccountFormState = { error?: string; saved?: string };
+export type AccountFormState = {
+  error?: string;
+  saved?: string;
+  /** Geçmiş bitiş tarihi onay kutusunu göster (bkz. updateSubscription). */
+  gecmisOnayGerek?: boolean;
+};
 
 /** Aboneliği uzatmak için izin verilen ay seçenekleri. 0 = sadece kaydet. */
 const UZATMA_AYLARI = [0, 1, 3, 6, 12];
@@ -159,6 +164,13 @@ export async function createAccount(
   }
 
   const passwordHash = await hashPassword(password);
+  // Yeni hesapta yalnızca "QR menü" seçilebiliyordu; diğer modüller hesabı
+  // açtıktan sonra detay sayfasından ayrıca açılmak zorundaydı (QA).
+  const moduller = istenenModulleriSuz(
+    actor.role,
+    actor.moduller,
+    formData.getAll("moduller").map((v) => String(v)),
+  );
 
   let yeniHesapId: string | null = null;
   try {
@@ -167,7 +179,7 @@ export async function createAccount(
       name,
       email: ownerEmail,
       expiresAt,
-      menuEnabled: formData.get("menuEnabled") === "on",
+      menuEnabled: moduller.includes("menu"),
       users: {
         create: {
           name: ownerName,
@@ -176,6 +188,7 @@ export async function createAccount(
           phone,
           role: "owner",
           passwordHash,
+          moduller,
         },
       },
     },
@@ -236,26 +249,56 @@ export async function exitAccount() {
   redirect("/admin/hesaplar");
 }
 
-export async function toggleAccount(formData: FormData) {
+/**
+ * Hesabı askıya alır ya da yeniden açar.
+ *
+ * Önceden tek tıkla "tersine çeviriyordu": çift tık hesabı askıya alıp hemen
+ * geri açabiliyordu ve sebep hiçbir yere yazılmıyordu (QA #10). Artık hedef
+ * durum açıkça gönderiliyor, askıya almak hesap adını yazıp bir sebep girmeyi
+ * gerektiriyor; sebep denetim kaydına düşüyor.
+ */
+export async function toggleAccount(
+  _prev: AccountFormState,
+  formData: FormData,
+): Promise<AccountFormState> {
   const actor = await requireSuperadmin();
 
   const id = String(formData.get("accountId") ?? "");
+  const hedef = String(formData.get("hedef") ?? "");
+  if (hedef !== "askiya" && hedef !== "aktif") return { error: "Geçersiz istek." };
+
   const account = await prisma.account.findUnique({ where: { id } });
-  if (!account) return;
+  if (!account) return { error: "Hesap bulunamadı." };
 
-  await prisma.account.update({
-    where: { id },
-    data: { active: !account.active },
-  });
+  const yeniAktif = hedef === "aktif";
+  if (account.active === yeniAktif) {
+    return { saved: yeniAktif ? "Hesap zaten aktif." : "Hesap zaten askıda." };
+  }
 
-  await denetimYaz(actor, "account.toggle", {
+  let sebep = "";
+  if (!yeniAktif) {
+    const yazilanAd = String(formData.get("onayAdi") ?? "").trim();
+    if (yazilanAd.toLocaleLowerCase("tr") !== account.name.trim().toLocaleLowerCase("tr")) {
+      return { error: "Onay için hesap adını birebir yazın." };
+    }
+    sebep = String(formData.get("sebep") ?? "").trim().slice(0, 300);
+    if (sebep.length < 3) return { error: "Askıya alma sebebini yazın." };
+  }
+
+  await prisma.account.update({ where: { id }, data: { active: yeniAktif } });
+
+  await denetimYaz(actor, yeniAktif ? "account.aktif" : "account.askiya", {
     accountId: id,
     entity: "account",
     entityId: id,
-    detail: `${account.name} ${account.active ? "askıya alındı" : "yeniden aktifleştirildi"}`,
+    detail: yeniAktif
+      ? `${account.name} yeniden aktifleştirildi`
+      : `${account.name} askıya alındı — sebep: ${sebep}`,
   });
 
   revalidatePath("/admin/hesaplar");
+  revalidatePath(`/admin/hesaplar/${id}`);
+  return { saved: yeniAktif ? "Hesap yeniden aktif." : "Hesap askıya alındı." };
 }
 
 /**
@@ -278,8 +321,24 @@ export async function updateSubscription(
   if (expiresAt === undefined) {
     return { error: "Tarih geçersiz. Takvimden seçin ya da boş bırakın." };
   }
+  // Geçmiş tarih hesabı ANINDA "süresi doldu" yapıyor ve QR'lar duruyor.
+  // Önceden onaysız kaydediliyordu (QA #9); yanlış yıl seçmek bir müşteriyi
+  // sessizce kapatıyordu. Bugünden önceki tarih ayrıca onay istiyor.
+  const oncekiGecmisMi = account.expiresAt !== null && account.expiresAt <= new Date();
+  if (
+    expiresAt &&
+    expiresAt <= new Date() &&
+    !oncekiGecmisMi &&
+    formData.get("gecmisOnay") !== "1"
+  ) {
+    return {
+      error:
+        "Seçtiğiniz tarih geçmişte: kaydederseniz hesabın süresi hemen dolar ve QR kodları durur. Eminseniz onay kutusunu işaretleyip yeniden kaydedin.",
+      gecmisOnayGerek: true,
+    };
+  }
 
-  const iysSonuc = alanDogrula(formData.get("iysCode"), "iysKodu", "İYS marka kodu", {
+  const iysSonuc = alanDogrula(formData.get("iysCode"), "iysKodu", "İYS hizmet sağlayıcı kodu", {
     zorunlu: false,
   });
   if (!iysSonuc.ok) return { error: iysSonuc.hata };
@@ -318,9 +377,13 @@ export async function updateSubscription(
     accountId: id,
     entity: "account",
     entityId: id,
-    detail: expiresAt
-      ? `Geçerlilik: ${expiresAt.toLocaleDateString("tr-TR")}`
-      : "Geçerlilik: süresiz",
+    // Hesap adı detayda: denetim listesinde abonelik satırları hangi
+    // müşteriye ait olduğunu söylemiyordu (QA #13).
+    detail: `${account.name} — geçerlilik: ${
+      expiresAt
+        ? expiresAt.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" })
+        : "süresiz"
+    }; modüller: ${moduller.length}/${MODUL_ANAHTARLARI.length}`,
   });
 
   revalidatePath("/admin/hesaplar");

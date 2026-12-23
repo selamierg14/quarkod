@@ -1,6 +1,8 @@
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
+import { dil } from "../dil";
+import { sunucuHatasiCevir } from "../dil/sunucuHatalari";
 
 /**
  * Backend adresi.
@@ -100,7 +102,20 @@ export type ApiSonuc<T> =
   | { ok: true; veri: T }
   | { ok: false; hata: string; durum: number };
 
+/**
+ * Hata mesajı cihaz diline çevrilerek dönüyor: sunucu Türkçe üretiyor,
+ * İngilizce arayüzde çeviri tablosundan geçiyor (bkz. dil/sunucuHatalari).
+ */
 async function istek<T>(
+  yol: string,
+  secenekler: Parameters<typeof istekGonder>[1] = {},
+): Promise<ApiSonuc<T>> {
+  const sonuc = await istekGonder<T>(yol, secenekler);
+  if (sonuc.ok || dil === "tr") return sonuc;
+  return { ...sonuc, hata: sunucuHatasiCevir(sonuc.hata) };
+}
+
+async function istekGonder<T>(
   yol: string,
   secenekler: {
     yontem?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";

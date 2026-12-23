@@ -1,3 +1,4 @@
+import { iki } from "../dil";
 import { useState } from "react";
 import { View, Text, TextInput, StyleSheet, type TextInputProps } from "react-native";
 import Svg, { Path } from "react-native-svg";
@@ -110,7 +111,7 @@ export function EkranBasligi({ baslik, onGeri }: { baslik: string; onGeri: () =>
         style={stiller.geriDugmesi}
         olcek={0.88}
         accessibilityRole="button"
-        accessibilityLabel="Geri"
+        accessibilityLabel={iki("Geri", "Back")}
       >
         <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
           <Path

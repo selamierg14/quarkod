@@ -2,7 +2,7 @@
  * Mekanın haritadaki yeri ve keşfet ekranında süzülmesini sağlayan
  * özellikleri.
  *
- * Bu bilgilerin tek tüketicisi Quarkod paneli değil: Biyerlere mobil
+ * Bu bilgilerin tek tüketicisi işletme paneli değil: Biyerlere mobil
  * uygulaması işletmeleri haritada göstermek ve filtrelemek için buradaki
  * alanları okuyor. Next'e bağımlılığı yok — kurallar saf fonksiyon olarak
  * testlenebilir halde duruyor.

@@ -1,7 +1,7 @@
 /**
  * Masadaki karekodun içindeki adresi çözer.
  *
- * Basılı karekod bir Biyerlere/Quarkod adresi taşıyor:
+ * Basılı karekod bir Biyerlere adresi taşıyor:
  *
  *   https://alanadi.com/f/<slug>/<masa>
  *   https://alanadi.com/f/<slug>/<masa>/menu     (menüye kısayol)

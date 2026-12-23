@@ -1,13 +1,23 @@
 import { useState } from "react";
-import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+} from "react-native";
 import { useRouter } from "expo-router";
+import { useSunucuOzellikleri } from "../src/ozellikler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { renkler, yazi, bosluk } from "../src/tasarim";
+import { renkler, yazi, bosluk, fontlar } from "../src/tasarim";
 import { useOturum } from "../src/store/oturum";
 import { Basilabilir } from "../src/bilesenler/Basilabilir";
 import { AnaDugme, FormAlani, HataMetni } from "../src/bilesenler/Form";
 import { SosyalGirisDugmeleri } from "../src/bilesenler/SosyalGirisDugmeleri";
+import { YasalNot } from "../src/bilesenler/YasalNot";
+import { t, iki } from "../src/dil";
 
 /**
  * Giriş ekranı.
@@ -18,6 +28,7 @@ import { SosyalGirisDugmeleri } from "../src/bilesenler/SosyalGirisDugmeleri";
  */
 export default function GirisEkrani() {
   const router = useRouter();
+  const { sifreKurtarma } = useSunucuOzellikleri();
   const guvenliAlan = useSafeAreaInsets();
   const girisYap = useOturum((s) => s.girisYap);
 
@@ -32,7 +43,7 @@ export default function GirisEkrani() {
     const sonuc = await girisYap(username.trim(), sifre);
     setGonderiliyor(false);
     if (!sonuc.ok) {
-      setHata(sonuc.hata ?? "Giriş yapılamadı.");
+      setHata(sonuc.hata ?? iki("Giriş yapılamadı.", "Couldn't sign in."));
       return;
     }
     // Ekran derin bağlantıyla açıldıysa geri dönülecek yer yok.
@@ -55,9 +66,19 @@ export default function GirisEkrani() {
         }}
         keyboardShouldPersistTaps="handled"
       >
-        <Animated.View entering={FadeInDown.duration(420).springify()} style={{ gap: bosluk.xs }}>
-          <Text style={yazi.ekranBasligi}>Tekrar hoş geldin</Text>
-          <Text style={yazi.govde}>Şehrindeki mekanları keşfetmeye devam et.</Text>
+        <Animated.View
+          entering={FadeInDown.duration(420).springify()}
+          style={{ gap: bosluk.xs }}
+        >
+          <Text style={yazi.ekranBasligi}>
+            {iki("Tekrar hoş geldin", "Welcome back")}
+          </Text>
+          <Text style={yazi.govde}>
+            {iki(
+              "Şehrindeki mekanları keşfetmeye devam et.",
+              "Keep discovering places in your city.",
+            )}
+          </Text>
         </Animated.View>
 
         <Animated.View
@@ -65,7 +86,7 @@ export default function GirisEkrani() {
           style={{ gap: bosluk.m }}
         >
           <FormAlani
-            etiket="Kullanıcı adı"
+            etiket={iki("Kullanıcı adı", "Username")}
             value={username}
             onChangeText={setUsername}
             autoComplete="username"
@@ -73,7 +94,7 @@ export default function GirisEkrani() {
             maxLength={64}
           />
           <FormAlani
-            etiket="Şifre"
+            etiket={iki("Şifre", "Password")}
             value={sifre}
             onChangeText={setSifre}
             secureTextEntry
@@ -86,20 +107,24 @@ export default function GirisEkrani() {
 
           {/* Şifre alanının hemen altında: şifresini hatırlamadığını
               anladığı an tam burası. */}
-          <Basilabilir
-            onPress={() => router.push("/sifremi-unuttum")}
-            style={stiller.metinBaglanti}
-            olcek={0.96}
-            accessibilityRole="link"
-          >
-            <Text style={stiller.baglantiMetni}>Şifremi unuttum</Text>
-          </Basilabilir>
+          {sifreKurtarma ? (
+            <Basilabilir
+              onPress={() => router.push("/sifremi-unuttum")}
+              style={stiller.metinBaglanti}
+              olcek={0.96}
+              accessibilityRole="link"
+            >
+              <Text style={stiller.baglantiMetni}>
+                {iki("Şifremi unuttum", "Forgot password")}
+              </Text>
+            </Basilabilir>
+          ) : null}
 
           <HataMetni mesaj={hata} />
 
           <AnaDugme
-            metin="Giriş yap"
-            bekleyenMetin="Giriş yapılıyor…"
+            metin={iki("Giriş yap", "Sign in")}
+            bekleyenMetin={iki("Giriş yapılıyor…", "Signing in…")}
             bekliyor={gonderiliyor}
             devreDisi={!username.trim() || !sifre}
             onPress={gonder}
@@ -111,17 +136,23 @@ export default function GirisEkrani() {
               else router.replace("/kesfet");
             }}
           />
+
+          <YasalNot eylem={t("yasal.giris")} />
         </Animated.View>
 
         <View style={stiller.altSatir}>
-          <Text style={yazi.govde}>Hesabın yok mu?</Text>
+          <Text style={yazi.govde}>
+            {iki("Hesabın yok mu?", "No account yet?")}
+          </Text>
           <Basilabilir
             onPress={() => router.replace("/kayit")}
             style={stiller.metinBaglanti}
             olcek={0.96}
             accessibilityRole="link"
           >
-            <Text style={stiller.baglantiMetni}>Ücretsiz kaydol</Text>
+            <Text style={stiller.baglantiMetni}>
+              {iki("Ücretsiz kaydol", "Sign up free")}
+            </Text>
           </Basilabilir>
         </View>
       </ScrollView>
@@ -130,8 +161,16 @@ export default function GirisEkrani() {
 }
 
 const stiller = StyleSheet.create({
-  metinBaglanti: { minHeight: 36, alignSelf: "flex-start", justifyContent: "center" },
-  baglantiMetni: { ...yazi.govde, color: renkler.vurguParlak, fontWeight: "600" },
+  metinBaglanti: {
+    minHeight: 36,
+    alignSelf: "flex-start",
+    justifyContent: "center",
+  },
+  baglantiMetni: {
+    ...yazi.govde,
+    color: renkler.vurguParlak,
+    fontFamily: fontlar.yariKalin,
+  },
   altSatir: {
     flexDirection: "row",
     alignItems: "center",

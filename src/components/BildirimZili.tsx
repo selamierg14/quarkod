@@ -31,6 +31,7 @@ export function BildirimZili() {
   const [uyarilar, setUyarilar] = useState<PlatformUyarisi[]>([]);
   const [yuklendi, setYuklendi] = useState(false);
   const kutuRef = useRef<HTMLDivElement>(null);
+  const yenileRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     let iptal = false;
@@ -62,6 +63,7 @@ export function BildirimZili() {
       }
     }
 
+    yenileRef.current = yenile;
     yenile();
     const zamanlayici = setInterval(yenile, YOKLAMA_MS);
     // Sekmeye geri dönüldüğünde bir sonraki turu beklemeden tazele:
@@ -110,7 +112,13 @@ export function BildirimZili() {
     <div className="relative" ref={kutuRef}>
       <button
         type="button"
-        onClick={() => setAcik((v) => !v)}
+        onClick={() => {
+          // Açılırken tazele: rozet son yoklamadan (en fazla 45 sn önce)
+          // kalma olabiliyordu ve liste ile sayı birbirini tutmuyordu
+          // (QA #25 — rozet "1", listede 4 okunmamış).
+          if (!acik) yenileRef.current();
+          setAcik((v) => !v);
+        }}
         aria-label={rozet > 0 ? `Bildirimler (${rozet} yeni)` : "Bildirimler"}
         aria-expanded={acik}
         className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-soft transition hover:bg-sunken"

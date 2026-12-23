@@ -140,7 +140,7 @@ export async function flasIndirimBaslat(
   });
   if (!business) return { error: "İşletme bulunamadı." };
   if (business.pushKredisi <= 0) {
-    return { error: "Push kredin kalmadı. Kredi tanımlaması için Quarkod ile iletişime geç." };
+    return { error: "Push kredin kalmadı. Kredi tanımlaması için Biyerlere ekibiyle iletişime geç." };
   }
 
   const simdi = new Date();
@@ -157,7 +157,9 @@ export async function flasIndirimBaslat(
     prisma.duyuru.create({
       data: {
         businessId,
-        baslik: `⚡ ${baslik}`,
+        // Tür ayrı alanda; arayüz rozetini kendisi çiziyor (eskiden başlığa ⚡ ekleniyordu).
+        baslik,
+        tur: "indirim",
         baslangic: simdi,
         bitis,
         sortOrder: (sonSira?.sortOrder ?? -1) + 1,

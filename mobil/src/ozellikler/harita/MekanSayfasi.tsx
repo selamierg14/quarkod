@@ -1,8 +1,8 @@
+import { iki } from "../../dil";
 import { useEffect } from "react";
 import { View, Text, StyleSheet, Linking, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -16,9 +16,12 @@ import {
   yaricap,
   golge,
   turRenkleri,
-  turSimgeleri,
+  fontlar,
   SEKME_YUKSEKLIGI,
 } from "../../tasarim";
+import { kalanMetni, useDakikaSaati } from "../bugun/BugunKartlari";
+import { Ikon, turIkonu } from "../../bilesenler/Ikon";
+import { TARA_TASMASI } from "../../bilesenler/TaraDugmesi";
 import { Basilabilir } from "../../bilesenler/Basilabilir";
 import { AcikRozeti } from "../../bilesenler/AcikRozeti";
 import type { MekanOzet } from "../../api/tipler";
@@ -45,6 +48,7 @@ export function MekanSayfasi({
   const guvenliAlan = useSafeAreaInsets();
   const router = useRouter();
   const acilma = useSharedValue(0);
+  const simdi = useDakikaSaati();
 
   useEffect(() => {
     acilma.value = withTiming(mekan ? 1 : 0, {
@@ -63,32 +67,29 @@ export function MekanSayfasi({
   if (!mekan) return null;
 
   const turRengi = turRenkleri[mekan.tur] ?? renkler.vurgu;
-  const etkinlik = mekan.etkinlikler[0] ?? null;
+  const etkinlik = mekan.etkinlikler.find((e) => e.tur === "indirim") ?? mekan.etkinlikler[0] ?? null;
 
   return (
     <Animated.View
       style={[
         stiller.kap,
-        { bottom: SEKME_YUKSEKLIGI + guvenliAlan.bottom + bosluk.m },
+        // Sekme çubuğunun ortasındaki QR düğmesi çubuğun üstüne TARA_TASMASI
+        // kadar taşıyor; panel onun da üstünde durmalı — eskiden yüzen QR
+        // düğmesi bu panelin iki("Yol tarifi", "Directions")/"Mekana git" düğmelerinin üstüne
+        // biniyordu.
+        { bottom: SEKME_YUKSEKLIGI + guvenliAlan.bottom + TARA_TASMASI + bosluk.s },
         golge("l"),
         animasyon,
       ]}
       accessibilityViewIsModal
     >
-      <LinearGradient
-        colors={[`${turRengi}2E`, "rgba(26,26,30,0)"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-
       {/* Tutamak: panelin sürüklenebilir/kapatılabilir olduğunu söyleyen
           evrensel işaret. */}
       <View style={stiller.tutamak} />
 
       <View style={stiller.ustSatir}>
         <View style={[stiller.turRozeti, { backgroundColor: `${turRengi}26` }]}>
-          <Text style={stiller.turSimgesi}>{turSimgeleri[mekan.tur] ?? "📍"}</Text>
+          <Ikon ad={turIkonu(mekan.tur)} boyut={20} renk={turRengi} />
         </View>
 
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
@@ -97,8 +98,8 @@ export function MekanSayfasi({
           </Text>
           <Text style={yazi.kucuk} numberOfLines={1}>
             {mekan.puan !== null
-              ? `⭐ ${mekan.puan.toFixed(1)} · ${mekan.degerlendirmeSayisi} değerlendirme`
-              : "Henüz puan yok"}
+              ? `★ ${mekan.puan.toFixed(1)} · ${mekan.degerlendirmeSayisi} ${iki("değerlendirme", "reviews")}`
+              : iki("Henüz puan yok", "No ratings yet")}
             {mekan.mesafeMetre !== null ? `  ·  ${mesafeYazisi(mekan.mesafeMetre)}` : ""}
           </Text>
           {/* Panel haritadan ve Keşfet'ten açılıyor; kullanıcı buradan
@@ -111,15 +112,18 @@ export function MekanSayfasi({
           />
         </View>
 
-        <Basilabilir style={stiller.kapatButonu} onPress={onKapat} accessibilityLabel="Kapat">
-          <Text style={stiller.kapatSimgesi}>✕</Text>
+        <Basilabilir style={stiller.kapatButonu} onPress={onKapat} accessibilityLabel={iki("Kapat", "Close")}>
+          <Ikon ad="kapat" boyut={16} renk={renkler.metin.govde} kalinlik={2.4} />
         </Basilabilir>
       </View>
 
       {etkinlik ? (
         <View style={stiller.etkinlik}>
+          <Ikon ad={etkinlik.tur === "indirim" ? "indirim" : "alev"} boyut={14} renk={renkler.odul} />
           <Text style={stiller.etkinlikMetni} numberOfLines={1}>
-            🔥 {etkinlik.baslik}
+            {etkinlik.tur === "indirim"
+              ? [etkinlik.baslik, kalanMetni(etkinlik.bitis, simdi)].filter(Boolean).join(" · ")
+              : etkinlik.baslik}
           </Text>
         </View>
       ) : null}
@@ -141,14 +145,14 @@ export function MekanSayfasi({
             void Linking.openURL(adres);
           }}
         >
-          <Text style={yazi.buton}>Yol tarifi</Text>
+          <Text style={yazi.butonIkincil}>{iki("Yol tarifi", "Directions")}</Text>
         </Basilabilir>
 
         <Basilabilir
           style={[stiller.buton, { backgroundColor: renkler.vurgu }]}
           titresim="orta"
           onPress={() => {
-            // "Detay" düğmesi eskiden yalnızca paneli kapatıyordu — açacak
+            // iki("Detay", "Details") düğmesi eskiden yalnızca paneli kapatıyordu — açacak
             // bir detay sayfası yoktu. Panel kapanıp ardından sayfa
             // açılıyor: geri dönüldüğünde harita, panelin altında kalmış
             // eski hâliyle değil temiz hâliyle karşılıyor.
@@ -157,7 +161,7 @@ export function MekanSayfasi({
             router.push(`/mekan/${hedef}`);
           }}
         >
-          <Text style={yazi.buton}>Detay</Text>
+          <Text style={yazi.buton}>{iki("Detay", "Details")}</Text>
         </Basilabilir>
       </View>
     </Animated.View>
@@ -196,7 +200,6 @@ const stiller = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  turSimgesi: { fontSize: 19, lineHeight: 24 },
   kapatButonu: {
     width: 32,
     height: 32,
@@ -206,15 +209,17 @@ const stiller = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: renkler.katmanYuksek,
   },
-  kapatSimgesi: { color: renkler.metin.soluk, fontSize: 13, lineHeight: 16 },
   etkinlik: {
     alignSelf: "flex-start",
-    backgroundColor: "rgba(16,185,129,0.16)",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: renkler.odulSoluk,
     paddingHorizontal: bosluk.m,
     paddingVertical: 5,
     borderRadius: yaricap.tam,
   },
-  etkinlikMetni: { ...yazi.kucuk, color: renkler.basari },
+  etkinlikMetni: { ...yazi.kucuk, color: renkler.odul, fontFamily: fontlar.yariKalin },
   butonlar: { flexDirection: "row", gap: bosluk.m },
   buton: {
     flex: 1,

@@ -89,6 +89,17 @@ export default async function AdminHomePage({
   const biyerlereIstatistik = biyerlereGoster
     ? await biyerlereIstatistikGetir(secili.map((b) => b.id))
     : null;
+  // Listelenmemiş sahibe davet; başvurusu incelemedeyse tekrar davet etme.
+  const davetHesabi =
+    !biyerlereGoster && (user.role === "owner" || user.role === "superadmin")
+      ? await effectiveAccountId(user)
+      : null;
+  const biyerlereDavet = davetHesabi
+    ? (await prisma.biyerlereBasvurusu.findUnique({
+        where: { accountId: davetHesabi },
+        select: { durum: true },
+      }))?.durum !== "bekliyor"
+    : false;
 
   const toplam = stats.reduce((a, s) => a + s.total, 0);
   const acik = stats.reduce((a, s) => a + s.openComplaints, 0);
@@ -382,6 +393,7 @@ export default async function AdminHomePage({
       {anketVar ? (
         <ServisFisleri
           fisler={fisler}
+          toplam={acik}
           eylem={
             <Link href="/admin/geri-bildirimler" className="font-semibold text-ink hover:text-accent-700">
               Tüm geri bildirimler →
@@ -442,6 +454,20 @@ export default async function AdminHomePage({
       ) : null}
 
       {biyerlereIstatistik ? <BiyerlereIstatistikKarti istatistik={biyerlereIstatistik} /> : null}
+      {biyerlereDavet ? (
+        <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-ink">Mekanın Biyerlere&apos;de görünsün mü?</p>
+            <p className="mt-0.5 text-body text-ink-soft">
+              Çevrendeki kullanıcılar seni haritada bulsun; duyuruların ve indirimlerin uygulamada çıksın. İsteğe bağlı,
+              panelin geri kalanı aynı çalışır.
+            </p>
+          </div>
+          <Link href="/admin/biyerlere-basvuru" className={buttonClass({ variant: "secondary", size: "sm" })}>
+            Bilgi al ve başvur
+          </Link>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -22,9 +22,11 @@ export default async function LoginPage() {
           aria-hidden="true"
           className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-cta font-display text-xl font-bold text-cta-ink"
         >
-          Q
+          B
         </div>
-        <p className="mt-3 text-center font-display text-lg font-semibold text-white">Quarkod</p>
+        <p className="mt-3 text-center font-display text-lg font-semibold text-white">
+          Biyerlere <span className="font-normal text-white/60">İşletme</span>
+        </p>
 
         <div className="mt-6 rounded-card bg-surface p-7">
           <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">Yönetim paneli</h1>

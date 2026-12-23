@@ -1,4 +1,5 @@
 import { Mail } from "lucide-react";
+import { aliciMaskele } from "@/lib/cekirdek/text";
 import { allowedBusinessIds, requireModul, requireTenantOwner } from "@/lib/kimlik/auth";
 import { prisma } from "@/lib/cekirdek/db";
 import { EmptyState, PageHeader, Pagination, formatDateTime, buttonClass } from "@/components/ui";
@@ -111,8 +112,8 @@ export default async function ConsentsPage({
             <tbody className="divide-y divide-line">
               {consents.map((consent) => (
                 <tr key={consent.id}>
-                  <td className="px-4 py-2.5 font-medium tabular">
-                    {consent.recipient}
+                  <td className="px-4 py-2.5 font-medium tabular" title="Tam değer dışa aktarımda">
+                    {aliciMaskele(consent.recipient)}
                   </td>
                   <td className="px-4 py-2.5 text-ink-soft">
                     {IYS_CHANNELS[consent.channel as IysChannel] ?? consent.channel}

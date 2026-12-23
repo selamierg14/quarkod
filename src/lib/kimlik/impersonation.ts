@@ -14,7 +14,7 @@ import type { SessionUser } from "./session-token";
  * yeniden giriş gerekirdi.
  */
 
-const ACTIVE_ACCOUNT_COOKIE = "mm_aktif_hesap";
+export const ACTIVE_ACCOUNT_COOKIE = "mm_aktif_hesap";
 
 export async function setActiveAccount(accountId: string) {
   const store = await cookies();

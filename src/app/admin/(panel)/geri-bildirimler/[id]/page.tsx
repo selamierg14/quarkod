@@ -14,6 +14,8 @@ import { SectionCard, StatusBadge, formatDateTime, buttonClass } from "@/compone
 import { StatusForm } from "./StatusForm";
 import { hazirYanitlar } from "@/lib/isletme/hazir-yanit";
 import { RespondForm } from "./RespondForm";
+import { AcikYanitForm } from "./AcikYanitForm";
+import { EN_UZUN_ACIK_YANIT } from "./acik-yanit";
 
 export const dynamic = "force-dynamic";
 
@@ -149,6 +151,25 @@ export default async function FeedbackDetailPage({
                   </li>
                 ))}
               </ul>
+            </SectionCard>
+          ) : null}
+
+          {/* Biyerlere'de herkese açık yorum: işletmenin yanıtı yorumun
+              altında görünür. Anonim anket cevaplarında bu kart yok. */}
+          {feedback.appUserId && feedback.comment ? (
+            <SectionCard
+              ikon={<MessageSquare className="h-4 w-4" aria-hidden="true" />}
+              renk="emerald"
+              title="Biyerlere'de yanıtla"
+              description="Bu yorum uygulamada herkese açık. Yanıtınız yorumun altında görünür."
+            >
+              {yazabilirMi(user.role) ? (
+                <AcikYanitForm id={feedback.id} mevcut={feedback.acikYanit} enUzun={EN_UZUN_ACIK_YANIT} />
+              ) : feedback.acikYanit ? (
+                <p className="text-body text-ink-soft">{feedback.acikYanit}</p>
+              ) : (
+                <p className="text-small text-ink-faint">Henüz yanıt verilmedi.</p>
+              )}
             </SectionCard>
           ) : null}
 
@@ -329,7 +350,14 @@ export default async function FeedbackDetailPage({
           >
             {feedback.notifications.length === 0 ? (
               <p className="text-small text-ink-faint">
-                Bu kayıt için bildirim gönderilmedi (puan eşiğin üstünde).
+                {/* Sebep tahmin edilmiyor, hesaplanıyor: önceden her durumda
+                    "eşiğin üstünde" yazıyordu ve eşik 3 iken 2 puanlık kayıtta
+                    da bu çıkıyordu (QA #3). Eşik altındaysa gönderilmeme
+                    sebebi alıcı yokluğu (bildirim tercihi kapalı) ya da
+                    posta servisinin kapalı olması. */}
+                {feedback.overallRating > feedback.business.notifyThreshold
+                  ? `Bu kayıt için bildirim gönderilmedi: puan (${feedback.overallRating}) bildirim eşiğinin (${feedback.business.notifyThreshold}) üstünde.`
+                  : `Puan bildirim eşiğinin (${feedback.business.notifyThreshold}) altında ama gönderim kaydı yok — bildirim almayı açmış bir kullanıcı olmayabilir ya da e-posta servisi o sırada kapalıydı.`}
               </p>
             ) : (
               <ul className="space-y-2 text-small">

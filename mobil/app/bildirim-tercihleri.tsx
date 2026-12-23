@@ -1,8 +1,9 @@
+import { iki } from "../src/dil";
 import { useEffect, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { renkler, yazi, bosluk, yaricap } from "../src/tasarim";
+import { renkler, yazi, bosluk, yaricap, fontlar } from "../src/tasarim";
 import { api } from "../src/api/istemci";
 import { useOturum } from "../src/store/oturum";
 import { Basilabilir } from "../src/bilesenler/Basilabilir";
@@ -65,7 +66,7 @@ export default function BildirimTercihleriEkrani() {
   return (
     <View style={stiller.kap}>
       <View style={{ paddingTop: guvenliAlan.top + bosluk.s }}>
-        <EkranBasligi baslik="Bildirim tercihleri" onGeri={() => router.back()} />
+        <EkranBasligi baslik={iki("Bildirim tercihleri", "Notification preferences")} onGeri={() => router.back()} />
       </View>
 
       <ScrollView
@@ -76,7 +77,7 @@ export default function BildirimTercihleriEkrani() {
         }}
       >
         {!girisli ? (
-          <Text style={yazi.govde}>Tercihlerini görmek için giriş yapmalısın.</Text>
+          <Text style={yazi.govde}>{iki("Tercihlerini görmek için giriş yapmalısın.", "Sign in to see your preferences.")}</Text>
         ) : !tercihler ? (
           <ActivityIndicator color={renkler.vurgu} />
         ) : (
@@ -107,7 +108,7 @@ export default function BildirimTercihleriEkrani() {
                         tercih.acik ? stiller.metinAcik : stiller.metinKapali,
                       ]}
                     >
-                      {tercih.acik ? "Açık" : "Kapalı"}
+                      {tercih.acik ? iki("Açık", "On") : iki("Kapalı", "Off")}
                     </Text>
                   </Basilabilir>
                 )}
@@ -117,8 +118,7 @@ export default function BildirimTercihleriEkrani() {
             {/* Kapatılamayanı da söylemek gerekiyor: "neden hâlâ bildirim
                 geliyor" sorusunun cevabı burada olmalı. */}
             <Text style={[yazi.kucuk, { marginTop: bosluk.s }]}>
-              Rezervasyon ve hesap güvenliği bildirimleri kapatılamaz: ikisi de senin
-              başlattığın bir işlemin sonucunu taşıyor.
+              {iki("Rezervasyon ve hesap güvenliği bildirimleri kapatılamaz: ikisi de senin başlattığın bir işlemin sonucunu taşıyor.", "Booking and account security notifications can't be turned off: both report the result of something you started.")}
             </Text>
           </>
         )}
@@ -148,6 +148,6 @@ const stiller = StyleSheet.create({
   },
   dugmeAcik: { backgroundColor: renkler.vurguSoluk },
   dugmeKapali: { backgroundColor: renkler.katmanYuksek },
-  metinAcik: { color: renkler.vurguParlak, fontWeight: "600" },
-  metinKapali: { color: renkler.metin.govde, fontWeight: "600" },
+  metinAcik: { color: renkler.vurguParlak, fontFamily: fontlar.yariKalin },
+  metinKapali: { color: renkler.metin.govde, fontFamily: fontlar.yariKalin },
 });

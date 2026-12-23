@@ -22,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     { url: `${taban}/gizlilik`, lastModified: bugun, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${taban}/kullanim-kosullari`, lastModified: bugun, changeFrequency: "yearly", priority: 0.3 },
   ];
 
   const vakalar: MetadataRoute.Sitemap = VAKALAR.map((v) => ({

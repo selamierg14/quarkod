@@ -1,3 +1,6 @@
+import type { IkonAdi } from "../../bilesenler/Ikon";
+import { dil } from "../../dil";
+
 /**
  * Mekan verisinin ekranda okunur hâle gelmesi.
  *
@@ -13,35 +16,37 @@
  * adı gördüğünde boş ekran değil, o rozeti atlamış bir kart göstersin.
  */
 
+const ingilizce = dil === "en";
+
 export const turAdlari: Record<string, string> = {
-  yeme_icme: "Kafe & Restoran",
-  balikci: "Balıkçı",
-  gece_kulubu: "Gece kulübü",
+  yeme_icme: ingilizce ? "Café & Restaurant" : "Kafe & Restoran",
+  balikci: ingilizce ? "Seafood" : "Balıkçı",
+  gece_kulubu: ingilizce ? "Nightclub" : "Gece kulübü",
 };
 
 /** Filtre çiplerinde kullanılan sıra — "Tümü" ekranın kendisinde ekleniyor. */
 export const turSirasi = ["yeme_icme", "balikci", "gece_kulubu"] as const;
 
 export const ozellikAdlari: Record<string, string> = {
-  priz: "Priz",
-  bahce: "Bahçe",
-  petFriendly: "Evcil dostu",
-  nargile: "Nargile",
+  priz: ingilizce ? "Power outlets" : "Priz",
+  bahce: ingilizce ? "Garden" : "Bahçe",
+  petFriendly: ingilizce ? "Pet friendly" : "Evcil dostu",
+  nargile: ingilizce ? "Hookah" : "Nargile",
   wifi: "Wi-Fi",
-  otopark: "Otopark",
-  canliMuzik: "Canlı müzik",
-  macYayini: "Maç yayını",
+  otopark: ingilizce ? "Parking" : "Otopark",
+  canliMuzik: ingilizce ? "Live music" : "Canlı müzik",
+  macYayini: ingilizce ? "Live sports" : "Maç yayını",
 };
 
-export const ozellikSimgeleri: Record<string, string> = {
-  priz: "🔌",
-  bahce: "🌿",
-  petFriendly: "🐾",
-  nargile: "💨",
-  wifi: "📶",
-  otopark: "🅿️",
-  canliMuzik: "🎸",
-  macYayini: "📺",
+export const ozellikSimgeleri: Record<string, IkonAdi> = {
+  priz: "priz",
+  bahce: "yaprak",
+  petFriendly: "pati",
+  nargile: "ruzgar",
+  wifi: "wifi",
+  otopark: "otopark",
+  canliMuzik: "muzik",
+  macYayini: "ekran",
 };
 
 /** Filtre çubuğunda öne çıkarılan özellikler — hepsini göstermek çubuğu şeride çeviriyordu. */
@@ -55,17 +60,17 @@ export const oneCikanOzellikler = ["bahce", "canliMuzik", "priz", "petFriendly"]
  * yazmak değil, bir bakışta türü söylemek.
  */
 export const turKisaAdlari: Record<string, string> = {
-  yeme_icme: "Kafe",
-  balikci: "Balıkçı",
-  gece_kulubu: "Gece",
+  yeme_icme: ingilizce ? "Café" : "Kafe",
+  balikci: ingilizce ? "Seafood" : "Balıkçı",
+  gece_kulubu: ingilizce ? "Night" : "Gece",
 };
 
 export function turAdi(tur: string): string {
-  return turAdlari[tur] ?? "Mekan";
+  return turAdlari[tur] ?? (ingilizce ? "Place" : "Mekan");
 }
 
 export function turKisaAdi(tur: string): string {
-  return turKisaAdlari[tur] ?? "Mekan";
+  return turKisaAdlari[tur] ?? (ingilizce ? "Place" : "Mekan");
 }
 
 /**

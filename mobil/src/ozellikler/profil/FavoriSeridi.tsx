@@ -23,7 +23,7 @@ export function FavoriSeridi({ mekanlar }: { mekanlar: FavoriMekan[] }) {
 
   return (
     <View style={{ gap: bosluk.m }}>
-      <Text style={yazi.bolumBasligi}>❤️ Favori mekanlarım</Text>
+      <Text style={yazi.bolumBasligi}>Favori mekanlarım</Text>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}

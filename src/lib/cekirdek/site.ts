@@ -6,7 +6,16 @@
  * indeksler. Tek kaynak burası.
  */
 
-export const SITE_ADI = "Quarkod";
+/**
+ * İşletme tarafının adı. Eskiden ayrı bir marka ("Quarkod") vardı; panel ile
+ * müşteri uygulaması tek marka altında birleşti: işletme "Biyerlere
+ * İşletme"yi kullanıyor, müşteri "Biyerlere"yi. Biyerlere'de listelenmek
+ * isteğe bağlı (Keşfet modülü) — panel tek başına da tam bir ürün.
+ */
+export const SITE_ADI = "Biyerlere İşletme";
+
+/** Marka kökü — uygulama adı ve kısa bağlamlar için. */
+export const MARKA = "Biyerlere";
 
 export const SITE_ACIKLAMA =
   "Masaya koyduğunuz QR kod ile müşteri memnuniyetini ölçün, düşük puanı anında haber alın, yüksek puanı Google yorumuna yönlendirin.";

@@ -1,6 +1,6 @@
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { BlurView } from "expo-blur";
-import { renkler, yaricap } from "../tasarim";
+import { renkler, yaricap, temaKoyuMu } from "../tasarim";
 
 /**
  * Buzlu cam yüzey (glassmorphism).
@@ -35,7 +35,7 @@ export function CamYuzey({
 
   return (
     <View style={[{ overflow: "hidden" }, stil]}>
-      <BlurView intensity={yogunluk} tint="dark" style={StyleSheet.absoluteFill} />
+      <BlurView intensity={yogunluk} tint={temaKoyuMu ? "dark" : "light"} style={StyleSheet.absoluteFill} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: renkler.cam }]} />
       {/* İçerik AÇIK BİR KATMANDA. Doğrudan `{children}` yazmak yetmiyor:
           web'de (react-native-web) yukarıdaki iki mutlak konumlu katman,

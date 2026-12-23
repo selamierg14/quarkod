@@ -1,4 +1,5 @@
 import { Plus, User } from "lucide-react";
+import { trSirala } from "@/lib/cekirdek/text";
 import Link from "next/link";
 import { prisma } from "@/lib/cekirdek/db";
 import { actingAccountId, requireKullaniciYonetimi, visibleBusinesses } from "@/lib/kimlik/auth";
@@ -28,10 +29,7 @@ export default async function NewUserPage() {
   // Hesap seçmemiş platform yöneticisi hedefi formdan seçiyor.
   const hesaplar =
     !hedefHesapId && owner.role === "superadmin"
-      ? await prisma.account.findMany({
-          select: { id: true, name: true },
-          orderBy: { name: "asc" },
-        })
+      ? trSirala(await prisma.account.findMany({ select: { id: true, name: true } }), (h) => h.name)
       : [];
 
   return (

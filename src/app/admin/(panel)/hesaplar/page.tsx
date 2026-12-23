@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { trIcerir } from "@/lib/cekirdek/text";
 import { FolderOpen, Search } from "lucide-react";
 import type { Prisma } from "@/generated/prisma/client";
-import { requireSuperadmin } from "@/lib/kimlik/auth";
+import { requirePlatformSayfasi } from "@/lib/kimlik/auth";
 import { prisma } from "@/lib/cekirdek/db";
 import { aralikMetni, cubukGosterilsinMi, sayfaDurumu, toplamSayfa } from "@/lib/cekirdek/sayfalama";
 import { getActiveAccountId } from "@/lib/kimlik/impersonation";
@@ -37,7 +38,7 @@ export default async function AccountsPage({
 }: {
   searchParams: Promise<{ sayfa?: string; boyut?: string; q?: string; durum?: string; yeni?: string }>;
 }) {
-  const user = await requireSuperadmin();
+  const user = await requirePlatformSayfasi();
   const sorgu = await searchParams;
   const aktifHesap = await getActiveAccountId(user);
 
@@ -46,7 +47,8 @@ export default async function AccountsPage({
   const simdi = new Date();
 
   const kosul: Prisma.AccountWhereInput = {
-    ...(q ? { name: { contains: q, mode: "insensitive" } } : {}),
+    // AND: durum filtresi de kendi OR'unu kullanıyor, çakışmasınlar.
+    ...(q ? { AND: [{ OR: trIcerir("name", q) }] } : {}),
     ...(durumFiltresi === "aktif"
       ? { active: true, OR: [{ expiresAt: null }, { expiresAt: { gt: simdi } }] }
       : durumFiltresi === "dolmus"

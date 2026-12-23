@@ -1,5 +1,5 @@
 import { MapPinned } from "lucide-react";
-import { requireSuperadmin } from "@/lib/kimlik/auth";
+import { requirePlatformSayfasi } from "@/lib/kimlik/auth";
 import { prisma } from "@/lib/cekirdek/db";
 import { EmptyState, PageHeader, Pagination, SectionCard } from "@/components/ui";
 import { aralikMetni, cubukGosterilsinMi, sayfaDurumu, toplamSayfa } from "@/lib/cekirdek/sayfalama";
@@ -21,7 +21,7 @@ export default async function RotalarPage({
 }: {
   searchParams: Promise<{ sayfa?: string; boyut?: string }>;
 }) {
-  await requireSuperadmin();
+  await requirePlatformSayfasi();
   const sorgu = await searchParams;
 
   const toplam = await prisma.rota.count();
@@ -78,7 +78,7 @@ export default async function RotalarPage({
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <AktifButonu id={rota.id} aktif={rota.aktif} />
+                  <AktifButonu id={rota.id} aktif={rota.aktif} durakSayisi={rota.duraklar.length} />
                   <RotaSilButonu id={rota.id} />
                 </div>
               </div>
@@ -100,7 +100,13 @@ export default async function RotalarPage({
               ) : null}
 
               <div className="mt-3">
-                <DurakEkleForm rotaId={rota.id} mekanlar={mekanlar} />
+                {/* Zaten durak olan mekanlar seçicide gösterilmiyor (QA). */}
+                <DurakEkleForm
+                  rotaId={rota.id}
+                  mekanlar={mekanlar.filter(
+                    (m) => !rota.duraklar.some((d) => d.businessId === m.id),
+                  )}
+                />
               </div>
             </li>
           ))}

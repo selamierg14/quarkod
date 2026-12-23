@@ -85,13 +85,11 @@ export default async function EntegrasyonlarPage() {
 
             <p className="text-small text-ink-muted">{e.aciklama}</p>
 
-            <button
-              type="button"
-              disabled
-              className="mt-auto self-start rounded-chip border border-line px-3 py-1.5 text-small text-ink-faint"
-            >
-              Bağlan
-            </button>
+            {/* Pasif bir "Bağlan" düğmesi tıklanabilir gibi duruyordu (QA).
+                Henüz bağlanacak bir şey yok; düğme yerine durum metni. */}
+            <p className="mt-auto text-caption text-ink-faint">
+              Hazır olduğunda bu ekranda duyuracağız.
+            </p>
           </div>
         ))}
       </div>

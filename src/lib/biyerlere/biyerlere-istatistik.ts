@@ -69,3 +69,75 @@ export async function biyerlereIstatistikGetir(businessIds: string[]): Promise<B
     puanVerildi: ziyaretSayisi * ZIYARET_PUANI + anketPuanliSayisi * ANKET_KATILIM_PUANI,
   };
 }
+
+/** Bir dönemin Biyerlere sayıları — panel → Biyerlere sayfasındaki özet. */
+export type DonemSayilari = {
+  goruntuleme: number;
+  yolTarifi: number;
+  /** Doğrulanmış (karekodlu) ziyaret sayısı. */
+  ziyaret: number;
+  /** O ziyaretleri yapan farklı kişi sayısı. */
+  ziyaretci: number;
+  yeniFavori: number;
+  yeniYorum: number;
+  /** Dönemdeki uygulama yorumlarının ortalama puanı; yorum yoksa null. */
+  ortalamaPuan: number | null;
+};
+
+export type DonemOzeti = {
+  gun: number;
+  simdi: DonemSayilari;
+  onceki: DonemSayilari;
+  /** Dönemden bağımsız, bugünkü toplam favori. */
+  toplamFavori: number;
+};
+
+const GUN_MS = 24 * 60 * 60 * 1000;
+
+async function donemSayilari(businessId: string, bas: Date, son: Date): Promise<DonemSayilari> {
+  const aralik = { gte: bas, lt: son };
+  const [etkilesimler, ziyaret, ziyaretciler, yeniFavori, yorumlar] = await Promise.all([
+    prisma.mekanEtkilesim.groupBy({
+      by: ["tur"],
+      where: { businessId, createdAt: aralik },
+      _count: true,
+    }),
+    prisma.appVisit.count({ where: { businessId, createdAt: aralik } }),
+    prisma.appVisit.groupBy({ by: ["appUserId"], where: { businessId, createdAt: aralik } }),
+    prisma.appFavorite.count({ where: { businessId, createdAt: aralik } }),
+    prisma.feedback.aggregate({
+      where: { businessId, appUserId: { not: null }, createdAt: aralik },
+      _count: true,
+      _avg: { overallRating: true },
+    }),
+  ]);
+  return {
+    goruntuleme: etkilesimler.find((e) => e.tur === "goruntuleme")?._count ?? 0,
+    yolTarifi: etkilesimler.find((e) => e.tur === "yolTarifi")?._count ?? 0,
+    ziyaret,
+    ziyaretci: ziyaretciler.length,
+    yeniFavori,
+    yeniYorum: yorumlar._count,
+    ortalamaPuan: yorumlar._count > 0 ? yorumlar._avg.overallRating : null,
+  };
+}
+
+/**
+ * Son `gun` gün ve ondan önceki aynı uzunlukta dönem.
+ *
+ * Önceki dönem, sayının tek başına söylemediği şeyi söylüyor: "84
+ * görüntülenme" iyi mi kötü mü, ancak geçen ayla yan yana anlam kazanıyor.
+ * Reklam satılmaya başladığında işletmenin "bana ne kazandırdı" sorusunun
+ * cevabı da bu ekran.
+ */
+export async function biyerlereDonemOzeti(businessId: string, gun = 30): Promise<DonemOzeti> {
+  const simdi = new Date();
+  const bas = new Date(simdi.getTime() - gun * GUN_MS);
+  const oncekiBas = new Date(bas.getTime() - gun * GUN_MS);
+  const [simdiSayilar, oncekiSayilar, toplamFavori] = await Promise.all([
+    donemSayilari(businessId, bas, simdi),
+    donemSayilari(businessId, oncekiBas, bas),
+    prisma.appFavorite.count({ where: { businessId } }),
+  ]);
+  return { gun, simdi: simdiSayilar, onceki: oncekiSayilar, toplamFavori };
+}

@@ -1,11 +1,12 @@
 import "server-only";
+import { trIcerir } from "@/lib/cekirdek/text";
 import { prisma } from "../cekirdek/db";
 import { sponsorMu } from "./sponsorluk";
-import { duyuruAktifMi, duyuruDurumu } from "../isletme/duyuru";
+import { duyuruAktifMi, duyuruDurumu, duyuruTuru, type DuyuruTuru } from "../isletme/duyuru";
 import { ozellikleriCoz } from "./mekan";
 import { duyuruGorselAdresi, gorselAdresi, urunGorselAdresi } from "../isletme/gorsel-adres";
 import { parseAlerjenler, parseOzelBilesenler, parseTags } from "../isletme/menu";
-import { mekanlariSuz, sinirKutusu, type KesfetSorgusu } from "./kesfet";
+import { listeyiSirala, mekanlariSuz, sinirKutusu, type KesfetSorgusu } from "./kesfet";
 import {
   GUNLER,
   GUN_ADLARI,
@@ -13,6 +14,12 @@ import {
   gunMetni,
   saatleriCoz,
 } from "../isletme/calisma-saati";
+import { EN_FAZLA_FOTOGRAF, galeriAdresi } from "./galeri";
+import { SADAKAT_SECIMI, sadakatAyari } from "./sadakat-ayar";
+import { MODERASYON_EYLEMLERI, gizlenecekYorumlar, yazarKimligi } from "./sikayet";
+
+/** Mekan sayfasında gösterilen doğrulanmış yorum sayısı. */
+const YORUM_SAYISI = 12;
 
 /**
  * Keşfet listesi ve mekan detayının veri katmanı.
@@ -72,6 +79,7 @@ export type MekanOzet = {
     gorselUrl: string | null;
     baslangic: Date | null;
     bitis: Date | null;
+    tur: DuyuruTuru;
   }[];
 };
 
@@ -82,6 +90,7 @@ export type EtkinlikOzet = {
   gorselUrl: string | null;
   baslangic: Date | null;
   bitis: Date | null;
+  tur: DuyuruTuru;
   mekan: { id: string; slug: string; ad: string; logoUrl: string | null; markaRengi: string };
 };
 
@@ -121,6 +130,7 @@ export async function etkinlikleriGetir(): Promise<EtkinlikOzet[]> {
           aciklama: true,
           imageUrl: true,
           baslangic: true,
+          tur: true,
           bitis: true,
           aktif: true,
         },
@@ -140,6 +150,7 @@ export async function etkinlikleriGetir(): Promise<EtkinlikOzet[]> {
         baslik: d.baslik,
         aciklama: d.aciklama,
         gorselUrl: duyuruGorselAdresi(d.id, d.imageUrl),
+        tur: duyuruTuru(d.tur),
         baslangic: d.baslangic,
         bitis: d.bitis,
         mekan: {
@@ -177,7 +188,7 @@ export async function mekanlariGetir(
       longitude: { not: null },
       account: GORUNURLUK_KOSULU(simdi),
       ...(sorgu.arama
-        ? { name: { contains: sorgu.arama, mode: "insensitive" as const } }
+        ? { AND: [{ OR: trIcerir("name", sorgu.arama) }] }
         : {}),
       ...(kutu
         ? {
@@ -202,6 +213,7 @@ export async function mekanlariGetir(
       mekanOzellikleri: true,
       calismaSaatleri: true,
       sponsorHaftasi: true,
+      createdAt: true,
       duyurular: {
         where: { aktif: true },
         orderBy: { sortOrder: "asc" },
@@ -211,6 +223,7 @@ export async function mekanlariGetir(
           aciklama: true,
           imageUrl: true,
           baslangic: true,
+          tur: true,
           bitis: true,
           aktif: true,
         },
@@ -247,6 +260,7 @@ export async function mekanlariGetir(
       puan: puanHaritasi.get(m.id) ?? null,
       degerlendirmeSayisi: m._count.feedbacks,
       sponsorluMu: sponsorMu(m.sponsorHaftasi, simdi),
+      eklenme: m.createdAt,
       etkinlikler: m.duyurular
         .filter((d) => duyuruAktifMi(d))
         .map((d) => ({
@@ -254,6 +268,7 @@ export async function mekanlariGetir(
           baslik: d.baslik,
           aciklama: d.aciklama,
           gorselUrl: duyuruGorselAdresi(d.id, d.imageUrl),
+        tur: duyuruTuru(d.tur),
           baslangic: d.baslangic,
           bitis: d.bitis,
         })),
@@ -271,7 +286,14 @@ export async function mekanlariGetir(
    * saymak, kullanıcıyı kapalı bir kapıya göndermek demek; filtrenin
    * verdiği sözü tutan tek davranış bu.
    */
-  const sonuc = sorgu.yalnizcaAcik ? liste.filter((m) => m.acik === "acik") : liste;
+  const acikSuzulmus = sorgu.yalnizcaAcik ? liste.filter((m) => m.acik === "acik") : liste;
+  // `eklenme` yalnızca sıralama için; istemciye gitmiyor.
+  const sonuc = listeyiSirala(acikSuzulmus, sorgu.siralama).map((m) => {
+    // `eklenme` yalnızca sıralama için; yanıta girmiyor.
+    const { eklenme, ...kalan } = m;
+    void eklenme;
+    return kalan;
+  });
 
   return { adet: sonuc.length, mekanlar: sonuc };
 }
@@ -317,6 +339,14 @@ export type MekanDetay = MekanOzet & {
    * O yüzden karar burada, veriyle birlikte veriliyor.
    */
   rezervasyonAcik: boolean;
+  /** Galeri fotoğraflarının adresleri, panelde dizilen sırayla (en fazla 8). */
+  fotograflar: string[];
+  /**
+   * Sadakat damga kartı — yalnızca işletme açtıysa (bkz. sadakat-ayar.ts).
+   * Mekan sayfası "10 ziyarette bir ücretsiz kahve" bilgisini buradan
+   * gösteriyor; kapalıysa null ve hiçbir şey vaat edilmiyor.
+   */
+  sadakat: { esik: number; odul: string } | null;
   /**
    * %100 doğrulanmış masa yorumları — yalnızca anketi dolduran kişi AYNI
    * ANDA Biyerlere'ye de girişliyse (bkz. Feedback.appUserId, lib/davet.ts
@@ -330,10 +360,14 @@ export type MekanDetay = MekanOzet & {
   dogrulanmisYorumlar: {
     id: string;
     isim: string;
+    /** Yazanın opak kimliği — uygulamadaki "engelle" için (bkz. sikayet.ts). */
+    yazar: string;
     yorum: string;
     puan: number;
     tarih: Date;
     rozetler: string[];
+    /** İşletmenin herkese açık yanıtı (panel → geri bildirim detayı). */
+    isletmeYaniti: { metin: string; tarih: Date } | null;
   }[];
 };
 
@@ -403,6 +437,7 @@ export async function mekanDetayGetir(slug: string): Promise<MekanDetay | null> 
           aciklama: true,
           imageUrl: true,
           baslangic: true,
+          tur: true,
           bitis: true,
           aktif: true,
         },
@@ -434,31 +469,71 @@ export async function mekanDetayGetir(slug: string): Promise<MekanDetay | null> 
         },
       },
       rezervasyonAcik: true,
+      ...SADAKAT_SECIMI,
+      fotograflar: {
+        orderBy: [{ sira: "asc" }, { createdAt: "asc" }],
+        take: EN_FAZLA_FOTOGRAF,
+        // `veri` (data URI) BİLEREK çekilmiyor: fotoğraf kendi adresinden
+        // önbellekli iniyor, burada yalnızca kimlik lazım.
+        select: { id: true },
+      },
       _count: { select: { feedbacks: true, tables: { where: { active: true } } } },
     },
   });
   if (!mekan) return null;
 
-  const [puan, dogrulanmis] = await Promise.all([
+  const [puan, dogrulanmisHam] = await Promise.all([
     prisma.feedback.aggregate({
       where: { businessId: mekan.id },
       _avg: { overallRating: true },
     }),
     prisma.feedback.findMany({
-      where: { businessId: mekan.id, appUserId: { not: null }, comment: { not: null } },
+      // Kapatılmış hesapların (moderasyonla ya da askıya alınarak)
+      // yorumları da yayından düşüyor.
+      where: {
+        businessId: mekan.id,
+        appUserId: { not: null },
+        appUser: { active: true },
+        comment: { not: null },
+      },
       orderBy: { createdAt: "desc" },
-      take: 12,
+      // Şikayetle gizlenenler düşülünce yine 12 kalsın diye biraz fazla.
+      take: YORUM_SAYISI + 8,
       select: {
         id: true,
+        appUserId: true,
         comment: true,
         overallRating: true,
         createdAt: true,
+        acikYanit: true,
+        acikYanitAt: true,
         appUser: {
           select: { name: true, rozetler: { select: { rozet: true }, take: 3 } },
         },
       },
     }),
   ]);
+
+  // Yeterince farklı kişinin şikayet ettiği yorumlar, platform bakana
+  // kadar gösterilmiyor (bkz. lib/biyerlere/sikayet.ts).
+  const moderasyon = dogrulanmisHam.length
+    ? await prisma.auditLog.findMany({
+        where: {
+          action: { in: [...MODERASYON_EYLEMLERI] },
+          entityId: { in: dogrulanmisHam.map((f) => f.id) },
+        },
+        select: { action: true, entityId: true, actorId: true, createdAt: true },
+      })
+    : [];
+  const gizli = gizlenecekYorumlar(
+    moderasyon.map((m) => ({
+      action: m.action,
+      entityId: m.entityId,
+      kimlik: m.actorId,
+      createdAt: m.createdAt,
+    })),
+  );
+  const dogrulanmis = dogrulanmisHam.filter((f) => !gizli.has(f.id)).slice(0, YORUM_SAYISI);
 
   return {
     id: mekan.id,
@@ -494,6 +569,11 @@ export async function mekanDetayGetir(slug: string): Promise<MekanDetay | null> 
     telefon: mekan.phone,
     biyerlerePlusOrtagi: mekan.biyerlerePlusOrtagi,
     rezervasyonAcik: mekan.rezervasyonAcik && mekan._count.tables > 0,
+    fotograflar: mekan.fotograflar.map((f) => galeriAdresi(f.id)),
+    sadakat: (() => {
+      const ayar = sadakatAyari(mekan);
+      return ayar ? { esik: ayar.esik, odul: ayar.odul } : null;
+    })(),
     etkinlikler: mekan.duyurular
       .filter((d) => duyuruAktifMi(d))
       .map((d) => ({
@@ -501,6 +581,7 @@ export async function mekanDetayGetir(slug: string): Promise<MekanDetay | null> 
         baslik: d.baslik,
         aciklama: d.aciklama,
         gorselUrl: duyuruGorselAdresi(d.id, d.imageUrl),
+        tur: duyuruTuru(d.tur),
         baslangic: d.baslangic,
         bitis: d.bitis,
       })),
@@ -530,10 +611,13 @@ export async function mekanDetayGetir(slug: string): Promise<MekanDetay | null> 
     dogrulanmisYorumlar: dogrulanmis.map((f) => ({
       id: f.id,
       isim: f.appUser!.name,
+      yazar: yazarKimligi(f.appUserId!),
       yorum: f.comment!,
       puan: f.overallRating,
       tarih: f.createdAt,
       rozetler: f.appUser!.rozetler.map((r) => r.rozet),
+      isletmeYaniti:
+        f.acikYanit && f.acikYanitAt ? { metin: f.acikYanit, tarih: f.acikYanitAt } : null,
     })),
   };
 }

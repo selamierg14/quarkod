@@ -37,7 +37,7 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  let veri = { baslik: "Quarkod", govde: "Yeni bir bildirim var.", url: "/admin" };
+  let veri = { baslik: "Biyerlere İşletme", govde: "Yeni bir bildirim var.", url: "/admin" };
   try {
     if (event.data) veri = { ...veri, ...event.data.json() };
   } catch {

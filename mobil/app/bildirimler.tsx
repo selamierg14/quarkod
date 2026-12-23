@@ -1,3 +1,5 @@
+import { iki } from "../src/dil";
+import { Ikon, type IkonAdi } from "../src/bilesenler/Ikon";
 import { useEffect } from "react";
 import { View, Text, StyleSheet, FlatList, RefreshControl } from "react-native";
 import { useRouter } from "expo-router";
@@ -53,13 +55,13 @@ export default function BildirimlerEkrani() {
       <View style={[stiller.kap, { paddingTop: ustBosluk }]}>
         <Baslik onGeri={() => (router.canGoBack() ? router.back() : router.replace("/kesfet"))} />
         <View style={stiller.merkez}>
-          <Text style={yazi.bolumBasligi}>Bildirimlerini görmek için giriş yap</Text>
+          <Text style={yazi.bolumBasligi}>{iki("Bildirimlerini görmek için giriş yap", "Sign in to see your notifications")}</Text>
           <Basilabilir
             style={[stiller.girisButonu, isima(renkler.vurgu)]}
             onPress={() => router.push("/giris")}
             titresim="orta"
           >
-            <Text style={yazi.buton}>Giriş yap</Text>
+            <Text style={yazi.buton}>{iki("Giriş yap", "Sign in")}</Text>
           </Basilabilir>
         </View>
       </View>
@@ -79,9 +81,9 @@ export default function BildirimlerEkrani() {
       ) : ogeler.length === 0 ? (
         <BosDurum
           cizim="bildirim"
-          baslik="Henüz bildirimin yok"
-          aciklama="Rozet kazandığında ve favori mekanların bir şey duyurduğunda burada görünecek."
-          butonMetni="Mekanları keşfet"
+          baslik={iki("Henüz bildirimin yok", "No notifications yet")}
+          aciklama={iki("Rozet kazandığında ve favori mekanların bir şey duyurduğunda burada görünecek.", "Badges you earn and news from your favourite places will show up here.")}
+          butonMetni={iki("Mekanları keşfet", "Discover places")}
           onButon={() => router.replace("/kesfet")}
         />
       ) : (
@@ -111,13 +113,13 @@ export default function BildirimlerEkrani() {
 }
 
 function Baslik({ onGeri }: { onGeri: () => void }) {
-  return <EkranBasligi baslik="Bildirimler" onGeri={onGeri} />;
+  return <EkranBasligi baslik={iki("Bildirimler", "Notifications")} onGeri={onGeri} />;
 }
 
-const SIMGELER: Record<BildirimOgesi["tur"], string> = {
-  rozet: "🏅",
-  kupon: "🎟️",
-  duyuru: "📣",
+const SIMGELER: Record<BildirimOgesi["tur"], IkonAdi> = {
+  rozet: "rozet",
+  kupon: "bilet",
+  duyuru: "duyuru",
 };
 
 function Satir({
@@ -139,7 +141,7 @@ function Satir({
         accessibilityLabel={`${oge.baslik}, ${goreceliTarih(oge.tarih)}`}
       >
         <View style={stiller.simge}>
-          <Text style={{ fontSize: 17 }}>{SIMGELER[oge.tur]}</Text>
+          <Ikon ad={SIMGELER[oge.tur]} boyut={19} renk={oge.tur === "duyuru" ? renkler.vurgu : renkler.odul} />
         </View>
         <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
           <Text style={yazi.kartBasligi} numberOfLines={2}>

@@ -100,6 +100,7 @@ export async function GET(request: Request) {
           createdAt: true,
           aktif: true,
           baslangic: true,
+          tur: true,
           bitis: true,
           business: { select: { slug: true, name: true } },
         },

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FEEDBACK_STATUS_LIST, SHIFTS } from "@/lib/cekirdek/constants";
 import { TarihGirdisi, buttonClass } from "@/components/ui";
@@ -16,11 +17,28 @@ export function FilterBar({ businesses, showBusinessFilter }: Props) {
   const router = useRouter();
   const params = useSearchParams();
 
+  // Son İSTENEN adres. `params` gezinme bitene kadar eski kalıyor: başlangıç
+  // ve bitiş art arda girilince ikinci değişiklik eski adresten kuruluyor ve
+  // birinciyi siliyordu — URL'de yalnızca `bitis` kalıyordu (QA #14).
+  const bekleyen = useRef(params.toString());
+  useEffect(() => {
+    bekleyen.current = params.toString();
+  }, [params]);
+
   function update(key: string, value: string) {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(bekleyen.current);
     if (value) next.set(key, value);
     else next.delete(key);
     next.delete("sayfa");
+    // Ters aralık: kullanıcı bitişi başlangıçtan önceye çektiyse karşı
+    // tarafı ona eşitle — boş sonuç yerine tek günlük aralık.
+    const bas = next.get("baslangic");
+    const bit = next.get("bitis");
+    if (bas && bit && bas > bit) {
+      if (key === "baslangic") next.set("bitis", bas);
+      else next.set("baslangic", bit);
+    }
+    bekleyen.current = next.toString();
     router.push(`/admin/geri-bildirimler?${next.toString()}`);
   }
 

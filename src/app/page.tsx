@@ -18,9 +18,9 @@ import { YapisalVeri } from "./_landing/YapisalVeri";
 
 export const metadata: Metadata = {
   // Ana sayfa layout'taki şablonu kullanmıyor: burada marka adı zaten
-  // başlığın içinde ve "%s · Quarkod" tekrarı olurdu.
+  // başlığın içinde ve "%s · Biyerlere İşletme" tekrarı olurdu.
   title: {
-    absolute: "Quarkod — QR ile Müşteri Memnuniyet Sistemi | 7 Gün Ücretsiz",
+    absolute: "Biyerlere İşletme — QR ile Müşteri Memnuniyet Sistemi | 7 Gün Ücretsiz",
   },
   description:
     "Masaya koyduğunuz QR kod ile müşteri memnuniyetini ölçün, düşük puanı anında haber alın, yüksek puanı Google yorumuna yönlendirin. 7 gün ücretsiz deneyin.",
