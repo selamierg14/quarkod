@@ -9,7 +9,7 @@ import { Header } from "../_landing/Header";
 export const metadata: Metadata = {
   title: "Gizlilik Politikası",
   description:
-    "Quarkod ve Biyerlere uygulamasının kişisel verileri nasıl işlediği, ne kadar süreyle sakladığı ve KVKK kapsamındaki haklarınız.",
+    "Biyerlere İşletme panelinin ve Biyerlere uygulamasının kişisel verileri nasıl işlediği, ne kadar süreyle sakladığı ve KVKK kapsamındaki haklarınız.",
   alternates: { canonical: "/gizlilik" },
 };
 

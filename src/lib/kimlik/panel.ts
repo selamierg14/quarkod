@@ -191,6 +191,7 @@ export function panelMenusu(
           { href: "/admin/sponsorlar", label: "Sponsorlar ve kredi", ikon: "sponsor" },
           { href: "/admin/plus", label: "Biyerlere Plus", ikon: "tac" },
           { href: "/admin/sikayetler", label: "Şikayetler", ikon: "bayrak" },
+          { href: "/admin/biyerlere-basvurulari", label: "Biyerlere başvuruları", ikon: "biyerlere" },
           { href: "/admin/mekan-onerileri", label: "Mekan önerileri", ikon: "biyerlere" },
         ],
       },
@@ -255,6 +256,11 @@ export function panelMenusu(
   // (bkz. app/admin/(panel)/biyerlere).
   if (moduller.includes("kesfet")) {
     yonetim.push({ href: "/admin/biyerlere", label: "Biyerlere", ikon: "biyerlere" });
+  } else if (role === "owner" || role === "superadmin") {
+    // Listelenmek isteğe bağlı: modülü olmayan sahip başvuru sayfasını
+    // görüyor (bkz. admin/(panel)/biyerlere-basvuru). Ekip üyeleri görmüyor —
+    // listelenmek hesabın tamamını etkileyen, sahibin vereceği bir karar.
+    yonetim.push({ href: "/admin/biyerlere-basvuru", label: "Biyerlere'de yer al", ikon: "biyerlere" });
   }
   // Rezervasyon: kat planı + saatli kayıt. "Günlük" grubunda değil
   // yönetimde, çünkü kat planını kurmak bir kereye mahsus bir ayar işi;

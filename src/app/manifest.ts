@@ -11,7 +11,9 @@ import { SITE_ACIKLAMA, SITE_ADI } from "@/lib/cekirdek/site";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: `${SITE_ADI} — Müşteri Memnuniyet Sistemi`,
-    short_name: SITE_ADI,
+    // Ana ekranda ~12 karakterden uzunu kesiliyor; "İşletme" müşteri
+    // uygulamasıyla karışmasını önlüyor.
+    short_name: "İşletme",
     description: SITE_ACIKLAMA,
     start_url: "/admin",
     display: "standalone",

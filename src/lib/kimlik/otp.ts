@@ -284,7 +284,7 @@ export async function verifyOtpFor(
 /** Panel akışlarının SMS metni. */
 function varsayilanMetin(code: string, purpose: string): string {
   return purpose === "giris"
-    ? `Quarkod giris kodunuz: ${code}. ${OTP_TTL_MINUTES} dakika gecerlidir.`
+    ? `Biyerlere giris kodunuz: ${code}. ${OTP_TTL_MINUTES} dakika gecerlidir.`
     : `Sifre sifirlama kodunuz: ${code}. ${OTP_TTL_MINUTES} dakika gecerlidir.`;
 }
 

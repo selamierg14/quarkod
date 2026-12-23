@@ -27,7 +27,7 @@
     "2fa:hazirlik": "tsx scripts/iki-asamali-hazirlik.ts",
     "isler:gunluk": "tsx scripts/isler.ts",
     "demo:kullanicilar": "tsx scripts/demo-kullanicilar.ts",
-    "version:info": "node -e \"console.log('Quarkod v' + require('./package.json').version)\"",
+    "version:info": "node -e \"console.log('Biyerlere v' + require('./package.json').version)\"",
     "puan:onar": "tsx scripts/puan-onar.ts",
     "demo:tamamla": "tsx scripts/demo-tamamla.ts",
     "demo:gorsel": "tsx scripts/demo-gorsel.ts",

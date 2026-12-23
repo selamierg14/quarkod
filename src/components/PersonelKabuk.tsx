@@ -38,7 +38,7 @@ export function PersonelKabuk({
       <header className="print-hidden sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-line bg-surface px-4 py-2.5">
         <span className="flex items-center gap-2 font-semibold tracking-tight text-ink">
           <MarkaIsareti koyu />
-          Quarkod
+          Biyerlere <span className="font-normal text-ink-muted">İşletme</span>
         </span>
         <div className="flex items-center gap-2">
           <span className="hidden text-caption text-ink-faint sm:inline">v{APP_VERSION}</span>

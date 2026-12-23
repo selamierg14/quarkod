@@ -17,9 +17,9 @@ import { OturumSaglayici } from "./lib/OturumSaglayici";
  */
 export const metadata: Metadata = {
   // `absolute` (default değil) bilerek: `default` kök layout'un kendi
-  // template'inden ("%s · Quarkod") geçip "Biyerlere · Quarkod" üretirdi —
-  // Biyerlere B2B panelden ayrı bir ürün, sekme başlığında Quarkod hiç
-  // görünmemeli (bkz. Next.js metadata title.absolute belgesi).
+  // template'inden ("%s · Biyerlere İşletme") geçerdi — müşteri tarafının
+  // sekme başlığında "İşletme" görünmemeli (bkz. Next.js metadata
+  // title.absolute belgesi).
   title: { absolute: "Biyerlere", template: "%s · Biyerlere" },
   description: "Şehrindeki canlı müzik, indirim ve mekanları keşfet.",
 };

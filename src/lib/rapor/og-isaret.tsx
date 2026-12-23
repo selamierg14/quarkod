@@ -1,5 +1,5 @@
 /**
- * Paylaşım görselleri ve favicon için Quarkod işareti.
+ * Paylaşım görselleri ve favicon için işletme sitesinin işareti.
  *
  * Daha önce burada "▦" karakteri vardı; ImageResponse'un gömdüğü varsayılan
  * fontta bu glif bulunmadığı için üretilen PNG'de boş kutu (tofu) çıkıyordu.

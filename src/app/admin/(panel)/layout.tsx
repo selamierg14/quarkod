@@ -56,7 +56,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const calismaAlani = aktifHesap
     ? { ad: aktifHesap.name, alt: "Görüntüleniyor" }
     : modu === "platform"
-      ? { ad: "Quarkod Platform", alt: "Tüm hesaplar" }
+      ? { ad: "Biyerlere Platform", alt: "Tüm hesaplar" }
       : isletmeler.length === 1
         ? { ad: isletmeler[0].name, alt: hesap?.name ?? rolAdi }
         : { ad: hesap?.name ?? "Hesabım", alt: `${isletmeler.length} işletme` };

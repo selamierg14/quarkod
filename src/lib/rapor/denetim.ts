@@ -29,6 +29,11 @@ export type DenetimEylemi =
   | "biyerlere.etkinlik.kaldir"
   /** Biyerlere kullanıcısının bir yorumu şikayet etmesi (bkz. lib/biyerlere/sikayet.ts). */
   | "biyerlere.sikayet"
+  /** İşletme sahibi Biyerlere'de listelenmek için başvurdu. */
+  | "biyerlere.basvuru"
+  /** Platform başvuruyu onayladı (Keşfet modülü açıldı) ya da reddetti. */
+  | "biyerlere.basvuru.onay"
+  | "biyerlere.basvuru.ret"
   /** Platform şikayet edilen yorumu yayından kaldırdı. */
   | "biyerlere.yorum.kaldir"
   /** Platform şikayeti yersiz buldu; yorum yayında kalıyor. */
@@ -76,6 +81,9 @@ export const EYLEM_METNI: Record<DenetimEylemi, string> = {
   "feedback.note": "Dahili not",
   "feedback.respond": "Müşteriye yanıt",
   "feedback.acikYanit": "Yoruma açık yanıt",
+  "biyerlere.basvuru": "Biyerlere başvurusu",
+  "biyerlere.basvuru.onay": "Biyerlere başvurusu onaylandı",
+  "biyerlere.basvuru.ret": "Biyerlere başvurusu reddedildi",
   "menu.category": "Menü bölümü",
   "menu.item": "Menü ürünü",
   "business.create": "İşletme açıldı",

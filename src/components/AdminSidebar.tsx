@@ -73,10 +73,11 @@ export function AdminSidebar({
             <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
-        <Link href="/admin" className="flex min-w-0 items-center gap-2.5 text-white" title="Quarkod">
+        <Link href="/admin" className="flex min-w-0 items-center gap-2.5 text-white" title="Biyerlere İşletme">
           <MarkaIsareti />
-          <span className={`truncate font-display text-[19px] font-semibold tracking-tight ${genis ? "" : "lg:hidden"}`}>
-            Quarkod
+          <span className={`flex min-w-0 flex-col leading-none ${genis ? "" : "lg:hidden"}`}>
+            <span className="truncate font-display text-[18px] font-semibold tracking-tight">Biyerlere</span>
+            <span className="mt-1 text-[10px] font-semibold tracking-[0.14em] text-white/60 uppercase">İşletme</span>
           </span>
         </Link>
       </div>
@@ -296,7 +297,7 @@ export function AdminSidebar({
         </button>
         <Link href="/admin" className="flex flex-1 items-center gap-2 font-semibold tracking-tight text-ink">
           <MarkaIsareti koyu />
-          Quarkod
+          Biyerlere <span className="font-normal text-ink-muted">İşletme</span>
         </Link>
         <button
           type="button"
@@ -352,7 +353,7 @@ export function MarkaIsareti({ koyu = false }: { koyu?: boolean }) {
       data-koyu={koyu || undefined}
       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cta font-display text-[14px] font-bold leading-none text-cta-ink"
     >
-      Q
+      B
     </span>
   );
 }

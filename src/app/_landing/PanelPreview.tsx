@@ -48,7 +48,7 @@ export function PanelPreview() {
             <div className="aspect-[1440/900] w-full overflow-hidden">
               <Image
                 src="/marketing/admin-urunler.png"
-                alt="Quarkod ürün puanları raporu: en beğenilen ve en düşük puanlı menü ürünleri"
+                alt="Biyerlere İşletme ürün puanları raporu: en beğenilen ve en düşük puanlı menü ürünleri"
                 width={1440}
                 height={900}
                 sizes="220px"

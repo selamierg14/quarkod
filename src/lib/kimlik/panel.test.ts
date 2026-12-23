@@ -69,6 +69,7 @@ describe("platform menüsü", () => {
       "/admin/sponsorlar",
       "/admin/plus",
       "/admin/sikayetler",
+      "/admin/biyerlere-basvurulari",
       "/admin/mekan-onerileri",
       "/admin/denetim",
       "/admin/sistem",
@@ -131,6 +132,16 @@ describe("kiracı menüsü", () => {
       g.linkler.flatMap((l) => [l.href, ...(l.altLinkler?.map((a) => a.href) ?? [])]),
     );
     expect(sadeceKesfet).toContain("/admin/biyerlere");
+    expect(sadeceKesfet).not.toContain("/admin/biyerlere-basvuru");
+  });
+
+  it("kesfet modülü yoksa sahip başvuru sayfasını görür, ekibi görmez", () => {
+    const linkler = (rol: Parameters<typeof panelMenusu>[1]) =>
+      panelMenusu("kiraci", rol, []).flatMap((g) =>
+        g.linkler.flatMap((l) => [l.href, ...(l.altLinkler?.map((a) => a.href) ?? [])]),
+      );
+    expect(linkler("owner")).toContain("/admin/biyerlere-basvuru");
+    expect(linkler("manager")).not.toContain("/admin/biyerlere-basvuru");
   });
 
   it("yalnızca açık modül menüye girer", () => {

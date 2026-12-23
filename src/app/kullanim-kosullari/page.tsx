@@ -65,6 +65,15 @@ const BOLUMLER = [
     ],
   },
   {
+    baslik: "Biyerlere'de listelenen işletmeler",
+    maddeler: [
+      "Biyerlere'de listelenmek isteğe bağlıdır. İşletme, Biyerlere İşletme panelinden başvurur; listeleme platform onayıyla açılır.",
+      "İşletme; girdiği bilgi, fotoğraf, menü ve kampanyaların doğruluğundan sorumludur ve bunları yayınlama hakkına sahip olduğunu kabul eder.",
+      "Müşteri yorumları ve puanları herkese açık gösterilir. İşletme yorumlara açık yanıt verebilir; yorumları silemez, kurallara aykırı olanları şikayet edebilir.",
+      "Yanıltıcı ya da uygunsuz içerik veya bu koşulların ihlali hâlinde listeleme durdurulabilir. Listelemeden çıkmak isteyen işletme bizimle iletişime geçebilir.",
+    ],
+  },
+  {
     baslik: "Sorumluluğun sınırı ve değişiklikler",
     maddeler: [
       "Uygulama \"olduğu gibi\" sunulur; kesintisiz ya da hatasız çalışacağı garanti edilmez.",

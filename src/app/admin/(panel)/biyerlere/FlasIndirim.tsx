@@ -32,7 +32,7 @@ export function FlasIndirim({ businessId, pushKredisi }: { businessId: string; p
 
       {pushKredisi <= 0 ? (
         <p className="text-small text-ink-faint">
-          Push krediniz kalmadı. Kredi tanımlanması için Quarkod ile iletişime geçin.
+          Push krediniz kalmadı. Kredi tanımlanması için Biyerlere ekibiyle iletişime geçin.
         </p>
       ) : (
         <form action={formAction} className="flex flex-col gap-3">

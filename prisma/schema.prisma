@@ -48,9 +48,10 @@ model Account {
 
   createdAt DateTime @default(now())
 
-  businesses Business[]
-  users      User[]
-  payments   Payment[]
+  businesses         Business[]
+  users              User[]
+  payments           Payment[]
+  biyerlereBasvurusu BiyerlereBasvurusu?
 
   @@map("accounts")
 }
@@ -148,7 +149,7 @@ model Business {
   menuPriceUpdatedAt DateTime?
 
   // --- Keşfet (Biyerlere) alanları --------------------------------------
-  // Bu dört alanın tüketicisi Quarkod paneli değil, Biyerlere mobil
+  // Bu dört alanın tüketicisi işletme paneli değil, Biyerlere mobil
   // uygulaması: haritadaki pin ve filtre çubuğu buradan besleniyor.
   // Dördü de isteğe bağlı — doldurulmamış işletme keşfette listelenmez,
   // panelin geri kalanı etkilenmez.
@@ -1806,4 +1807,31 @@ model MekanOnerisi {
   @@index([durum, createdAt])
   @@index([appUserId, createdAt])
   @@map("mekan_onerileri")
+}
+
+/// İşletmenin Biyerlere'de listelenme başvurusu — hesap başına tek kayıt.
+///
+/// Panel ve müşteri uygulaması tek marka altında; işletme paneli Biyerlere'de
+/// görünmeden de kullanabiliyor. Görünmek isteyen sahip buradan başvuruyor,
+/// platform yöneticisi onaylayınca hesabın sahiplerine "kesfet" modülü
+/// veriliyor. Onay elde: sahte ya da yarım mekanlar uygulamaya düşmesin.
+model BiyerlereBasvurusu {
+  id             String    @id @default(cuid())
+  accountId      String    @unique
+  /// "bekliyor" | "onaylandi" | "reddedildi"
+  durum          String    @default("bekliyor")
+  /// Başvuranın kısa notu (semt, konsept, iletişim tercihi).
+  not            String?
+  /// Reddedilirse sahibe gösterilen gerekçe.
+  kararNotu      String?
+  basvuranUserId String?
+  kosulKabulAt   DateTime
+  kararAt        DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([durum, createdAt])
+  @@map("biyerlere_basvurulari")
 }
