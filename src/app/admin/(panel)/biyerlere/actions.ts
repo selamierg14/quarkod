@@ -157,7 +157,9 @@ export async function flasIndirimBaslat(
     prisma.duyuru.create({
       data: {
         businessId,
-        baslik: `⚡ ${baslik}`,
+        // Tür ayrı alanda; arayüz rozetini kendisi çiziyor (eskiden başlığa ⚡ ekleniyordu).
+        baslik,
+        tur: "indirim",
         baslangic: simdi,
         bitis,
         sortOrder: (sonSira?.sortOrder ?? -1) + 1,

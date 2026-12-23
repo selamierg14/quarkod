@@ -2,7 +2,7 @@ import "server-only";
 import { trIcerir } from "@/lib/cekirdek/text";
 import { prisma } from "../cekirdek/db";
 import { sponsorMu } from "./sponsorluk";
-import { duyuruAktifMi, duyuruDurumu } from "../isletme/duyuru";
+import { duyuruAktifMi, duyuruDurumu, duyuruTuru, type DuyuruTuru } from "../isletme/duyuru";
 import { ozellikleriCoz } from "./mekan";
 import { duyuruGorselAdresi, gorselAdresi, urunGorselAdresi } from "../isletme/gorsel-adres";
 import { parseAlerjenler, parseOzelBilesenler, parseTags } from "../isletme/menu";
@@ -79,6 +79,7 @@ export type MekanOzet = {
     gorselUrl: string | null;
     baslangic: Date | null;
     bitis: Date | null;
+    tur: DuyuruTuru;
   }[];
 };
 
@@ -89,6 +90,7 @@ export type EtkinlikOzet = {
   gorselUrl: string | null;
   baslangic: Date | null;
   bitis: Date | null;
+  tur: DuyuruTuru;
   mekan: { id: string; slug: string; ad: string; logoUrl: string | null; markaRengi: string };
 };
 
@@ -128,6 +130,7 @@ export async function etkinlikleriGetir(): Promise<EtkinlikOzet[]> {
           aciklama: true,
           imageUrl: true,
           baslangic: true,
+          tur: true,
           bitis: true,
           aktif: true,
         },
@@ -147,6 +150,7 @@ export async function etkinlikleriGetir(): Promise<EtkinlikOzet[]> {
         baslik: d.baslik,
         aciklama: d.aciklama,
         gorselUrl: duyuruGorselAdresi(d.id, d.imageUrl),
+        tur: duyuruTuru(d.tur),
         baslangic: d.baslangic,
         bitis: d.bitis,
         mekan: {
@@ -219,6 +223,7 @@ export async function mekanlariGetir(
           aciklama: true,
           imageUrl: true,
           baslangic: true,
+          tur: true,
           bitis: true,
           aktif: true,
         },
@@ -263,6 +268,7 @@ export async function mekanlariGetir(
           baslik: d.baslik,
           aciklama: d.aciklama,
           gorselUrl: duyuruGorselAdresi(d.id, d.imageUrl),
+        tur: duyuruTuru(d.tur),
           baslangic: d.baslangic,
           bitis: d.bitis,
         })),
@@ -431,6 +437,7 @@ export async function mekanDetayGetir(slug: string): Promise<MekanDetay | null> 
           aciklama: true,
           imageUrl: true,
           baslangic: true,
+          tur: true,
           bitis: true,
           aktif: true,
         },
@@ -574,6 +581,7 @@ export async function mekanDetayGetir(slug: string): Promise<MekanDetay | null> 
         baslik: d.baslik,
         aciklama: d.aciklama,
         gorselUrl: duyuruGorselAdresi(d.id, d.imageUrl),
+        tur: duyuruTuru(d.tur),
         baslangic: d.baslangic,
         bitis: d.bitis,
       })),

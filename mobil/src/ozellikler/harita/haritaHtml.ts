@@ -48,8 +48,15 @@ export type HaritaMekani = Pick<
   "id" | "ad" | "tur" | "konum" | "ozellikler" | "etkinlikler"
 >;
 
+/** Sunucu süresi dolan indirimi zaten göndermiyor (bkz. lib/isletme/duyuru.ts). */
+function indirimVarMi(mekan: HaritaMekani): boolean {
+  return mekan.etkinlikler.some((e) => e.tur === "indirim");
+}
+
 /** Pin rengi — web sürümündeki `pinRengi` ile birebir aynı öncelik sırası. */
 function pinRengi(mekan: HaritaMekani): string {
+  // Şu an indirimi olan mekan her şeyin önünde: haritada aranan ilk şey bu.
+  if (indirimVarMi(mekan)) return renkler.odul;
   if (mekan.ozellikler.includes("canliMuzik")) return "#EC4899";
   if (mekan.etkinlikler.length > 0) return "#10B981";
   return turRenkleri[mekan.tur] ?? renkler.vurgu;
@@ -96,6 +103,7 @@ export function haritaHtmlUret(
       boylam: m.konum.boylam,
       renk: pinRengi(m),
       simge: PIN_IKONLARI[m.tur] ?? PIN_VARSAYILAN,
+      indirim: indirimVarMi(m),
     }));
 
   return `<!DOCTYPE html>
@@ -122,6 +130,11 @@ export function haritaHtmlUret(
     transition:transform 140ms ease-out;
   }
   .pin:active { transform:scale(0.92); }
+  /* İndirimli mekan: köşede "%" rozeti — renk körlüğünde de ayırt edilsin. */
+  .pin.indirim { position:relative; }
+  .pin .yuzde { position:absolute; top:-5px; right:-5px; width:16px; height:16px; border-radius:8px;
+    background:${renkler.katman}; color:${renkler.odul}; font:700 11px/16px sans-serif; text-align:center;
+    box-shadow:0 1px 3px rgba(14,21,18,0.35); }
   .pin.secili { transform:scale(1.18); box-shadow:0 4px 12px rgba(14,21,18,0.45), 0 0 0 4px rgba(255,255,255,0.6); }
   .ben {
     width:16px; height:16px; border-radius:999px;
@@ -172,7 +185,7 @@ export function haritaHtmlUret(
 
   mekanlar.forEach(function (m) {
     var ikon = L.divIcon({
-      html: '<div class="pin" style="background:' + m.renk + '">' + m.simge + '</div>',
+      html: '<div class="pin' + (m.indirim ? ' indirim' : '') + '" style="background:' + m.renk + '">' + m.simge + (m.indirim ? '<span class="yuzde">%</span>' : '') + '</div>',
       className: "",
       iconSize: [34, 34],
       iconAnchor: [17, 17],

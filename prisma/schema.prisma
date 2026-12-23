@@ -316,6 +316,11 @@ model Duyuru {
   /// Boşsa hemen başlar / hiç bitmez.
   baslangic  DateTime?
   bitis      DateTime?
+  /// "etkinlik" | "indirim". İndirim (panel → Flaş indirim) SAAT bazında
+  /// bitiyor; etkinlik/duyuru tarihleri ise GÜN olarak yorumlanıyor (bkz.
+  /// lib/isletme/duyuru.ts). Eskiden indirim yalnızca başlığın önündeki ⚡
+  /// ile ayırt ediliyordu; ne süzülebiliyor ne ayrı gösterilebiliyordu.
+  tur        String    @default("etkinlik")
   aktif      Boolean   @default(true)
   sortOrder  Int       @default(0)
   createdAt  DateTime  @default(now())

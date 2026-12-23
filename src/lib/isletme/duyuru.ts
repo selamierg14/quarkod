@@ -1,6 +1,12 @@
 import { gunBaslangici, gunEkle } from "@/lib/cekirdek/gun";
 
-type DuyuruTarihleri = { aktif: boolean; baslangic: Date | null; bitis: Date | null };
+type DuyuruTarihleri = {
+  aktif: boolean;
+  baslangic: Date | null;
+  bitis: Date | null;
+  /** "indirim" ise tarihler AN olarak yorumlanır (bkz. aşağı). */
+  tur?: string;
+};
 
 /**
  * Duyurunun panelde gösterilen durumu.
@@ -10,6 +16,13 @@ type DuyuruTarihleri = { aktif: boolean; baslangic: Date | null; bitis: Date | n
  * onu çoktan görmüyordu (QA, Ekim 2026). Panel ile müşteri ekranı aynı
  * kuralı kullanmalı — bu fonksiyon o kural.
  */
+/** Duyuru türü — veritabanındaki serbest metni bilinen iki değere indirger. */
+export type DuyuruTuru = "etkinlik" | "indirim";
+
+export function duyuruTuru(ham: string | null | undefined): DuyuruTuru {
+  return ham === "indirim" ? "indirim" : "etkinlik";
+}
+
 export type DuyuruDurumu = "yayinda" | "planlandi" | "suresi-doldu" | "pasif";
 
 /**
@@ -21,6 +34,14 @@ export type DuyuruDurumu = "yayinda" | "planlandi" | "suresi-doldu" | "pasif";
  * gününün 03:00'ünde kayboluyordu.
  */
 export function duyuruDurumu(duyuru: DuyuruTarihleri, simdi: Date = new Date()): DuyuruDurumu {
+  // Flaş indirim saat bazında açılıyor ("2 saat geçerli"): gün kuralı onu
+  // gün sonuna kadar uzatır, müşteri bitmiş bir indirimle kasaya gelirdi.
+  if (duyuru.tur === "indirim") {
+    if (duyuru.bitis && duyuru.bitis <= simdi) return "suresi-doldu";
+    if (!duyuru.aktif) return "pasif";
+    if (duyuru.baslangic && duyuru.baslangic > simdi) return "planlandi";
+    return "yayinda";
+  }
   if (duyuru.bitis && gunEkle(gunBaslangici(duyuru.bitis), 1) <= simdi) return "suresi-doldu";
   if (!duyuru.aktif) return "pasif";
   if (duyuru.baslangic && gunBaslangici(duyuru.baslangic) > simdi) return "planlandi";

@@ -121,10 +121,38 @@ export type MekanOzet = {
     gorselUrl: string | null;
     baslangic: string | null;
     bitis: string | null;
+    /** Eski sunucularda alan yok; yoksa etkinlik sayılır. */
+    tur?: "etkinlik" | "indirim";
   }[];
 };
 
 export type MekanListesi = { adet: number; mekanlar: MekanOzet[] };
+
+/** `/api/app/bugun` öğesi — çevrede indirim ya da etkinlik. */
+export type BugunOgesi = {
+  id: string;
+  baslik: string;
+  aciklama: string | null;
+  gorselUrl: string | null;
+  baslangic: string | null;
+  bitis: string | null;
+  mesafeMetre: number | null;
+  mekan: {
+    slug: string;
+    ad: string;
+    tur: string;
+    logoUrl: string | null;
+    kapakUrl: string | null;
+    markaRengi: string;
+  };
+};
+
+export type ZamanDilimi = "bugun" | "yarin" | "hafta" | "surekli";
+
+export type Bugun = {
+  indirimler: BugunOgesi[];
+  etkinlikler: (BugunOgesi & { dilim: ZamanDilimi })[];
+};
 
 /**
  * `/api/app/rotalar` öğesi.

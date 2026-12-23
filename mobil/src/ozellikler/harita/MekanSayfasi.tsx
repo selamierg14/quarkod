@@ -19,6 +19,7 @@ import {
   fontlar,
   SEKME_YUKSEKLIGI,
 } from "../../tasarim";
+import { kalanMetni, useDakikaSaati } from "../bugun/BugunKartlari";
 import { Ikon, turIkonu } from "../../bilesenler/Ikon";
 import { TARA_TASMASI } from "../../bilesenler/TaraDugmesi";
 import { Basilabilir } from "../../bilesenler/Basilabilir";
@@ -47,6 +48,7 @@ export function MekanSayfasi({
   const guvenliAlan = useSafeAreaInsets();
   const router = useRouter();
   const acilma = useSharedValue(0);
+  const simdi = useDakikaSaati();
 
   useEffect(() => {
     acilma.value = withTiming(mekan ? 1 : 0, {
@@ -65,7 +67,7 @@ export function MekanSayfasi({
   if (!mekan) return null;
 
   const turRengi = turRenkleri[mekan.tur] ?? renkler.vurgu;
-  const etkinlik = mekan.etkinlikler[0] ?? null;
+  const etkinlik = mekan.etkinlikler.find((e) => e.tur === "indirim") ?? mekan.etkinlikler[0] ?? null;
 
   return (
     <Animated.View
@@ -117,9 +119,11 @@ export function MekanSayfasi({
 
       {etkinlik ? (
         <View style={stiller.etkinlik}>
-          <Ikon ad="alev" boyut={14} renk={renkler.odul} />
+          <Ikon ad={etkinlik.tur === "indirim" ? "indirim" : "alev"} boyut={14} renk={renkler.odul} />
           <Text style={stiller.etkinlikMetni} numberOfLines={1}>
-            {etkinlik.baslik}
+            {etkinlik.tur === "indirim"
+              ? [etkinlik.baslik, kalanMetni(etkinlik.bitis, simdi)].filter(Boolean).join(" · ")
+              : etkinlik.baslik}
           </Text>
         </View>
       ) : null}

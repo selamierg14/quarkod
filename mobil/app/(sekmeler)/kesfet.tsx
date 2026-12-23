@@ -14,13 +14,14 @@ import { renkler, temaKoyuMu, yazi, bosluk, yaricap, fontlar, SEKME_YUKSEKLIGI }
 import { TARA_DUGMESI_PAYI } from "../../src/bilesenler/TaraDugmesi";
 import { Ikon } from "../../src/bilesenler/Ikon";
 import { useVeri } from "../../src/api/useVeri";
-import type { EtkinlikListesi, MekanListesi, MekanOzet } from "../../src/api/tipler";
+import type { Bugun, EtkinlikListesi, MekanListesi, MekanOzet } from "../../src/api/tipler";
 import { useOturum } from "../../src/store/oturum";
 import { useBildirimler, yeniBildirimSayisi } from "../../src/store/bildirimler";
 import { konumuBildir } from "../../src/push/konum";
 import { Iskelet } from "../../src/bilesenler/Iskelet";
 import { BosDurum } from "../../src/bilesenler/BosDurum";
 import { MekanOner } from "../../src/ozellikler/kesfet/MekanOner";
+import { BugunBolumu } from "../../src/ozellikler/bugun/BugunBolumu";
 import { Basilabilir } from "../../src/bilesenler/Basilabilir";
 import { MekanSayfasi } from "../../src/ozellikler/harita/MekanSayfasi";
 import { Suzgec, BOS_SUZGEC, suzgecBosMu, type SuzgecDurumu } from "../../src/ozellikler/kesfet/Suzgec";
@@ -208,10 +209,20 @@ export default function KesfetEkrani() {
         : [],
     [mekanlar, konum],
   );
-  const etkinlikliler = useMemo(
-    () => mekanlar.filter((m) => m.etkinlikler.length > 0).slice(0, 10),
-    [mekanlar],
-  );
+  // "Bugün" bölümü: indirimler ve etkinlikler. Mekan listesinden ayrı uç,
+  // çünkü süzgeçten bağımsız: "Şimdi açık" süzgeci açıkken yarınki
+  // etkinliği saklamak yanlış olurdu.
+  const bugunYolu = konum
+    ? `/api/app/bugun?enlem=${konum.enlem}&boylam=${konum.boylam}`
+    : "/api/app/bugun";
+  const { veri: bugun, yenile: bugunuYenile } = useVeri<Bugun>(bugunYolu, { onbellek: true });
+  const takvimeGit = useCallback(() => {
+    router.push(
+      konum
+        ? { pathname: "/takvim", params: { enlem: String(konum.enlem), boylam: String(konum.boylam) } }
+        : "/takvim",
+    );
+  }, [router, konum]);
 
   const kaydirma = useSharedValue(0);
   const kaydirmaOlayi = useAnimatedScrollHandler((olay) => {
@@ -263,9 +274,13 @@ export default function KesfetEkrani() {
       {yakindakiler.length > 0 ? (
         <Serit baslik={t("kesfet.yakininda")} mekanlar={yakindakiler} onSec={mekanaGit} />
       ) : null}
-      {etkinlikliler.length > 0 ? (
-        <Serit baslik={t("kesfet.etkinlikVar")} mekanlar={etkinlikliler} onSec={mekanaGit} />
-      ) : null}
+      {suzuluyor ? null : (
+        <BugunBolumu
+          veri={bugun}
+          onMekan={(slug) => router.push(`/mekan/${slug}`)}
+          onTumu={takvimeGit}
+        />
+      )}
       {BULUSMA_AKTIF && bulusmaSayisi > 0 ? (
         <Basilabilir
           onPress={() => router.push("/etkinlikler")}
@@ -415,7 +430,10 @@ export default function KesfetEkrani() {
           refreshControl={
             <RefreshControl
               refreshing={yenileniyor}
-              onRefresh={yenile}
+              onRefresh={() => {
+                yenile();
+                bugunuYenile();
+              }}
               tintColor={renkler.vurguParlak}
             />
           }

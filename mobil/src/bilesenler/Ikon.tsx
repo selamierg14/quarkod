@@ -54,6 +54,8 @@ import {
   Wine,
   X,
   Zap,
+  BadgePercent,
+  CalendarDays,
   type LucideIcon,
 } from "lucide-react-native";
 import { renkler } from "../tasarim";
@@ -126,6 +128,8 @@ const IKONLAR = {
   sarap: Wine,
   kapat: X,
   simsek: Zap,
+  indirim: BadgePercent,
+  takvim: CalendarDays,
 } satisfies Record<string, LucideIcon>;
 
 export type IkonAdi = keyof typeof IKONLAR;

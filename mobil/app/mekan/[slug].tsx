@@ -31,6 +31,7 @@ import {
   turAdi,
 } from "../../src/ozellikler/mekan/etiketler";
 import { t, iki } from "../../src/dil";
+import { kalanMetni, useDakikaSaati } from "../../src/ozellikler/bugun/BugunKartlari";
 
 /**
  * Mekan detay ekranı.
@@ -48,6 +49,7 @@ export default function MekanEkrani() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const guvenliAlan = useSafeAreaInsets();
   const router = useRouter();
+  const simdi = useDakikaSaati();
 
   // Önbellekli: daha önce açılmış bir mekan internetsiz de görüntülenebilsin.
   const { veri, hata, cevrimdisi, yenile } = useVeri<MekanDetayYaniti>(
@@ -134,7 +136,9 @@ export default function MekanEkrani() {
   const turRengi = turRenkleri[mekan.tur] ?? renkler.vurgu;
   const puan = puanMetni(mekan.puan);
   const fiyat = fiyatIsareti(mekan.fiyatSegmenti);
-  const etkinlik = mekan.etkinlikler[0] ?? null;
+  // İndirim varsa önce o: süreli ve kaçırılabilir olan bu.
+  const etkinlik = mekan.etkinlikler.find((e) => e.tur === "indirim") ?? mekan.etkinlikler[0] ?? null;
+  const indirimKalan = etkinlik?.tur === "indirim" ? kalanMetni(etkinlik.bitis, simdi) : null;
   const ozellikler = mekan.ozellikler.filter((o) => o in ozellikAdlari);
 
   const konumVar = mekan.konum.enlem !== null && mekan.konum.boylam !== null;
@@ -316,8 +320,17 @@ export default function MekanEkrani() {
             <Animated.View entering={FadeInDown.delay(80).duration(380).springify()}>
               <View style={stiller.etkinlikKarti}>
                 <View style={stiller.etkinlikEtiketSatiri}>
-                  <Ikon ad="alev" boyut={13} renk={renkler.odul} kalinlik={2.4} />
-                  <Text style={stiller.etkinlikEtiketi}>{iki("BU HAFTA", "THIS WEEK")}</Text>
+                  <Ikon
+                    ad={etkinlik.tur === "indirim" ? "indirim" : "alev"}
+                    boyut={13}
+                    renk={renkler.odul}
+                    kalinlik={2.4}
+                  />
+                  <Text style={stiller.etkinlikEtiketi}>
+                    {etkinlik.tur === "indirim"
+                      ? [iki("İNDİRİM", "DEAL"), indirimKalan].filter(Boolean).join(" · ")
+                      : iki("BU HAFTA", "THIS WEEK")}
+                  </Text>
                 </View>
                 <Text style={stiller.etkinlikBasligi}>{etkinlik.baslik}</Text>
                 {etkinlik.aciklama ? (
